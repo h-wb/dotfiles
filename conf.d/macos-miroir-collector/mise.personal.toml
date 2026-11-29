@@ -31,8 +31,7 @@ content = '''
       "receive_url": {{ ('https://miroir.' ~ secret(name="miroir_collector_zone") ~ '/api/connections/messages/receive') | json_encode }},
       "token_env": "MIROIR_TOKEN_MESSAGES",
       "options": {
-        "media": true,
-        "names": true
+        "media": true
       }
     },
     {
