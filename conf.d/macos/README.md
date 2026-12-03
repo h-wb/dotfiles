@@ -2,7 +2,7 @@
 area: "[[Homelab]]"
 categories:
   - "[[Resources]]"
-reviewed: 2026-11-24
+reviewed: 2026-12-03
 summary: What every Mac and the MacBook get from this repo, and how their LaunchAgents, defaults, cluster DNS and collector are set up.
 topics:
   - "[[Device collector]]"
@@ -11,13 +11,12 @@ created: 2026-11-24T20:45
 
 # The Macs
 
-`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation` plus `personal`). Five folders hold them:
+`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation` plus `personal`). Four folders hold them:
 
 | Folder | Loads on | Holds |
 | --- | --- | --- |
-| `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps |
+| `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps and cluster DNS |
 | `conf.d/macos-defaults/` | any Mac | `defaults write`, declared |
-| `conf.d/macos-k8s-dns/` | the MacBook | which cluster resolves the internal zone |
 | `conf.d/macos-miroir-collector/` | the MacBook | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
 
 ## Packages
@@ -41,17 +40,14 @@ Homebrew itself is not installed: mise installs `brew:` formulae and `brew-cask:
 
 ## Cluster DNS
 
-Both clusters run k8s-gateway authoritative for the same zone, with no fallthrough: the first to answer returns an authoritative NXDOMAIN for a route that exists only on the other. A second nameserver therefore buys nothing, and the choice is a switch.
+The MacBook resolves the internal zone through the cluster's k8s-gateway.
 
 ```sh
-mise run dns:use edge    # or main; dns:main and dns:edge are one-line wrappers
-mise run dns:status
-dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # after a switch, or lookups keep the old answer
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # after the address changes, or lookups keep the old answer
 ```
 
-- The choice is `vars.k8s_dns_cluster`. Precedence, lowest first: `default = "main"`, the answer `dns:use` saves with `mise vars` (machine state, so it survives `apply`), any config file (`config.local.toml`), a lowercase `k8s_dns_cluster` env var (what the tests drive). `dns:use` reads the value back and fails if a higher source still wins.
-- `/etc/resolver/k8s-gateway` is a `[bootstrap.files]` template over three bootstrap secrets: the zone (`SECRET_DOMAIN`) and the two gateway addresses (`K8S_GATEWAY_IP_MAIN`, `K8S_GATEWAY_IP_EDGE`). A missing one aborts the run before anything is written. The file is not named after the zone, because keys are not templated and the domain is never committed: the zone is its `domain` line, which `resolver(5)` reads in place of the name. An unknown cluster falls back to main.
-- The tasks and doctor `k8s-dns` read the zone back from the installed file, so none needs a secret. The check also fails when a file named after the zone exists, since it would keep its own nameserver across a switch; the `final` hook removes the one an older layout left.
+- `/etc/resolver/k8s-gateway` is a `[bootstrap.files]` template in `mise.personal.toml` over two bootstrap secrets: the zone (`SECRET_DOMAIN`) and the gateway's address (`K8S_GATEWAY_IP`). A missing one aborts the run before anything is written. The file is not named after the zone, because keys are not templated and the domain is never committed: the zone is its `domain` line, which `resolver(5)` reads in place of the name.
+- Doctor `k8s-dns` reads the zone back from the installed file, so it needs no secret; with a live Proton Pass session it also compares the file with the secrets. It fails when a file named after the zone exists, since that one keeps its own nameserver; the `final` hook removes the one an older layout left.
 
 ## The collector
 

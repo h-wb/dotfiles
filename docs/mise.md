@@ -137,7 +137,7 @@ Each of these was checked against mise and has bitten this repo once.
 | `bootstrap --update` on a branch, or any pull | Nothing here follows a branch. A person updates the Mac's or CachyOS's clone with git; on the pods `--update` moves the checkout to home-ops' `DOTFILES_REF`, `master`. |
 | `--adopt` (clone into `~/.config/mise`) | Runs bootstrap without fnox and moves the checkout off `~/.dotfiles`. |
 | `mode = "track"`, `mise dot track ~/.config/mise` | A second history over files the git checkout already is, without a rendering step, so rendered secrets would enter it. |
-| An extra env as a toggle (`env = ["personal", "edge"]` for DNS) | `MISE_ENV` order is last-wins, so `["edge", "personal"]` silently picks main. The DNS choice is a saved var instead ([macOS](../conf.d/macos/README.md#cluster-dns)). |
+| An extra env as a toggle (`env = ["personal", "x"]`) | `MISE_ENV` order is last-wins, so `["x", "personal"]` silently picks the other. A per-machine choice is a saved var (`mise vars`) instead. |
 | `[bootstrap.secrets]` for the shared templates | A missing secret aborts the whole bootstrap, and a fresh neko volume is provisioned without secrets on purpose ([neko](../conf.d/neko/README.md)). It is used only where an empty value would break something: the Mac's resolver and collector config. |
 | `remove_empty = true` on a secret-gated template | A dead session would delete `~/.ssh/config` instead of blanking it. |
 | `mode = "fnox"` for kubeconfigs and WireGuard | fnox keeps such files in its global config, and none is kept on purpose: it would load under every agent wrapper. |

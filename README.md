@@ -55,9 +55,8 @@ conf.d/                  one folder per machine, and the features
   proton-pass/           every machine: the named-session login task other repos extend
   pod/                   layer: a workstation in a pod (neko, code-server)
   fish/                  layer: config.fish and the starship prompt (neko, cachyos, code-server)
-  macos/                 the Macs: apps, zsh, ssh agent, WireGuard; the MacBook's own packages
+  macos/                 the Macs: apps, zsh, ssh agent, WireGuard; the MacBook's own packages and cluster DNS
   macos-defaults/        `defaults write`, declared
-  macos-k8s-dns/         which cluster resolves the internal zone (MacBook)
   macos-miroir-collector/ the device collector, hourly, with Proton Pass tokens (MacBook)
   neko/                  the neko/xfce container
   neko-anki/             Anki with AnkiConnect and AnkiMCP, kept running there
@@ -92,7 +91,6 @@ mise run diff           # preview what apply would change (dotfile templates are
 mise run apply          # provision everything, with secrets
 mise run upgrade        # the same, with mise, packages and tools upgraded; then commit the lockfiles
 mise doctor project     # wiring, config keys, locked-install preview, tasks, file modes
-mise run dns:use edge   # (MacBook) resolve the internal zone through the edge cluster
 mise run land <pr>      # apply a workflow patch the bot posted on a pull request, and push it as yourself
 ```
 
@@ -112,7 +110,7 @@ A var with no source renders empty and the templates skip their block, so a part
 
 Two files are the exception, because an empty value would break them: the Mac's resolver and the collector's config read their values as bootstrap secrets, which abort the run before anything is written. Proton Pass sessions, vaults and grants: [proton-pass](conf.d/proton-pass/README.md).
 
-The kubeconfigs are `~/.kube/main.yaml` and `~/.kube/edge.yaml`, from one Proton Pass item with a field per cluster; `KUBECONFIG` lists both. `~/.kube/config` is deliberately unmanaged and left out, so a stale hand-written file cannot win a context-name collision.
+The kubeconfig is `~/.kube/main.yaml`, from a field on one Proton Pass item, and `KUBECONFIG` lists only it. The edge cluster is reached with `talosctl`, not kubectl. `~/.kube/config` is deliberately unmanaged and left out, so a stale hand-written file cannot win a context-name collision.
 
 ## Validate changes
 
