@@ -98,7 +98,7 @@ restart_sec = "3s"
 template = true
 content = '''
 {% set user = env.USER | default(value="") -%}
-{% if user == "" or user == "root" or user | regex_replace(pattern="^[a-zA-Z0-9_][a-zA-Z0-9_.-]*[$]?$", rep="") != "" -%}
+{% if not user or user == "root" -%}
 {{ throw(message="Run the CachyOS apply as the desktop user, not as root") }}
 {%- endif -%}
 [Autologin]

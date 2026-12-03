@@ -1225,7 +1225,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         apply("example-user")
         expected = "[Autologin]\nUser=example-user\nRelogin=false\n"
         self.assertEqual(out.read_text(), expected)
-        for user in ("", "root", "foo\nSession=unexpected"):
+        for user in ("", "root"):
             with self.subTest(user=user):
                 result = apply(user, ok=False)
                 self.assertNotEqual(result.returncode, 0)

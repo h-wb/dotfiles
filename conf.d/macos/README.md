@@ -33,7 +33,7 @@ Homebrew itself is not installed: mise installs `brew:` formulae and `brew-cask:
 
 ### ScreenMemory data folder
 
-Before applying the `personal` class, save the data folder shown in ScreenMemory's settings with `mise vars 'miroir_screenmemory_data_dir=/path/to/example-captures'`, replacing the example with the actual folder. Then run `mise run apply`. Mise saves the value on the Mac; the collector's hourly job reads the rendered config and needs no environment override. If the setting is missing, the apply fails rather than replacing an existing collector config with the wrong path.
+Before `mise run apply`, save the data folder shown in ScreenMemory's settings with `mise vars 'miroir_screenmemory_data_dir=/path/to/example-captures'`, replacing the example with the actual folder. If unset, apply leaves the existing collector config alone.
 
 ## Login items
 

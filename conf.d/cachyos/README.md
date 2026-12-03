@@ -20,7 +20,7 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. C
 
 ## Firewall
 
-The shared policy denies inbound traffic and has no site-specific allow rules. Before applying over SSH, put the site's CIDR in the machine's untracked `~/.dotfiles/config.local.toml`, replacing the documentation-only address below. Mise does not render templates in firewall rules, but merges local rules by name. Keep `home-lan` so mise updates the existing rule on machines that already have it.
+Before applying over SSH, set your LAN CIDR in `~/.dotfiles/config.local.toml` (untracked). Replace the example address and keep the rule name to update any existing rule.
 
 ```toml
 [[bootstrap.linux.firewall.rules]]
@@ -29,7 +29,7 @@ source = "192.0.2.0/24"
 action = "allow"
 ```
 
-Run `mise bootstrap firewall apply --dry-run` first and check that the rule covers your SSH client. Omitting an existing rule from config does not remove it from UFW.
+Check that the rule covers your SSH client with `mise bootstrap firewall apply --dry-run`.
 
 ## KDE
 
