@@ -187,15 +187,16 @@ esac
         self.assertIn("bootstrap --dry-run --upgrade", (self.home / "fnox.calls").read_text())
 
     RESOLVER = "/etc/resolver/k8s-gateway"
-    DNS_SECRETS = {"SECRET_DOMAIN": "example.test",
-                   "K8S_GATEWAY_IP_MAIN": "10.1.1.1", "K8S_GATEWAY_IP_EDGE": "10.9.9.9"}
+    MACBOOK = "conf.d/macos/mise.personal.toml"
+    DNS_SECTION = "# ── Cluster DNS "
+    DNS_SECRETS = {"SECRET_DOMAIN": "example.test", "K8S_GATEWAY_IP": "10.1.1.1"}
 
     def sandbox_resolver(self):
         # The resolver is root-owned: point its entry into the sandbox, then
         # make sure no declared file is left that an apply would write for real.
         self.select("personal")
         out = self.home / "resolver"
-        config = self.repo / "conf.d/macos-k8s-dns/mise.personal.toml"
+        config = self.repo / self.MACBOOK
         text = config.read_text()
         self.assertEqual(text.count(f'[bootstrap.files."{self.RESOLVER}"]'), 1)
         config.write_text(text.replace(f'[bootstrap.files."{self.RESOLVER}"]', f'[bootstrap.files."{out}"]')
@@ -206,46 +207,40 @@ esac
         self.assertEqual([entry["id"]["name"] for entry in json.loads(status.stdout)], [str(out)])
         return out
 
+    def drop_resolver(self):
+        # Cut the Cluster DNS section, the file's last, so an apply cannot
+        # write the real /etc/resolver entry.
+        config = self.repo / self.MACBOOK
+        text = config.read_text()
+        self.assertEqual(text.count(self.DNS_SECTION), 1)
+        config.write_text(text[:text.index(self.DNS_SECTION)])
+        self.assertNotIn(self.RESOLVER, config.read_text())
+
     def test_k8s_dns_resolver_takes_zone_and_nameserver_from_secrets(self):
         # The zone is never committed: the file carries it as `domain`, and is
         # not named after it.
-        config = tomllib.loads((ROOT / "conf.d/macos-k8s-dns/mise.personal.toml").read_text())
+        config = tomllib.loads((ROOT / self.MACBOOK).read_text())
         self.assertEqual(list(config["bootstrap"]["files"]), [self.RESOLVER])
-        self.assertEqual(config["bootstrap"]["secrets"]["k8s_dns_zone"], "SECRET_DOMAIN")
+        self.assertEqual(config["bootstrap"]["secrets"],
+                         {"k8s_dns_zone": "SECRET_DOMAIN", "k8s_gateway_ip": "K8S_GATEWAY_IP"})
         out = self.sandbox_resolver()
 
         def apply(ok=True, **env):
             return self.mise("bootstrap", "files", "apply", "--yes", ok=ok,
                              env={**self.env, **self.DNS_SECRETS, **env})
 
-        def want(address):
-            return f"domain example.test\nnameserver {address}\n"
-
-        # An unknown cluster falls back to main.
-        for cluster, address in (("main", "10.1.1.1"), ("edge", "10.9.9.9"), ("typo", "10.1.1.1")):
-            with self.subTest(cluster=cluster):
-                apply(k8s_dns_cluster=cluster)
-                self.assertEqual(out.read_text(), want(address))
-        # The per-machine answer `dns:use` saves.
-        self.mise("vars", "k8s_dns_cluster=edge")
+        want = "domain example.test\nnameserver 10.1.1.1\n"
         apply()
-        self.assertEqual(out.read_text(), want("10.9.9.9"))
-        self.mise("vars", "unset", "k8s_dns_cluster")
-        apply()
-        self.assertEqual(out.read_text(), want("10.1.1.1"))
-        # A missing secret aborts and leaves the file alone. The address of the
-        # cluster that is not selected is not needed.
-        for missing in ("SECRET_DOMAIN", "K8S_GATEWAY_IP_MAIN"):
+        self.assertEqual(out.read_text(), want)
+        # A missing secret aborts and leaves the file alone.
+        for missing in self.DNS_SECRETS:
             with self.subTest(missing=missing):
                 self.assertNotEqual(apply(ok=False, **{missing: ""}).returncode, 0)
-                self.assertEqual(out.read_text(), want("10.1.1.1"))
-        apply(K8S_GATEWAY_IP_EDGE="")
-        self.assertEqual(out.read_text(), want("10.1.1.1"))
+                self.assertEqual(out.read_text(), want)
 
     def test_miroir_collector_config_requires_zone(self):
         self.select("personal")
-        # Do not let the test apply the real /etc/resolver entry.
-        (self.repo / "conf.d/macos-k8s-dns/mise.personal.toml").unlink()
+        self.drop_resolver()
         out = self.home / ".config/miroir-collector/config.json"
 
         def apply(ok=True, **env):
@@ -1056,12 +1051,6 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             self.assertEqual(status, ["degraded", "protect"])
             self.assertIn("bootstrap --yes --skip-dirty --locked --skip dotfiles\n", calls)
             self.assertFalse((self.home / "fnox.calls").exists())
-
-        (kube / "main.yaml").unlink()
-        (kube / "edge.yaml").write_text("fixture credentials\n")
-        with self.subTest("either kubeconfig protects"):
-            _, status, calls = self.apply("--unattended")
-            self.assertEqual(status, ["degraded", "protect"])
 
         with self.subTest("bootstrap fails"):
             _, status, _ = self.apply("--unattended", TEST_BOOTSTRAP_EXIT="3")

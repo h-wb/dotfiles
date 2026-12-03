@@ -33,7 +33,7 @@ elif [ -z "$unattended" ]; then
 	status error
 	exit 1
 elif ! grep -q "^Host " "${HOME}/.ssh/config" 2>/dev/null &&
-	[ ! -s "${HOME}/.kube/main.yaml" ] && [ ! -s "${HOME}/.kube/edge.yaml" ]; then
+	[ ! -s "${HOME}/.kube/main.yaml" ]; then
 	MODE=fresh
 else
 	MODE=protect

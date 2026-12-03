@@ -111,7 +111,7 @@ description = "rendered credential dotfiles are not group/world readable"
 hint = "re-run `mise bootstrap --only dotfiles`; the entries' `permissions` key repairs them"
 run = '''
 rc=0
-for f in "$HOME/.kube/main.yaml" "$HOME/.kube/edge.yaml" "$HOME/.ssh/config" \
+for f in "$HOME/.kube/main.yaml" "$HOME/.ssh/config" \
 	"$HOME/.config/wireguard/wg0.home.conf"; do
 	[ -f "$f" ] || continue
 	# Fallback on the assignment: GNU `stat -f` exits 1 but still prints.

@@ -4,7 +4,6 @@
 
 [vars]
 kubeconfig_main = "{{ get_env(name='KUBECONFIG_MAIN', default='') }}"
-kubeconfig_edge = "{{ get_env(name='KUBECONFIG_EDGE', default='') }}"
 
 [tools]
 aws-cli = "latest"
@@ -14,14 +13,15 @@ bitwarden-secrets-manager = "latest"
 [env]
 PASS_LOG_LEVEL = "error"
 # No ~/.kube/config in the list: a stale hand-written one could win a context-name collision.
-KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml:{{ env.HOME }}/.kube/edge.yaml"
+KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml"
 
 [shell_alias]
 dfa = "mise run apply"
 
 [dotfiles]
 "~/.kube/main.yaml" = { source = "home/kube/main.yaml.tmpl", mode = "template", permissions = "0600" }
-"~/.kube/edge.yaml" = { source = "home/kube/edge.yaml.tmpl", mode = "template", permissions = "0600" }
+# The edge cluster is reached with talosctl only. Drop once every workstation has applied this.
+"~/.kube/edge.yaml" = { mode = "absent" }
 # Permissions-only: fixes the mode if the path exists, never creates it.
 "~/.kube" = { permissions = "0700" }
 
