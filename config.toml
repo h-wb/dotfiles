@@ -4,8 +4,9 @@
 # ~/.config/mise is a symlink to this repo (first [dotfiles] entry), so mise
 # reads these files under their native names.
 
-# The first release that expands [env_sets]; older ones drop the layers silently.
-min_version = { hard = "2026.11.1" }
+# The first release whose monorepos see global tasks (a repo's optional proton:login);
+# it also expands [env_sets], which older ones drop silently.
+min_version = { hard = "2026.11.11" }
 
 [settings]
 self_update.auto = true
