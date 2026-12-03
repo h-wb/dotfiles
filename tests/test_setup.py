@@ -782,28 +782,46 @@ esac
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(session.exists())
 
-    def test_proton_login_is_global_and_repo_wrapper_uses_named_session(self):
+    REPO_LOGIN = """
+[env]
+PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/{{ vars.pass_session | default(value='obsidian-workspace') }}"
+[tasks."pass:login"]
+depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(value='obsidian-workspace') }}"], optional = true }]
+"""
+
+    def test_repo_login_uses_the_machines_session_or_its_own(self):
         self.mock_proton()
         project = self.home / "project"
         project.mkdir()
-        (project / "mise.toml").write_text('''
-[env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/obsidian-workspace"
-[tasks."pass:login"]
-extends = "proton-login"
-env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
-''')
-        for monorepo in (False, True):
-            with self.subTest(monorepo=monorepo):
-                if monorepo:
-                    config = project / "mise.toml"
-                    config.write_text("monorepo_root = true\n" + config.read_text())
-                result = self.mise("-C", str(project), "run", "--skip-tools", "pass:login", ok=False,
-                                   env={**self.env, "PROTON_PASS_TOKEN": "repo-dummy-token"})
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        session = self.home / ".local/state/pass-cli/obsidian-workspace"
-        self.assertEqual((session / "authenticated").read_text(), "repo-dummy-token")
-        self.assertFalse((self.home / ".local/state/pass-cli/paseo-general").exists())
+        state = self.home / ".local/state/pass-cli"
+        for machine, session in (("cachyos", "obsidian-workspace"), ("paseo", "paseo-general")):
+            for monorepo in (False, True):
+                with self.subTest(machine=machine, monorepo=monorepo):
+                    self.select(machine)
+                    shutil.rmtree(state, ignore_errors=True)
+                    (project / "mise.toml").write_text(
+                        ("monorepo_root = true\n" if monorepo else "") + self.REPO_LOGIN)
+                    env = {**self.env, "PROTON_PASS_TOKEN": "repo-dummy-token"}
+                    result = self.mise("-C", str(project), "run", "--skip-tools", "pass:login",
+                                       ok=False, env=env)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual([p.name for p in state.iterdir()], [session])
+                    self.assertEqual((state / session / "authenticated").read_text(), "repo-dummy-token")
+                    out = json.loads(self.mise("-C", str(project), "env", "--json", env=env).stdout)
+                    self.assertEqual(out["PROTON_PASS_SESSION_DIR"], str(state / session))
+
+    def test_a_repo_that_logs_in_loads_without_dotfiles(self):
+        self.mock_proton()
+        project = self.home / "project"
+        project.mkdir()
+        (project / "mise.toml").write_text(self.REPO_LOGIN + '[tasks.hello]\nrun = "echo hello"\n')
+        empty = self.home / "no-dotfiles"
+        empty.mkdir()
+        env = {**self.env, "MISE_CONFIG_DIR": str(empty)}
+        self.assertIn("pass:login", self.mise("-C", str(project), "tasks", "ls", env=env).stdout)
+        for task in ("hello", "pass:login"):
+            self.mise("-C", str(project), "run", "--skip-tools", task, env=env)
+        self.assertFalse((self.home / "pass.calls").exists())
 
     def test_paseo_login_and_session_dir_share_the_scope_name(self):
         # The pod's bootstrap logs in to the session its tools then read.
@@ -824,12 +842,11 @@ env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
         # each other. The template's lock reaches every task that extends it.
         project = self.home / "project"
         project.mkdir()
-        (project / "mise.toml").write_text(
-            '[tasks."pass:login"]\nextends = "proton-login"\nenv.PROTON_PASS_LOGIN_SESSION = "x"\n')
-        for args in (("tasks", "info", "--json", "proton:login"),
-                     ("-C", str(project), "tasks", "info", "--json", "pass:login")):
-            with self.subTest(args=args):
-                self.assertEqual(json.loads(self.mise(*args).stdout)["lock"], ["proton-pass-login"])
+        (project / "mise.toml").write_text(self.REPO_LOGIN)
+        self.assertEqual(json.loads(self.mise("tasks", "info", "--json", "proton:login").stdout)["lock"],
+                         ["proton-pass-login"])
+        deps = self.mise("-C", str(project), "tasks", "deps", "pass:login").stdout
+        self.assertIn("proton:login", deps)
 
     def test_proton_login_rejects_session_paths_before_mutation(self):
         self.mock_proton()
@@ -855,12 +872,8 @@ esac
         (project / "mise.toml").write_text('''
 [settings]
 experimental = true
-[env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/obsidian-workspace"
 [secrets.fnox]
-[tasks."pass:login"]
-extends = "proton-login"
-env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
+''' + self.REPO_LOGIN + '''
 [tasks.consume]
 depends = ["pass:login"]
 secrets = ["FIXTURE_SECRET"]

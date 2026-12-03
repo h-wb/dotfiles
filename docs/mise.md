@@ -79,7 +79,7 @@ A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it int
 
 ## The minimum version
 
-`min_version = { hard = "2026.11.1" }` in `config.toml`: the first release that expands `[env_sets]`. An older mise loads a declared class without its layers, silently. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above it. On the Mac and CachyOS mise refuses to load the config below it and says so: `mise self-update`, or `mise run upgrade`. Do not raise it to a release less than a day old: self-update and mise-action both wait a day.
+`min_version = { hard = "2026.11.11" }` in `config.toml`: the first release in which a monorepo (home-ops) sees a global task, so a repo's optional dependency on `proton:login` runs; from 2026.11.1 to 2026.11.10 it is skipped silently. 2026.11.1 is also the first that expands `[env_sets]`; an older mise loads a declared class without its layers, silently. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above it. On the Mac and CachyOS mise refuses to load the config below it and says so: `mise self-update`, or `mise run upgrade`. Do not raise it to a release less than a day old: self-update and mise-action both wait a day.
 
 ## Checks
 
