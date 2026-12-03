@@ -1,8 +1,3 @@
-# The MacBook (set `personal`): what a work Mac would NOT want.
-
-[tools]
-"github:ReagentX/imessage-exporter" = "latest"   # iMessage history export
-
 [bootstrap.packages]
 "brew:mas" = "latest"                  # Mac App Store CLI
 "brew-cask:beeper" = "latest"
@@ -17,7 +12,6 @@
 "brew-cask:whatsapp" = "latest"
 "mas:1451685025" = "latest"            # WireGuard
 
-# No casks: pinned, so bump version and sha256 for each release.
 [bootstrap.packages."macos-app:hooklink"]
 version = "4.0"
 url = "https://github.com/dsi-hub/HookLink/releases/download/v{{version}}/HookLink.zip"
@@ -31,20 +25,13 @@ sha256 = "c7158130e434ef2afd3d90b02da1a248cf5d004c320d37b2ca4ec277d899fed1"
 artifact = "NX2Apple.app"
 os = "macos/arm64"
 
-# Combined with every Mac's list (mise.macos.toml).
-[bootstrap.macos.login_items]
+[bootstrap.settings.macos.login_items]
 apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]
 
-# ── Cluster DNS ─────────────────────────────────────────────────────────────
-# The internal zone resolves through the cluster's k8s-gateway. Bootstrap
-# secrets: a missing one aborts before anything is written, so the resolver is
-# never rewritten without its zone or its nameserver.
 [bootstrap.secrets]
 k8s_dns_zone = "SECRET_DOMAIN"
 k8s_gateway_ip = "K8S_GATEWAY_IP"
 
-# The zone is never committed and keys are not templated, so the file is not
-# named after it: resolver(5) takes the zone from `domain` instead.
 [bootstrap.files."/etc/resolver/k8s-gateway"]
 template = true
 owner = "root"
@@ -53,34 +40,4 @@ mode = "0644"
 content = '''
 domain {{ secret(name="k8s_dns_zone") }}
 nameserver {{ secret(name="k8s_gateway_ip") }}
-'''
-
-# Until 2026-11 the file was named after the zone, and left beside the new one
-# it keeps its own nameserver. The zone is read back from the file this run
-# wrote. Drop once the MacBook has applied this.
-[bootstrap.hooks.final]
-description = "Remove the resolver file that was named after the zone"
-run = '''
-zone="$(awk '$1 == "domain" { print $2 }' /etc/resolver/k8s-gateway 2>/dev/null || true)"
-if [ -n "$zone" ] && [ -f "/etc/resolver/$zone" ]; then sudo rm -f "/etc/resolver/$zone"; fi
-'''
-
-# Comparing against the secrets only runs with a live Proton Pass session
-# (doctor never prompts). `files status` exits 0 even on a diff, hence the
-# match on the resolver's own row.
-[doctor.checks.k8s-dns]
-description = "/etc/resolver points the internal zone at the k8s-gateway"
-hint = "run `mise run apply`, then `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`"
-run = '''
-f=/etc/resolver/k8s-gateway
-zone="$(awk '$1 == "domain" { print $2 }' "$f" 2>/dev/null || true)"
-[ -n "$zone" ] && grep -q '^nameserver ' "$f" ||
-	{ echo "$f is missing, or has no domain or no nameserver"; exit 1; }
-[ ! -e "/etc/resolver/$zone" ] ||
-	{ echo "/etc/resolver/$zone also claims the zone with its own nameserver"; exit 1; }
-cd "{{ vars.repo }}" || exit 1
-DOTFILES_NO_LOGIN=1 ./scripts/pass-preflight 2>/dev/null || { echo "(no Proton Pass session; nameserver not compared)"; exit 0; }
-fnox --if-missing error exec -c fnox.toml -- mise bootstrap files status 2>/dev/null |
-	grep -qE "^unchanged +file:$f " ||
-	{ echo "$f differs from the secrets"; exit 1; }
 '''
