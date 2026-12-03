@@ -21,14 +21,17 @@ created: 2026-11-24T20:45
 
 ## Packages
 
-Homebrew itself is not installed: mise installs `brew:` formulae and `brew-cask:` casks into `/opt/homebrew` (formulae on Apple Silicon only), and an existing Homebrew sees and manages them. The `pre-packages` hook adds Rosetta and puts `/opt/homebrew/bin` in `/etc/paths`. Mac App Store apps are `mas:` entries; sign in to the App Store before the first apply.
+mise installs `brew:` formulae and `brew-cask:` casks without requiring Homebrew. On Apple silicon it uses `/opt/homebrew`, where an existing Homebrew sees and manages the packages. The `macos-arm64` layer installs Rosetta before packages if it is missing.
+
+Sign in to the App Store before the first apply. The `personal` environment adds `/opt/homebrew/bin` to the apply task's `PATH` so bootstrap can find `mas` for Mac App Store packages. A direct `mise bootstrap` needs that directory on its inherited `PATH`.
 
 ## LaunchAgents
 
 - mise names every agent `dev.mise.<key>`, whatever the key says.
-- launchd's PATH has no mise shims. An agent that needs a tool resolves it with `$HOME/.local/bin/mise which <tool>`, which is why the ssh agent runs under `sh -c`. Get this wrong and every fnox secret fails while the agent looks healthy. An agent that needs no lookup runs mise directly (`miroir-collector`).
+- LaunchAgents call `~/.local/bin/mise` directly because launchd's `PATH` has no mise shims. The Proton Pass agent uses `mise exec` to find the installed `pass-cli` and listens at its default socket. The collector uses `mise run` to start its task.
 - Env and logs are the agent's own `environment`, `stdout_path` and `stderr_path` keys (launchd appends).
 - `SSH_AUTH_SOCK` points at the Proton Pass agent's socket here only, so Linux needs no override.
+- `mise doctor project` checks that the Proton Pass agent answers on that socket and has a key loaded, without printing fingerprints.
 
 ## Login items
 

@@ -1,3 +1,7 @@
+[env]
+# The apply task passes this PATH to bootstrap so it can find the mas CLI.
+_.path = { path = "/opt/homebrew/bin", position = "append" }
+
 [bootstrap.packages]
 "brew:mas" = "latest"                  # Mac App Store CLI
 "brew-cask:beeper" = "latest"
