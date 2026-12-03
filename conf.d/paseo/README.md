@@ -20,7 +20,7 @@ The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md):
 - CLIs (node 24 from `config.toml`, as 26 needs a library the image lacks), the repos agents work on in `~/Repositories`, `bashrc` and the starship prompt. `trusted_config_paths` covers `~/Repositories` and `~/.paseo/worktrees`, since an untrusted repo config fails every shim run.
 - `[bootstrap.repos]` with a `ref` are put back on their base branch at every start when clean, as agents work in Paseo worktrees. A `ref` makes the init container fetch, so only public repos have one.
 - Git identity: the general pod commits as the bot, the private pod as the owner.
-- Proton Pass: one session per scope, `paseo-<scope>`, logged in by `paseo:pass-login`, which extends the shared template ([proton-pass](../proton-pass/README.md)).
+- Proton Pass: one session per scope, `paseo-<scope>`, logged in by `paseo:pass-login` at start. A token session lasts 2 hours, so `bin/pass-cli`, ahead of every tool's own on `PATH`, logs it in again when a command finds none and retries that command ([proton-pass](../proton-pass/README.md)).
 
 ## Provisioning
 

@@ -814,6 +814,40 @@ env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
                 self.assertEqual(out["PROTON_PASS_SESSION_DIR"], str(session))
                 self.assertEqual(out["PROTON_PASS_AGENT_REASON"], f"paseo-{scope} fnox")
 
+    def test_paseo_pass_cli_logs_an_expired_session_in_again(self):
+        # A token session lasts 2 hours and pass-cli does not renew it; the
+        # pod's pass-cli logs it in again and retries, whatever runs it.
+        self.mock_proton()
+        self.fake("pass-cli", '''
+printf '%s:%s\\n' "${PROTON_PASS_SESSION_DIR##*/}" "$*" >> "$HOME/pass.calls"
+case "$1" in
+info) [ -f "$PROTON_PASS_SESSION_DIR/authenticated" ] ;;
+logout) rm -f "$PROTON_PASS_SESSION_DIR/authenticated" ;;
+login)
+    mkdir -p "$PROTON_PASS_SESSION_DIR"
+    printf '%s' "$PROTON_PASS_PERSONAL_ACCESS_TOKEN" > "$PROTON_PASS_SESSION_DIR/authenticated" ;;
+item)
+    [ -f "$PROTON_PASS_SESSION_DIR/authenticated" ] ||
+        { echo "Error: This operation requires an authenticated client" >&2; exit 1; }
+    echo fixture-secret ;;
+*) echo "unexpected: $*" >&2; exit 1 ;;
+esac
+''')
+        env = {**self.env, "PASEO_DATA_SCOPE": "general", "PROTON_PASS_TOKEN": "dummy-token"}
+        # What a task or `mise x` sees, without installing the pod's tools.
+        env = {**env, **json.loads(self.mise("env", "--json", env=env).stdout)}
+        calls = self.home / "pass.calls"
+        for expected_logins in (1, 1):
+            result = self.run_cmd("pass-cli", "item", "view", "pass://V/i/f", ok=False, env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.strip(), "fixture-secret")
+            self.assertEqual(calls.read_text().count("paseo-general:login\n"), expected_logins)
+        # Any other failure is passed on as is, with no login.
+        result = self.run_cmd("pass-cli", "vault", "list", ok=False, env=env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unexpected: vault list", result.stderr)
+        self.assertEqual(calls.read_text().count("paseo-general:login\n"), 1)
+
     def test_proton_login_holds_one_lock_per_machine(self):
         # Two agents logging in at once would clear and rebuild a session under
         # each other. The template's lock reaches every task that extends it.

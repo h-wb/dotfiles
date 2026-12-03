@@ -1,0 +1,26 @@
+#!/bin/sh
+# pass-cli for the Paseo pods (README.md). A session logged in with a token
+# lasts 2 hours and pass-cli does not renew it: when a command finds no session,
+# log the pod's session in again (proton:login) and run it once more. mise puts
+# this folder ahead of the real pass-cli (`_.path` in mise.paseo.toml).
+set -u
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+PATH=$(printf '%s\n' "$PATH" | tr ':' '\n' | grep -vxF -- "$here" | paste -sd: -)
+export PATH
+
+# proton:login itself runs these, and login prompts: pass them straight through.
+case "${1:-}" in
+'' | -* | login | logout | info | session | ssh-agent) exec pass-cli "$@" ;;
+esac
+
+err=$(mktemp) || exec pass-cli "$@"
+pass-cli "$@" 2>"$err"
+status=$?
+if [ "$status" -ne 0 ] && grep -qE 'there is no session|requires an authenticated client' "$err" &&
+	mise -C "$HOME" run --skip-tools --quiet proton:login "${PROTON_PASS_SESSION_DIR##*/}" >&2; then
+	rm -f "$err"
+	exec pass-cli "$@"
+fi
+cat "$err" >&2
+rm -f "$err"
+exit "$status"

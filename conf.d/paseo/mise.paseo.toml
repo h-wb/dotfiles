@@ -19,6 +19,9 @@ LANG = "C.UTF-8" # Debian ships C.UTF-8 without `locales`
 PROTON_PASS_SESSION_DIR = "{{ env.HOME }}/.local/state/pass-cli/{{ vars.pass_session }}"
 PROTON_PASS_AGENT_REASON = "{{ vars.pass_session }} fnox"
 PROTON_PASS_KEY_PROVIDER = "fs" # seccomp blocks the kernel keyring
+# Ahead of every tool's own pass-cli: bin/pass-cli logs the session in again
+# when its 2 hours are up, so no repo logs in by itself.
+_.path = ["{{ mise_config_dir }}/conf.d/paseo/bin"]
 
 [tools]
 "npm:chrome-devtools-mcp" = "latest"
