@@ -2,8 +2,8 @@
 area: "[[Homelab]]"
 categories:
   - "[[Resources]]"
-reviewed: 2026-11-24
-summary: How repos log in to Proton Pass through one shared named-session task, and how the vaults and token grants are laid out.
+reviewed: 2026-12-03
+summary: How a machine logs its Proton Pass sessions in at apply through one shared task, what a repo declares, and how the vaults and token grants are laid out.
 topics:
   - "[[Workshop]]"
 created: 2026-11-03T10:57
@@ -11,15 +11,27 @@ created: 2026-11-03T10:57
 
 # Managed Proton Pass sessions
 
-This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every machine class. Repositories extend the template instead of writing their own login:
+This folder defines the global `proton:login` task and its `proton-login` task template, loaded on every machine class. A machine logs its sessions in when it is applied. A repository does not log in: it names its session, and pass-cli and fnox read that one.
 
 ```toml
 [env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/home-ops"
+PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/{{ vars.pass_session | default(value='home-ops') }}"
+```
 
+| Machine | Sessions it logs in at apply | Token |
+| --- | --- | --- |
+| Paseo pods | `paseo-<scope>`, the one session every repo there uses (`vars.pass_session`) | `PROTON_PASS_TOKEN` |
+| The MacBook (`personal`) | `home-ops` | Keychain service `pass-cli-home-ops` |
+| code-server | `home-ops`, when the pod has a token | `PROTON_PASS_TOKEN` |
+
+A session lasts until its token is rotated or revoked. Then apply again, or log that session in by hand: `mise -C ~ run proton:login home-ops`. A new repo session on a machine is one more line in that machine's `bootstrap` task.
+
+A repo whose session no machine logs in still does it itself, by extending the template, never with its own script:
+
+```toml
 [tasks."pass:login"]
 extends = "proton-login"
-env.PROTON_PASS_LOGIN_SESSION = "home-ops"
+env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
 
 [tasks.deploy]
 depends = ["pass:login"]
@@ -27,11 +39,9 @@ depends = ["pass:login"]
 run = "..."
 ```
 
-Run `mise run pass:login` in the repository. To log a named session in from anywhere, `mise -C ~ run proton:login home-ops`.
-
 ```mermaid
 flowchart TD
-  T[pass:login] --> K{token}
+  T[proton:login] --> K{token}
   K -->|macOS| KC["Keychain service pass-cli-&lt;session&gt;"]
   K -->|Linux| ENV[PROTON_PASS_TOKEN]
   KC --> F{fingerprint matches a healthy session?}
@@ -44,7 +54,7 @@ flowchart TD
 
 - The session name selects `$HOME/.local/state/pass-cli/<session>` and, on macOS, the `pass-cli-<session>` Keychain service of the current user. Linux uses `PROTON_PASS_TOKEN` from the pod environment. Tokens are never task arguments, and a failed Keychain lookup never falls back to another environment's token.
 - The task fingerprints the selected token, reuses a matching healthy session, and logs in again on rotation or expiry. Missing or rejected credentials clear that named session and fail the task; other sessions are left alone.
-- Secret-consuming tasks depend on login, so the credential is checked before fnox fetches their secrets.
+- In a repo that logs in by itself, secret-consuming tasks depend on the login, so the credential is checked before fnox fetches their secrets.
 - The template holds a machine-wide task lock, `proton-pass-login`, which every task extending it inherits: two agents logging in at once take turns instead of clearing a session under each other.
 - This manages cached authentication only. Token grants define access: separate session directories do not narrow a shared token. Revoke a superseded token in Proton Pass too.
 

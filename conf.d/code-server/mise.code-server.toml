@@ -9,3 +9,16 @@
 # config errors, leaving no terminal. Machine scope: User is the settings UI's.
 "~/.local/share/code-server/Machine/settings.json" = { source = "settings.json.tmpl", mode = "template" }
 "~/.config/fish/conf.d/code-server.fish" = { source = "fish/code-server.fish", mode = "symlink" }
+
+# home-ops' Proton Pass session, with the pod's token: logged in at every start,
+# so the repo does not log in by itself (conf.d/proton-pass). A pod without the
+# token starts without it.
+[tasks.bootstrap]
+run = [{ task = "code-server:pass-login" }]
+
+[tasks."code-server:pass-login"]
+extends = "proton-login"
+description = "Authenticate home-ops' Proton Pass session with the pod's token"
+hide = true
+skip_if = '[ -z "${PROTON_PASS_TOKEN:-}" ]'
+env.PROTON_PASS_LOGIN_SESSION = "home-ops"

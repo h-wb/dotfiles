@@ -15,7 +15,7 @@ created: 2026-11-24T20:45
 
 | Folder | Loads on | Holds |
 | --- | --- | --- |
-| `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps |
+| `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps and its repos' [Proton Pass sessions](../proton-pass/README.md) |
 | `conf.d/macos-defaults/` | any Mac | `defaults write`, declared |
 | `conf.d/macos-k8s-dns/` | the MacBook | which cluster resolves the internal zone |
 | `conf.d/macos-miroir-collector/` | the MacBook | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |

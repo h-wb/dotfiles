@@ -819,6 +819,30 @@ env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
                 self.assertEqual(out["PROTON_PASS_SESSION_DIR"], str(session))
                 self.assertEqual(out["PROTON_PASS_AGENT_REASON"], f"paseo-{scope} fnox")
 
+    def test_workstations_log_home_ops_in_at_apply(self):
+        # home-ops names its session and does not log in: the machine does, in
+        # the bootstrap task that `mise bootstrap` runs.
+        self.mock_proton()
+        session = self.home / ".local/state/pass-cli/home-ops"
+        for machine, env in (("personal", {"TEST_OS": "Darwin", "USER": "fixture-user",
+                                           "TEST_KEYCHAIN_TOKEN": "keychain-token"}),
+                             ("code-server", {"PROTON_PASS_TOKEN": "pod-token"})):
+            with self.subTest(machine=machine):
+                self.select(machine)
+                result = self.mise("run", "--skip-tools", "bootstrap", ok=False, env={**self.env, **env})
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual((session / "authenticated").read_text(), list(env.values())[-1])
+        # The code-server pod's token is optional: without it the start goes on.
+        shutil.rmtree(session)
+        result = self.mise("run", "--skip-tools", "bootstrap", ok=False, env=self.env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(session.exists())
+        # The Mac's token is not: a missing Keychain item fails the apply.
+        self.select("personal")
+        result = self.mise("run", "--skip-tools", "bootstrap", ok=False,
+                           env={**self.env, "TEST_OS": "Darwin", "USER": "fixture-user"})
+        self.assertNotEqual(result.returncode, 0)
+
     def test_proton_login_holds_one_lock_per_machine(self):
         # Two agents logging in at once would clear and rebuild a session under
         # each other. The template's lock reaches every task that extends it.

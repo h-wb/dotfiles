@@ -34,3 +34,8 @@ os = "macos/arm64"
 # Combined with every Mac's list (mise.macos.toml).
 [bootstrap.macos.login_items]
 apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]
+
+# The repos' Proton Pass sessions on this Mac, one per token in the Keychain:
+# logged in at apply, so no repo logs in by itself (conf.d/proton-pass).
+[tasks.bootstrap]
+run = [{ task = "proton:login", args = ["home-ops"] }]
