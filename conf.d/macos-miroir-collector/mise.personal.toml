@@ -1,6 +1,9 @@
 [tools]
 "pipx:git+https://github.com/h-wb/miroir#subdirectory=collector" = "collector-v0.5.0"
 
+[vars.miroir_screenmemory_data_dir]
+default = ""
+
 [bootstrap.secrets]
 miroir_collector_zone = "SECRET_DOMAIN"
 
@@ -11,6 +14,9 @@ mode = "0700"
 template = true
 mode = "0600"
 content = '''
+{% if not vars.miroir_screenmemory_data_dir | trim -%}
+{{ throw(message="Set miroir_screenmemory_data_dir to the ScreenMemory data folder with mise vars before applying") }}
+{%- endif -%}
 {
   "state_dir": "~/Library/Application Support/miroir-collector",
   "sources": [
@@ -20,7 +26,7 @@ content = '''
       "receive_url": {{ ('https://miroir.' ~ secret(name="miroir_collector_zone") ~ '/api/connections/screen_macbook/receive') | json_encode }},
       "token_env": "MIROIR_TOKEN_SCREEN_MACBOOK",
       "options": {
-        "data_dir": "~/ScreenMemory/ScreenMemoryData",
+        "data_dir": {{ vars.miroir_screenmemory_data_dir | json_encode }},
         "since": "2025-10-01",
         "media": true
       }

@@ -242,7 +242,7 @@ esac
         apply(K8S_GATEWAY_IP_EDGE="")
         self.assertEqual(out.read_text(), want("10.1.1.1"))
 
-    def test_miroir_collector_config_requires_zone(self):
+    def test_miroir_collector_config_requires_zone_and_data_dir(self):
         self.select("personal")
         # Do not let the test apply the real /etc/resolver entry.
         (self.repo / "conf.d/macos-k8s-dns/mise.personal.toml").unlink()
@@ -252,6 +252,8 @@ esac
             return self.mise("bootstrap", "files", "apply", "--yes", ok=ok,
                              env={**self.env, **env})
 
+        data_dir = '~/Example Captures/"Screen"'
+        self.mise("vars", f"miroir_screenmemory_data_dir={data_dir}")
         status = self.mise("bootstrap", "files", "status", "--json",
                            env={**self.env, "SECRET_DOMAIN": "example.test"})
         self.assertEqual({entry["id"]["name"] for entry in json.loads(status.stdout)},
@@ -264,11 +266,17 @@ esac
         original = out.read_text()
         self.assertEqual(out.stat().st_mode & 0o777, 0o600)
         sources = json.loads(original)["sources"]
-        self.assertTrue(sources)
+        screen = next(source for source in sources if source["source"] == "screenmemory")
+        self.assertEqual(screen["options"]["data_dir"], data_dir)
         for source in sources:
             self.assertEqual(source["receive_url"],
                              f"https://miroir.example.test/api/connections/{source['id']}/receive")
         self.assertNotEqual(apply(ok=False, SECRET_DOMAIN="").returncode, 0)
+        self.assertEqual(out.read_text(), original)
+        self.mise("vars", "unset", "miroir_screenmemory_data_dir")
+        missing_dir = apply(ok=False, SECRET_DOMAIN="example.test")
+        self.assertNotEqual(missing_dir.returncode, 0)
+        self.assertIn("miroir_screenmemory_data_dir", missing_dir.stderr)
         self.assertEqual(out.read_text(), original)
 
     def test_miroir_collector_schedule_and_fnox_handoff(self):
@@ -1196,6 +1204,33 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         machine_file = self.home / ".config/fish/conf.d/cachyos.fish"
         self.assertIn("cachyos-config.fish", machine_file.read_text())
         self.assertIn("dotfiles_native_prompt", machine_file.read_text())
+
+    def test_cachyos_autologin_uses_the_desktop_user(self):
+        self.select("cachyos")
+        config = self.repo / "conf.d/cachyos/mise.cachyos.toml"
+        files = tomllib.loads(config.read_text())["bootstrap"]["files"]
+        autologin = files["/etc/plasmalogin.conf.d/50-autologin-user.conf"]
+        # Keep the actual template but never run the system file apply here.
+        out = self.home / "autologin.conf"
+        config.write_text(
+            f'[bootstrap.files."{out}"]\ntemplate = true\n'
+            f'content = {json.dumps(autologin["content"])}\n'
+        )
+
+        def apply(user, ok=True):
+            return self.mise("bootstrap", "files", "apply", "--yes", ok=ok,
+                             env={**self.env, "USER": user})
+
+        self.assertTrue(autologin["template"])
+        apply("example-user")
+        expected = "[Autologin]\nUser=example-user\nRelogin=false\n"
+        self.assertEqual(out.read_text(), expected)
+        for user in ("", "root", "foo\nSession=unexpected"):
+            with self.subTest(user=user):
+                result = apply(user, ok=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Run the CachyOS apply as the desktop user", result.stderr)
+                self.assertEqual(out.read_text(), expected)
 
     def test_fish_config_loads(self):
         # The fish layer's config.fish, in both branches: scripts get mise's shims,

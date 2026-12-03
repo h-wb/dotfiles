@@ -38,16 +38,12 @@ state = "running"
 enabled = true
 
 # CachyOS's ufw denies all inbound with no allow rules, so clients time out.
+# Site-specific allow rules belong in the machine's config.local.toml.
 [bootstrap.linux.firewall]
 backend = "ufw"
 state = "enabled"
 default_incoming = "deny"
 default_outgoing = "allow"
-
-[[bootstrap.linux.firewall.rules]]
-name = "home-lan"
-source = "192.168.18.0/24"
-action = "allow"
 
 # ── Dotfiles ────────────────────────────────────────────────────────────────
 [dotfiles]
@@ -99,10 +95,16 @@ restart_sec = "3s"
 # autologin per boot, so leaving Big Picture lands on the password prompt (and
 # unlocks KWallet). The couch is guarded by Steam's own lock-screen PIN.
 [bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]
-content = """[Autologin]
-User=hugo
+template = true
+content = '''
+{% set user = env.USER | default(value="") -%}
+{% if user == "" or user == "root" or user | regex_replace(pattern="^[a-zA-Z0-9_][a-zA-Z0-9_.-]*[$]?$", rep="") != "" -%}
+{{ throw(message="Run the CachyOS apply as the desktop user, not as root") }}
+{%- endif -%}
+[Autologin]
+User={{ user }}
 Relogin=false
-"""
+'''
 owner = "root"
 group = "root"
 mode = "0644"

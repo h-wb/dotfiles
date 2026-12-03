@@ -16,6 +16,20 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. C
 - Only what was added after the installer, read from `/var/log/pacman.log` (install dates are useless: a full `-Syu` reset them). Theme, cursor, animation speed and the fish prompt are CachyOS's `/etc/skel` defaults; do not declare them. The shared `fish` layer's `config.fish` loads `fish/cachyos.fish`, which sources CachyOS's own fish config and sets `dotfiles_native_prompt`, so CachyOS keeps its greeting and prompt instead of starship. Switching to starship is the owner's call. `pacman -Qm` lib32 entries are orphans.
 - No AUR helper: the packages needed are in the cachyos repo. RetroDECK is a system flatpak; Arch's flatpak ships the flathub remote, so the `pre-packages` hook only makes sure flatpak exists.
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
+- Plasma's autologin account comes from `USER`. Run the apply as the desktop user, not with `sudo mise`; mise elevates individual system changes itself.
+
+## Firewall
+
+The shared policy denies inbound traffic and has no site-specific allow rules. Before applying over SSH, put the site's CIDR in the machine's untracked `~/.dotfiles/config.local.toml`, replacing the documentation-only address below. Mise does not render templates in firewall rules, but merges local rules by name. Keep `home-lan` so mise updates the existing rule on machines that already have it.
+
+```toml
+[[bootstrap.linux.firewall.rules]]
+name = "home-lan"
+source = "192.0.2.0/24"
+action = "allow"
+```
+
+Run `mise bootstrap firewall apply --dry-run` first and check that the rule covers your SSH client. Omitting an existing rule from config does not remove it from UFW.
 
 ## KDE
 
