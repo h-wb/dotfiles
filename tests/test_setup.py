@@ -1328,12 +1328,12 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.assertFalse((self.bin / "git-credential-fnox").exists())
         self.assertFalse((self.home / ".git-credentials").exists())
         target = self.home / ".config/fnox/neko-github.toml"
-        source = self.repo / "conf.d/git-fnox/github.toml"
+        source = self.repo / "conf.d/git/neko-github.toml"
         self.assertEqual(target.resolve(), source.resolve())
         lease = tomllib.loads(target.read_text())["leases"]["github"]
         self.assertEqual((lease["type"], lease["scope"], lease["env_var"]),
                          ("github-oauth", "offline_access", "GH_TOKEN"))
-        module = tomllib.loads((source.parent / "mise.git-fnox.toml").read_text())
+        module = tomllib.loads((source.parent / "mise.git-neko.toml").read_text())
         self.assertEqual(module["wrappers"]["gh"], {
             "command": "fnox",
             "args": ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml",

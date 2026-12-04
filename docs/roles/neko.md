@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-neko` combination. The pod itself is defined in home-ops.
+`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-neko`, `workstation`, `pod`, `fish`, `xfce`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-neko` combination. The pod itself is defined in home-ops.
 
 ## What survives
 
@@ -46,7 +46,7 @@ flowchart TD
 
 ## GitHub sign-in
 
-Git's HTTPS helper and the mise wrapper for `gh` share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In an XFCE terminal, authorize the lease the first time or when GitHub asks you to sign in again.
+The `git-neko` combination in `conf.d/git/` configures Git's HTTPS helper and the mise wrapper for `gh` to share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In an XFCE terminal, authorize the lease the first time or when GitHub asks you to sign in again.
 
 ```sh
 fnox -c "$HOME/.config/fnox/neko-github.toml" lease create github

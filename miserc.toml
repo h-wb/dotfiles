@@ -23,8 +23,8 @@ personal = [
   "zen", "vscode", "obsidian", "anki",
 ]
 neko = [
-  "neko", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "pod", "fish",
-  "xfce", "git-fnox", "electron",
+  "neko", "git", "git-neko", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
+  "pod", "fish", "xfce", "electron",
   "zen", "zen-neko", "vscode", "vscode-neko", "obsidian", "obsidian-neko", "anki", "anki-neko",
 ]
 cachyos = [
