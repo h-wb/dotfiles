@@ -12,5 +12,8 @@ _.path = { path = "/opt/homebrew/bin", position = "append" }
 "brew:mas" = "latest"                  # Mac App Store CLI
 "mas:1451685025" = "latest"            # WireGuard
 
-[dotfiles]
-"~/.config/wireguard/wg0.home.conf" = { source = "wg0.home.conf.tmpl", mode = "template", permissions = "0600" }
+[dotfile_groups.wireguard]
+root = "wireguard/home"
+
+[dotfile_groups.wireguard.entries]
+"~/.config/wireguard/wg0.home.conf" = { mode = "template", permissions = "0600" }

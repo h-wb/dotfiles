@@ -107,8 +107,8 @@ jobs:
               grep -q "^Exec=$HOME/.local/share/mise/shims/$app" "$HOME/.local/share/applications/$app.desktop"
             done ;;
           pc)
-            readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/config.fish
-            readlink "$HOME/.config/fish/conf.d/pc.fish" | grep -q conf.d/fish/pc.fish
+            readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/home/.config/fish/config.fish
+            readlink "$HOME/.config/fish/conf.d/pc.fish" | grep -q conf.d/fish/home/.config/fish/conf.d/pc.fish
             test -L "$HOME/.config/systemd/user/gamescope-session.service.d/projector.conf"
             grep -q "^Exec=$HOME/.local/share/mise/shims/ludo" "$HOME/.local/share/applications/ludo.desktop" ;;
           agent-pod)
@@ -119,8 +119,8 @@ jobs:
             # home-ops' scope overlay (kubernetes/apps/main/llm/paseo/<scope>/config) merges on top
             test -e "$HOME/.config/opencode/opencode.json" ;;
           editor-pod)
-            readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/config.fish
-            readlink "$HOME/.config/fish/conf.d/editor-pod.fish" | grep -q conf.d/fish/editor-pod.fish
+            readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/home/.config/fish/config.fish
+            readlink "$HOME/.config/fish/conf.d/editor-pod.fish" | grep -q conf.d/fish/home/.config/fish/conf.d/editor-pod.fish
             grep -q github-fish-shell-fish-shell "$HOME/.local/share/code-server/Machine/settings.json" ;;
           esac
           if [ "$RUNNER_OS" = Linux ]; then

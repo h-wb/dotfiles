@@ -56,7 +56,7 @@ This repo is mise's config directory: `~/.config/mise` is a symlink to `~/.dotfi
 config.toml              the base, every machine: tools, env, vars, shell aliases, doctor checks
 config.<role>.toml       a role: only what that machine has and no module holds
 miserc.toml              each role's set of modules ([env_sets]); auto_env = false
-conf.d/<module>/         a module: mise.<module>.toml and its files
+conf.d/<module>/         a module: mise.<module>.toml, its files under home/ (a dotfile group), its tasks/
   git/ ssh/ proton-pass/ ai/            every role
   person/ pod/ fish/               shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them

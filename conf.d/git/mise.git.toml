@@ -2,5 +2,8 @@
 # helper vars are the base's (config.toml), so the role or module that owns a
 # value sets it; the template reads vars and names no machine.
 
-[dotfiles]
-"~/.config/git/config" = { source = "config.tmpl", mode = "template" }
+[dotfile_groups.git]
+root = "git/home"
+
+[dotfile_groups.git.entries]
+"~/.config/git/config" = { mode = "template" }

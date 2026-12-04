@@ -3,11 +3,13 @@
 # 4K60, and a bogus white point). Write-up: ~/gamescope-projector-setup.md on
 # the box.
 
-[dotfiles]
-"~/.config/systemd/user/gamescope-session.service.d/projector.conf" = { source = "gamescope-projector.conf", mode = "symlink" }
-"~/.config/gamescope/scripts/benq-projector.lua"                     = { source = "benq-projector.lua", mode = "symlink" }
+[dotfile_groups.projector]
+root = "projector/home"
 
-# systemd only notices a new or changed drop-in after a reload.
+[dotfile_groups.projector.entries]
+"~/.config/systemd/user/gamescope-session.service.d/projector.conf" = { mode = "symlink" }
+"~/.config/gamescope/scripts/benq-projector.lua" = { mode = "symlink" }
+
 [bootstrap.hooks.post-dotfiles]
 description = "Reload the systemd user manager"
 run = '''

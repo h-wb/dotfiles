@@ -1244,7 +1244,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
     def test_git_credential_helper_is_set_by_its_owner(self):
         # The template reads vars and names no machine: the role or module that
         # has a helper sets it, so a declared role renders its own on any machine.
-        template = (ROOT / "conf.d/git/config.tmpl").read_text()
+        template = (ROOT / "conf.d/git/home/.config/git/config").read_text()
         self.assertNotIn("mise_env", template)
         for name in ROLES | MODULES:
             self.assertNotIn(f"'{name}'", template)
@@ -1331,9 +1331,9 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.assertEqual(settings["terminal.integrated.profiles.linux"][profile]["path"],
                          str(self.home / ".local/share/mise/installs/github-fish-shell-fish-shell/latest/fish"))
         self.assertEqual((self.home / ".config/fish/config.fish").resolve(),
-                         (self.repo / "conf.d/fish/config.fish").resolve())
+                         (self.repo / "conf.d/fish/home/.config/fish/config.fish").resolve())
         self.assertEqual((self.home / ".config/starship.toml").resolve(),
-                         (self.repo / "conf.d/fish/starship.toml").resolve())
+                         (self.repo / "conf.d/fish/home/.config/starship.toml").resolve())
         self.assertIn("/opt/mise/usr/local/bin", (self.home / ".config/fish/conf.d/editor-pod.fish").read_text())
         self.assertFalse((self.home / ".zshrc").exists())
 
@@ -1342,8 +1342,8 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             with self.subTest(machine=machine):
                 self.select(machine)
                 self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
-                for target, source in ((".config/fish/config.fish", "conf.d/fish/config.fish"),
-                                       (".config/starship.toml", "conf.d/fish/starship.toml")):
+                for target, source in ((".config/fish/config.fish", "conf.d/fish/home/.config/fish/config.fish"),
+                                       (".config/starship.toml", "conf.d/fish/home/.config/starship.toml")):
                     self.assertEqual((self.home / target).resolve(), (self.repo / source).resolve())
                 self.assertIn("ef", self.mise("shell-alias", "ls").stdout)
         machine_file = self.home / ".config/fish/conf.d/pc.fish"
@@ -1357,7 +1357,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             self.skipTest("fish is not installed")
         config = self.home / ".config/fish/config.fish"
         config.parent.mkdir(parents=True)
-        config.symlink_to(self.repo / "conf.d/fish/config.fish")
+        config.symlink_to(self.repo / "conf.d/fish/home/.config/fish/config.fish")
         # fish_add_path skips a directory that does not exist yet.
         (self.home / ".local/share/mise/shims").mkdir(parents=True)
         env = {**self.env, "PATH": f"{Path(shutil.which('fish')).parent}:/usr/bin:/bin"}
@@ -1371,7 +1371,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
     def test_zsh_noninteractive_path(self):
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
-        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/zshenv")
+        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/home/.zshenv")
         result = self.run_cmd("zsh", "-c", "command -v mise; print -r -- $PATH",
                              env={**self.env, "PATH": "/usr/bin:/bin"})
         self.assertEqual(result.stdout.splitlines()[0], str(self.bin / "mise"))
@@ -1381,7 +1381,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
         result = self.run_cmd("zsh", "-f", "-c", '''
-fpath=("$HOME/.dotfiles/conf.d/zsh/config/completions" $fpath)
+fpath=("$HOME/.dotfiles/conf.d/zsh/home/.config/zsh/completions" $fpath)
 autoload -Uz _mise
 BUFFER='mise ta'
 CURSOR=${#BUFFER}
