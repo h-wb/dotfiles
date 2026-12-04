@@ -11,7 +11,7 @@ created: 2026-11-24T21:00
 
 # The Paseo pods
 
-The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md): one pod per scope, general and private. Both declare the same environment, `agent-pod,paseo-overlay`, and `PASEO_DATA_SCOPE` names the scope. They take no `workstation` modur, so no kubeconfigs, credentialed CLIs or `apply` tasks. How the pods are built, what each can reach and how scopes are kept apart is home-ops': [paseo/README.md](https://github.com/h-wb/home-ops/blob/main/kubernetes/apps/main/llm/paseo/README.md).
+The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md): one pod per scope, general and private. Both declare the same environment, `agent-pod,paseo-overlay`, and `PASEO_DATA_SCOPE` names the scope. They take no `person` modur, so no kubeconfigs, credentialed CLIs or `apply` tasks. How the pods are built, what each can reach and how scopes are kept apart is home-ops': [paseo/README.md](https://github.com/h-wb/home-ops/blob/main/kubernetes/apps/main/llm/paseo/README.md).
 
 ## What this role gives them
 

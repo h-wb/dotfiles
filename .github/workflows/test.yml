@@ -71,15 +71,15 @@ jobs:
               grep -q "$f" /tmp/cfg || { echo "::error::$f not loaded"; exit 1; }
             done ;;
           work)    grep -q config.work.toml /tmp/cfg ;;
-          neko)    grep -q config.desktop-pod.toml /tmp/cfg && grep -q conf.d/anki/mise.anki-desktop-pod.toml /tmp/cfg ;;
-          cachyos) grep -q config.pc.toml /tmp/cfg ;;
-          paseo)   grep -q config.agent-pod.toml /tmp/cfg ;;
-          code-server) grep -q config.editor-pod.toml /tmp/cfg ;;
+          desktop-pod) grep -q config.desktop-pod.toml /tmp/cfg && grep -q conf.d/anki/mise.anki-desktop-pod.toml /tmp/cfg ;;
+          pc)     grep -q config.pc.toml /tmp/cfg ;;
+          agent-pod) grep -q config.agent-pod.toml /tmp/cfg ;;
+          editor-pod) grep -q config.editor-pod.toml /tmp/cfg ;;
           esac
-          # the workstation layer everywhere but paseo
+          # the person layer everywhere but paseo
           case "${{ matrix.env }}" in
-          paseo) ! grep -q config.workstation.toml /tmp/cfg || { echo "::error::workstation leaked into paseo"; exit 1; } ;;
-          *)     grep -q config.workstation.toml /tmp/cfg || { echo "::error::workstation layer not loaded"; exit 1; } ;;
+          agent-pod) ! grep -q config.person.toml /tmp/cfg || { echo "::error::person leaked into agent-pod"; exit 1; } ;;
+          *)     grep -q config.person.toml /tmp/cfg || { echo "::error::person layer not loaded"; exit 1; } ;;
           esac
           # nothing from another machine class or platform leaks in
           for other in mac work pc desktop-pod agent-pod editor-pod; do
