@@ -55,8 +55,9 @@ conf.d/                  one folder per machine, per layer and per feature
   proton-pass/           every machine: the named-session login task other repos extend
   pod/                   layer: a workstation in a pod (neko, code-server)
   fish/                  layer: config.fish and the starship prompt (neko, cachyos, code-server)
-  macos/                 the Macs: apps, zsh, ssh agent, WireGuard; the MacBook's own packages and cluster DNS
+  macos/                 platform, any Mac: apps, zsh, ssh agent, WireGuard
   macos-defaults/        any Mac: `defaults write`, declared
+  personal/              the MacBook: its own apps, login items and cluster DNS
   miroir-collector/      feature (MacBook): the device collector, hourly, with Proton Pass tokens
   neko/                  the neko/xfce container
   anki/                  feature (neko): Anki with AnkiConnect and AnkiMCP, kept running there
@@ -72,7 +73,7 @@ docs/                    how this repo uses mise
 vendor/skills/           the skills catalogue, h-wb/skills, a submodule that follows its main
 ```
 
-A folder's name says where it loads: a machine's folder is named like its environment (`neko`), a layer or a feature is its own environment (`fish/mise.fish.toml`, `anki/mise.anki.toml`) that a set in `miserc.toml` lists, and a folder with only `mise.toml` loads everywhere (`ai`). Inside a machine's folder, `mise.<env>.toml` says exactly when: `macos/` holds `mise.macos.toml` for any Mac and `mise.personal.toml` for the MacBook. A feature being its own environment is what lets `mise bootstrap unapply <feature>` remove it alone ([docs/mise.md](docs/mise.md#remove-a-feature)).
+A folder's name says where it loads: a machine's folder is named like its environment (`neko`), a layer or a feature is its own environment (`fish/mise.fish.toml`, `anki/mise.anki.toml`) that a set in `miserc.toml` lists, and a folder with only `mise.toml` loads everywhere (`ai`). A platform's folder is named after it and loads by `auto_env`: `macos/` holds `mise.macos.toml` for any Mac and `mise.macos-arm64.toml` for Apple silicon, while the MacBook itself is `personal/`. A feature being its own environment is what lets `mise bootstrap unapply <feature>` remove it alone ([docs/mise.md](docs/mise.md#remove-a-feature)).
 
 ## Set up a machine
 
