@@ -26,8 +26,8 @@ How this fits with the other repos is in the [handbook](https://github.com/h-wb/
 
 | Class | Machine | Declared by | Layers | Page |
 | --- | --- | --- | --- | --- |
-| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | `workstation` | [macos](conf.d/macos/README.md) |
-| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | `workstation`, `pod`, `fish` | [neko](conf.d/neko/README.md) |
+| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | `workstation`; feature `miroir-collector` | [macos](conf.d/macos/README.md) |
+| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | `workstation`, `pod`, `fish`; features `anki`, `obsidian` | [neko](conf.d/neko/README.md) |
 | `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | `workstation`, `fish` | [cachyos](conf.d/cachyos/README.md) |
 | `paseo` | the headless coding-agent pods | home-ops, `mise -E paseo,paseo-overlay bootstrap` | none | [paseo](conf.d/paseo/README.md) |
 | `code-server` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | `workstation`, `pod`, `fish` | [code-server](conf.d/code-server/README.md) |
@@ -50,17 +50,17 @@ This repo is mise's config directory: `~/.config/mise` is a symlink to `~/.dotfi
 config.toml              every machine: tools, env, vars, shell aliases, doctor checks
 config.workstation.toml  layer workstation
 miserc.toml              each class's layers ([env_sets])
-conf.d/                  one folder per machine, and the features
+conf.d/                  one folder per machine, per layer and per feature
   ai/                    every machine: the agents' tool and memory servers, the skill group every machine takes
   proton-pass/           every machine: the named-session login task other repos extend
   pod/                   layer: a workstation in a pod (neko, code-server)
   fish/                  layer: config.fish and the starship prompt (neko, cachyos, code-server)
   macos/                 the Macs: apps, zsh, ssh agent, WireGuard; the MacBook's own packages and cluster DNS
-  macos-defaults/        `defaults write`, declared
-  macos-miroir-collector/ the device collector, hourly, with Proton Pass tokens (MacBook)
+  macos-defaults/        any Mac: `defaults write`, declared
+  miroir-collector/      feature (MacBook): the device collector, hourly, with Proton Pass tokens
   neko/                  the neko/xfce container
-  neko-anki/             Anki with AnkiConnect and AnkiMCP, kept running there
-  neko-obsidian/         Obsidian, a desktop app there
+  anki/                  feature (neko): Anki with AnkiConnect and AnkiMCP, kept running there
+  obsidian/              feature (neko): Obsidian, a desktop app there
   cachyos/               the CachyOS gaming desktop
   paseo/                 the coding-agent pods, and the skill group only they take
   code-server/           the code-server pod: the fish binary and its editor settings
@@ -72,7 +72,7 @@ docs/                    how this repo uses mise
 vendor/skills/           the skills catalogue, h-wb/skills, a submodule that follows its main
 ```
 
-A folder's name says where it loads: a machine's folder is named like its environment (`neko`), a feature only that machine has is `<machine>-<feature>` (`neko-anki`), and a folder with no machine in its name loads on several (`ai`). Inside a folder, `mise.<env>.toml` says exactly when: `macos/` holds `mise.macos.toml` for any Mac and `mise.personal.toml` for the MacBook.
+A folder's name says where it loads: a machine's folder is named like its environment (`neko`), a layer or a feature is its own environment (`fish/mise.fish.toml`, `anki/mise.anki.toml`) that a set in `miserc.toml` lists, and a folder with only `mise.toml` loads everywhere (`ai`). Inside a machine's folder, `mise.<env>.toml` says exactly when: `macos/` holds `mise.macos.toml` for any Mac and `mise.personal.toml` for the MacBook. A feature being its own environment is what lets `mise bootstrap unapply <feature>` remove it alone ([docs/mise.md](docs/mise.md#remove-a-feature)).
 
 ## Set up a machine
 

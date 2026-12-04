@@ -24,8 +24,8 @@ KUBECONFIG_MAIN = { provider = "protonpass", value = "pass://Machines/kubeconfig
 GIT_EMAIL = { provider = "protonpass", value = "pass://Machines/github-workstation/email" }
 GH_TOKEN = { provider = "protonpass", value = "pass://Machines/github-workstation/token" }
 
-# AnkiConnect's apiKey (conf.d/neko-anki); n8n holds the same value.
+# AnkiConnect's apiKey (conf.d/anki); n8n holds the same value.
 ANKICONNECT_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-connect/password" }
-# AnkiMCP's bearer key (conf.d/neko-anki); ToolHive holds the same value (BWS `toolhive`).
+# AnkiMCP's bearer key (conf.d/anki); ToolHive holds the same value (BWS `toolhive`).
 ANKIMCP_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-mcp/password" }
 

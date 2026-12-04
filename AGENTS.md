@@ -15,7 +15,7 @@ Private data only reaches models trusted with it; a general agent never reads it
 
 - The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's environment is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds the layers ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
 - `config.toml`: what every machine wants, the Paseo pods included. `config.workstation.toml`: machines a person works at.
-- `conf.d/<folder>/`: one per machine, one per feature. The name says where it loads (`neko/`, `neko-anki/`, `ai/`); `test_conf_d_folder_names_say_where_they_load` enforces it.
+- `conf.d/<folder>/`: one per machine, per layer, per feature. The name says where it loads (`neko/`, `ai/`); a layer or feature is its own environment, named like its folder (`anki/mise.anki.toml`) and listed in a set, so `mise bootstrap unapply <feature>` removes it alone. `test_conf_d_folder_names_say_where_they_load` enforces it.
 - `home/` the root configs' sources, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
 - `vendor/skills`: the [h-wb/skills](https://github.com/h-wb/skills) catalogue, a submodule that follows its `main`. A skill and its groups are written there; here a place only declares the groups it takes ([conf.d/ai](conf.d/ai/README.md#skills)). Clone with `--recurse-submodules`, or let the next bootstrap check it out.
 

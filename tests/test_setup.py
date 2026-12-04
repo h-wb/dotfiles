@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MISE = Path(os.environ.get("MISE_TEST_BIN") or shutil.which("mise")).resolve()
 # Each machine class and the layers it loads: miserc.toml is the only list.
 LAYERS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
+# The features (anki, obsidian, miroir-collector): each a conf.d folder named like its
+# env, holding only `mise.<name>.toml`, picked by one machine's set. An env
+# several sets share is a layer (fish, pod).
+FEATURES = {p.parent.name for p in (ROOT / "conf.d").glob("*/mise.*.toml")
+            if p.name == f"mise.{p.parent.name}.toml" and p.parent.name not in LAYERS
+            and sum(p.parent.name in layers for layers in LAYERS.values()) == 1}
 
 
 class SetupTests(unittest.TestCase):
@@ -99,8 +105,9 @@ esac
                     self.assertEqual(f".{other}.toml" in configs, other == machine)
                 for layer in ("workstation", "pod", "fish"):
                     self.assertEqual(f".{layer}.toml" in configs, layer in layers, layer)
-                self.assertEqual("conf.d/macos-miroir-collector/mise.personal.toml" in configs,
-                                 machine == "personal")
+                for feature in FEATURES:
+                    self.assertEqual(f"conf.d/{feature}/mise.{feature}.toml" in configs,
+                                     feature in layers, feature)
                 self.mise("tasks", "validate", "--errors-only")
                 for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
                     self.mise("tasks", "info", line.split()[0])
@@ -111,17 +118,30 @@ esac
                     "code-server": {"code-server"}}
 
     def test_conf_d_folder_names_say_where_they_load(self):
-        # A folder that loads on one machine is named after it (`neko`,
-        # `neko-anki`); one that loads on several carries no machine's name.
+        # A machine's folder is named after it (`neko`, `macos`) and uses only
+        # its envs. A feature's folder is its env (`anki/mise.anki.toml`), listed
+        # in a set, so `mise bootstrap unapply <feature>` removes it alone. Any
+        # other folder loads everywhere (`ai`) or is a layer (`fish`), and
+        # carries no machine's name.
+        self.assertTrue(FEATURES)
         for folder in sorted(p for p in (ROOT / "conf.d").iterdir() if p.is_dir()):
             with self.subTest(folder=folder.name):
                 files = [f.name for f in folder.glob("mise*.toml") if not f.name.endswith(".local.toml")]
                 self.assertTrue(files, "not a fragment: no mise.toml or mise.<env>.toml")
                 envs = {name.split(".")[1] if name.count(".") == 2 else "" for name in files}
+                if folder.name in FEATURES:
+                    self.assertEqual(envs, {folder.name}, "a feature loads under its own env only")
+                    # Its own env is for unapply, which removes only these:
+                    # macOS defaults or packages alone stay a platform folder.
+                    config = tomllib.loads((folder / f"mise.{folder.name}.toml").read_text())
+                    removable = set(config.get("bootstrap", {})) & {"files", "directories", "services"}
+                    self.assertTrue(removable or "dotfiles" in config, "nothing for unapply to remove")
+                    continue
                 owners = [m for m, own in self.MACHINE_ENVS.items() if envs <= own]
                 named = [m for m in self.MACHINE_ENVS
                          if folder.name == m or folder.name.startswith(m + "-")]
                 self.assertEqual(owners, named, f"loads for {sorted(envs)}")
+                self.assertFalse(envs & FEATURES, "a feature's env outside its folder")
         # Machines are folders, so the root holds only the shared layers.
         self.assertEqual({p.name for p in ROOT.glob("config*.toml")} - {"config.local.toml"},
                          {"config.toml", "config.workstation.toml"})
@@ -202,7 +222,7 @@ esac
         config.write_text(text.replace(f'[bootstrap.files."{self.RESOLVER}"]', f'[bootstrap.files."{out}"]')
                           .replace('owner = "root"\n', "").replace('group = "wheel"\n', ""))
         # This test applies only the resolver, not the other MacBook files.
-        (self.repo / "conf.d/macos-miroir-collector/mise.personal.toml").unlink()
+        (self.repo / "conf.d/miroir-collector/mise.miroir-collector.toml").unlink()
         status = self.mise("bootstrap", "files", "status", "--json", env={**self.env, **self.DNS_SECRETS})
         self.assertEqual([entry["id"]["name"] for entry in json.loads(status.stdout)], [str(out)])
         return out
@@ -268,14 +288,14 @@ esac
 
     def test_miroir_collector_schedule_and_fnox_handoff(self):
         self.select("personal")
-        folder = self.repo / "conf.d/macos-miroir-collector"
-        fragment = folder / "mise.personal.toml"
+        folder = self.repo / "conf.d/miroir-collector"
+        fragment = folder / "mise.miroir-collector.toml"
         text = fragment.read_text()
         config = tomllib.loads(text)
         self.assertNotIn("miroir.example.test", text)
         self.assertEqual(config["bootstrap"]["secrets"], {"miroir_collector_zone": "SECRET_DOMAIN"})
         tool = "pipx:git+https://github.com/h-wb/miroir#subdirectory=collector"
-        lock = tomllib.loads((self.repo / "mise.personal.lock").read_text())
+        lock = tomllib.loads((self.repo / "mise.miroir-collector.lock").read_text())
         self.assertEqual(lock["tools"][tool][0]["version"], config["tools"][tool])
         schema = self.mise("config", "explain", "--file", str(fragment)).stdout
         self.assertNotIn("not a key mise reads", schema)
@@ -298,7 +318,7 @@ esac
         })
         self.fake("fnox", '''
 test "$#" = 11 && test "$1 $2 $3 $4 $5" = '--if-missing error --non-interactive exec -c' &&
-  test "$6" = "$HOME/.dotfiles/conf.d/macos-miroir-collector/fnox.toml" &&
+  test "$6" = "$HOME/.dotfiles/conf.d/miroir-collector/fnox.toml" &&
   test "$7" = -- && test "$8" = miroir-collector || exit 90
 [ "$MISSING" != yes ] || exit 44
 export MIROIR_TOKEN_SCREEN_MACBOOK=synthetic-secret-screen
@@ -893,6 +913,43 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         (self.repo / "miserc.local.toml").write_text(
             'env = ["paseo", "paseo-overlay"]\n')
         self.assertIn("conf.d/paseo/mise.paseo-overlay.toml", self.mise("config").stdout)
+
+    def test_a_feature_unapplies_alone(self):
+        # `mise bootstrap unapply` plans from the config with and without the
+        # named envs: a feature removes its own files, never its machine's.
+        self.select("neko")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes")
+        mine = [self.home / ".local/bin/anki-session",
+                self.home / ".local/share/applications/anki.desktop"]
+        others = [self.home / ".local/bin/obsidian-session",
+                  self.home / ".local/share/applications/code.desktop"]
+        for path in mine + others:
+            self.assertTrue(path.is_symlink() or path.exists(), path)
+        plan = self.mise("bootstrap", "unapply", "anki", "--dry-run").stdout
+        for path in mine:
+            self.assertIn(path.name, plan)
+        for path in others:
+            self.assertNotIn(path.name, plan)
+        self.mise("bootstrap", "unapply", "anki", "--yes")
+        for path in mine:
+            self.assertFalse(path.is_symlink() or path.exists(), path)
+        for path in others:
+            self.assertTrue(path.is_symlink() or path.exists(), path)
+
+    def test_a_machine_needs_none_of_its_features(self):
+        # A machine's tasks never name a feature's: dropping a feature from its
+        # set leaves a config that validates, and the feature runs its own setup.
+        for machine in ("neko", "personal"):
+            with self.subTest(machine=machine):
+                kept = [name for name in LAYERS[machine] if name not in FEATURES]
+                self.assertNotEqual(kept, LAYERS[machine])
+                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps(kept) + "\n")
+                self.mise("tasks", "validate", "--errors-only")
+                for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
+                    self.mise("tasks", "info", line.split()[0])
+        self.select("neko")
+        hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
+        self.assertIn("run anki:setup", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
         # Nothing is detected: a machine that declares nothing gets config.toml

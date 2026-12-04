@@ -58,24 +58,38 @@ The machine's environment is declared, never detected. The caller names it and m
 - `install.sh` from `DOTFILES_ENV` (the Mac, CachyOS): required on the first run, kept after.
 - home-ops from each pod's `DOTFILES_ENV` (neko, code-server, `paseo,paseo-overlay`).
 
-A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its layers, then any layers for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` and the shared folders only, and doctor `wiring` fails; `home/git/config.tmpl` reads `mise_env` with a default for it.
+A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its layers, the machine and its features, then any layers for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` and the shared folders only, and doctor `wiring` fails; `home/git/config.tmpl` reads `mise_env` with a default for it.
 
 | File | Loads |
 | --- | --- |
 | `config.toml` | always: what every machine wants, the paseo pods included |
 | `config.workstation.toml` | layer `workstation` |
 | `conf.d/<folder>/mise.toml` | always |
-| `conf.d/<folder>/mise.<env>.toml` | that class or layer, or that platform (`macos` is any Mac) |
+| `conf.d/<folder>/mise.<env>.toml` | that class, layer or feature, or that platform (`macos` is any Mac) |
 | `config.local.toml` | always, last: untracked per-machine `[vars]` |
 | `miserc.toml` | early init: each class's layers (`[env_sets]`) |
 | `miserc.local.toml` | early init, untracked: the declared environment |
 
 - A `conf.d/` folder reads only `mise.toml`, `mise.local.toml`, `mise.<env>.toml` and `mise.<env>.local.toml`, one level deep. Relative sources resolve inside the folder and its tasks run there.
-- A folder's name says where it loads: a machine is named like its environment (`neko/`), a feature only one machine has is `<machine>-<feature>/` (`neko-anki/`), and a name with no machine in it loads on several (`ai/`, `proton-pass/`, the layers `pod/` and `fish/`). `test_conf_d_folder_names_say_where_they_load` holds the names to this. A feature gets its own folder when it has its own files, tasks or doctor checks.
+- A folder's name says where it loads: a machine is named like its environment (`neko/`); a layer or a feature is its own environment, named like its folder and holding only `mise.<name>.toml` (`fish/`, `pod/`, `anki/`); a platform's folder is named after it and holds `mise.<platform>.toml` (`macos-defaults/mise.macos.toml`); a folder with only `mise.toml` loads everywhere (`ai/`, `proton-pass/`). A feature is listed in one machine's set, a layer in several. `test_conf_d_folder_names_say_where_they_load` holds the names to this. A feature gets its own folder when it has its own files, tasks or doctor checks, and its own environment when unapply has something of it to remove: macOS defaults stay a platform folder, because unapply never reverts a default.
+- A machine never names a feature's task or file: a feature's setup is its own `[bootstrap.hooks.final]` (`anki`), so the machine still loads without it. Its hook runs `mise -E {{ mise_env | join(sep=",") }} run ...`, because the hook's mise does not inherit the run's environment.
 - Renaming a folder moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.zshrc` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag: home-ops runs them.
 - `home/` holds the sources of the root configs (git, ssh, kube). A folder fragment never reaches into it.
 - Platform envs (`auto_env = true`): `macos`, `linux`, `unix`, `<os>-<arch>` are active by themselves, below explicit envs. `[tools]` and `[bootstrap.packages]` still take `os =` for an odd entry (neko's GUI apps keep it, so a stray `-E neko` on a Mac fails clean).
-- Layers never set the same key as each other, so their order cannot change the result.
+- Layers and features never set the same key as each other, so their order cannot change the result. Hooks are the exception that holds anyway: same-named hooks accumulate.
+
+## Remove a feature
+
+A feature is its own environment, so mise removes it alone. `mise bootstrap unapply` plans from the config with and without the named environments, so the feature's folder must still be on disk:
+
+1. Take the feature out of its set in `miserc.toml`, and merge that.
+2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <feature> --dry-run`, then without `--dry-run`. unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the Mac's resolver, for one).
+3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one feature. Tools stay installed until `mise prune`.
+4. Delete the folder and its lockfile in a later commit, once every machine that had the feature has run step 2.
+
+unapply removes the feature's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the machine or another feature still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A feature's LaunchAgent (`miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
+
+On a pod, step 2 cleans the volume; what the feature wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a feature or machine that stays is not this: give it a `mode = "absent"` entry (see `~/.kube/edge.yaml`).
 
 ## The minimum version
 
@@ -89,9 +103,10 @@ A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it int
 
 ## Lockfiles
 
-mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml` and env-less folder fragments), then one per env (`mise.macos.lock`, `mise.workstation.lock`, `mise.personal.lock`, `mise.neko.lock`, `mise.cachyos.lock`, `mise.paseo.lock`, `mise.fish.lock`, `mise.code-server.lock`). Format version 3.
+mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml` and env-less folder fragments), then one per env (`mise.macos.lock`, `mise.workstation.lock`, `mise.personal.lock`, `mise.neko.lock`, `mise.cachyos.lock`, `mise.paseo.lock`, `mise.fish.lock`, `mise.code-server.lock`, and the features' `mise.anki.lock`, `mise.obsidian.lock`, `mise.miroir-collector.lock`). Format version 3.
 
-- Each env lockfile lists only the platforms that env runs on: `macos` and `personal` macos-arm64, `cachyos` and `paseo` linux-x64, `neko`, `fish` and `code-server` linux-x64 and arm64, `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
+- Each env lockfile lists only the platforms that env runs on: `macos` and `personal` macos-arm64, `cachyos` and `paseo` linux-x64, `neko`, `anki`, `obsidian`, `fish` and `code-server` linux-x64 and arm64, `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
+- A new env's lockfile gets mise's common platform set. When tools move to a new env, move their entries into its lockfile by hand first, so `mise lock --global` keeps their platforms, then check it changes nothing.
 - Dependency sidecars live in `locks/`. Commit the paths `mise lock --global --sidecars` prints, with the lockfiles.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
 - `http:` tools are pinned by hand: bump the version and every URL, then lock.

@@ -1,6 +1,6 @@
-# Anki in neko, kept running for n8n's AnkiConnect calls on :8765 and ToolHive's
-# AnkiMCP calls on :3141 (home-ops has both Services). The AnkiWeb login is the
-# one manual step.
+# Feature `anki` (set `neko`): Anki, kept running for n8n's AnkiConnect calls on
+# :8765 and ToolHive's AnkiMCP calls on :3141 (home-ops has both Services). The
+# AnkiWeb login is the one manual step.
 
 [tools."http:anki"]
 os = "linux"
@@ -57,7 +57,14 @@ redirect_stderr=true
 "~/.local/bin/anki-session" = { source = "bin/anki-session", mode = "symlink" }
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 
-# Run by conf.d/neko's `bootstrap` task.
+# The last step of `mise bootstrap`, after neko's `bootstrap` task. A hook, not
+# a step of that task: `mise bootstrap unapply anki` compares the config with and
+# without this env, and neko must not name a task only anki defines. `-E`: the
+# hook's own mise does not inherit the run's environment.
+[bootstrap.hooks.final]
+description = "Set up Anki (anki:setup)"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run anki:setup'
+
 [tasks."anki:setup"]
 description = "Link AnkiConnect and AnkiMCP into Anki, write their config, start Anki under supervisord"
 run = [{ task = "anki:addon" }, { task = "anki:start" }]

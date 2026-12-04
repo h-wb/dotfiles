@@ -5,10 +5,12 @@ env_conf_d = true
 auto_env = true
 
 # Declared by the caller in miserc.local.toml (`mise bootstrap --save-env`), never
-# detected: one set below, then any extra layers.
+# detected: one set below, then any extra layers. A set is its layers, the
+# machine, then its features: each feature is its own env and conf.d folder, so
+# `mise bootstrap unapply <feature>` removes it alone (docs/mise.md).
 [env_sets]
-personal = ["workstation", "personal"]
-neko = ["workstation", "pod", "fish", "neko"]
+personal = ["workstation", "personal", "miroir-collector"]
+neko = ["workstation", "pod", "fish", "neko", "anki", "obsidian"]
 cachyos = ["workstation", "fish", "cachyos"]
 paseo = ["paseo"]
 code-server = ["workstation", "pod", "fish", "code-server"]
