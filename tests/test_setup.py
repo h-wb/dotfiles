@@ -987,14 +987,34 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
             'env = ["agent-pod", "paseo-overlay"]\n')
         self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", self.mise("config").stdout)
 
+    def test_desktop_apps_run_their_shim_without_a_wrapper(self):
+        # anki-session and obsidian-session only set env and waited for
+        # libraries: a shim applies [env], and supervisord's anki.conf only
+        # exists once the bootstrap installed the libraries.
+        self.select("desktop-pod")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes")
+        apps = self.home / ".local/share/applications"
+        for app, shim in (("anki", "anki"), ("obsidian", "obsidian")):
+            with self.subTest(app=app):
+                exec_line = next(line for line in (apps / f"{app}.desktop").read_text().splitlines()
+                                 if line.startswith("Exec="))
+                self.assertIn(f"{self.home}/.local/share/mise/shims/{shim}", exec_line)
+                self.assertFalse((self.home / f".local/bin/{app}-session").exists())
+        anki = tomllib.loads((ROOT / "conf.d/anki/mise.anki-desktop-pod.toml").read_text())
+        conf = anki["bootstrap"]["files"]["/etc/neko/supervisord/anki.conf"]["content"]
+        self.assertIn("command=/home/%(ENV_USER)s/.local/share/mise/shims/anki\n", conf)
+        self.assertEqual(anki["env"]["QTWEBENGINE_DISABLE_SANDBOX"], "1")
+        env = self.mise("env", "--shell", "bash").stdout
+        self.assertIn("QTWEBENGINE_DISABLE_SANDBOX=1", env)
+        self.assertIn("LANG=C.UTF-8", env)
+
     def test_a_module_unapplies_alone(self):
         # `mise bootstrap unapply` plans from the config with and without the
         # named envs: a module and its combination remove their own files,
         # never the role's or another module's.
         self.select("desktop-pod")
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
-        mine = [self.home / ".local/bin/anki-session",
-                self.home / ".local/share/applications/anki.desktop"]
+        mine = [self.home / ".local/share/applications/anki.desktop"]
         others = [self.home / ".local/share/applications/obsidian.desktop",
                   self.home / ".local/share/applications/code.desktop"]
         for path in mine + others:

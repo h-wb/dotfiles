@@ -2,7 +2,7 @@
 Type=Application
 Name=Anki
 Comment=Spaced repetition flashcards (supervisord keeps it running for AnkiConnect)
-Exec={{ env.HOME }}/.local/bin/anki-session
+Exec={{ env.HOME }}/.local/share/mise/shims/anki
 Icon={{ env.HOME }}/.local/share/mise/installs/http-anki/latest/anki.png
 Categories=Education;
 StartupNotify=true
