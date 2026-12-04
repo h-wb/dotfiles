@@ -18,12 +18,14 @@ qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 k --file kcminputrc --group Libinput --group 12815 --group 20616 \
 	--group "Telink Wireless Gaming Keyboard" --key NaturalScroll true
 
-# Default browser: the zen.desktop that zen-browser-bin installs.
+# Default browser and file manager: the zen.desktop and dolphin.desktop the
+# desktops install (zen-browser-bin on CachyOS, the `zen` tool on neko).
 for t in x-scheme-handler/http x-scheme-handler/https x-scheme-handler/chrome \
 	text/html application/xhtml+xml application/x-extension-htm \
 	application/x-extension-html application/x-extension-shtml \
 	application/x-extension-xhtml application/x-extension-xht; do
 	k --file mimeapps.list --group "Default Applications" --key "$t" zen.desktop
 done
+k --file mimeapps.list --group "Default Applications" --key inode/directory dolphin.desktop
 
 echo "[ok] kde settings applied"

@@ -16,7 +16,7 @@ Private data only reaches models trusted with it; a general agent never reads it
 - The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's role is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds its modules ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
 - Roles and modules, nothing else: `config.toml` is the base, what every machine wants, the Paseo pods included; `config.<role>.toml` a role, only what its machine has and no module holds (no source files); `conf.d/<module>/mise.<module>.toml` a module with its files, its own env, so `mise bootstrap unapply <module>` removes it alone. A role's set lists its modules. `auto_env = false`: nothing loads by platform, so the OS is an `os =` inside a module, never a `mise.macos.toml` beside it. An app several roles run is one module (`zen`), its per-role install a combination (`zen-neko`). Templates read vars and name no role or module: whoever owns a value sets the var. `test_roles_and_modules_are_the_only_kinds`, `test_no_two_envs_of_a_set_set_the_same_key`, `test_an_app_is_one_module_on_every_role` and `test_modules_bring_what_they_need` (a module's requirements: `REQUIRES` in the tests) enforce it.
 - `docs/roles/` a page per role, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
-- `vendor/skills`: the [h-wb/skills](https://github.com/h-wb/skills) catalogue, a submodule that follows its `main`. A skill and its groups are written there; here a place only declares the groups it takes ([conf.d/ai](conf.d/ai/README.md#skills)). Clone with `--recurse-submodules`, or let the next bootstrap check it out.
+- Agent skills are written in [h-wb/skills](https://github.com/h-wb/skills). `conf.d/ai` declares which skills each agent gets, and mise pins them in the module lockfiles.
 
 ## Test
 
@@ -38,7 +38,6 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 - Commit `mise*.lock` with the `locks/` sidecars; never lock with `--platform`; read `git diff mise*.lock` after a lock ([lockfiles](docs/mise.md#lockfiles)).
 - One bootstrap, two steps, on every machine: `mise bootstrap --from` for the checkout, then `mise run apply` ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)). Don't add a second way to do either. home-ops runs `mise run apply --unattended`: keep the task's name and flags.
 - Nothing pulls: a person updates a workstation's clone with git, and every pod gets the commit home-ops pins. Don't add a pull, a detection rule or a hold file.
-- Never edit `vendor/skills` here: change the skill or its group in h-wb/skills. Machines and pods take its `main` at their next apply or start; nothing is committed here.
 - A regression caught by hand gets a doctor check or a test.
 
 ## Branch and pull request

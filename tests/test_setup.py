@@ -547,127 +547,82 @@ echo 'collector ran'
         self.assertEqual(general["memini"]["url"],
                          "http://memini-general.llm.svc.cluster.local:8080/mcp")
 
-    SKILL_DIRS = (".claude/skills", ".agents/skills")  # Claude Code; Codex, OpenCode and Vibe
+    SKILL_DIRS = (".agents/skills", ".claude/skills")
+    CORE_SKILLS = {"board", "handbook", "tool-gateway"}
+    WORKSHOP_SKILLS = {"orchestrate", "paseo-workspace-hygiene"}
 
-    def skill_meta(self, path):
-        head = path.read_text().split("---\n")
-        self.assertEqual("", head[0], path)
-        return dict(line.split(": ", 1) for line in head[1].splitlines())
-
-    TAKES = {"conf.d/ai/mise.ai.toml": "core",  # every machine and pod
-             "config.paseo.toml": "workshop"}  # the pods also
-
-    def group(self, name, root=None):
-        return sorted(p.name for p in ((root or self.repo) / "vendor/skills/groups" / name).iterdir())
-
-    def test_skills_are_declared_from_the_catalogue(self):
-        gitmodules = (ROOT / ".gitmodules").read_text()
-        self.assertIn("path = vendor/skills", gitmodules)
-        self.assertIn("url = https://github.com/h-wb/skills.git", gitmodules)
-        for config, group in self.TAKES.items():
-            entries = {target: entry for target, entry in
-                       tomllib.loads((ROOT / config).read_text())["dotfiles"].items()
-                       if "/skills" in target}
-            up = "../../" if config.startswith("conf.d/") else ""
-            expected = {f"~/{folder}/*": {"source": f"{up}vendor/skills/groups/{group}/*",
-                                          "mode": "symlink"}
-                        for folder in self.SKILL_DIRS}
-            self.assertEqual(expected, entries, config)
-            names = self.group(group, ROOT)
-            self.assertTrue(names, group)
-            for name in names:
-                with self.subTest(skill=name):
-                    meta = self.skill_meta(ROOT / "vendor/skills/groups" / group / name / "SKILL.md")
-                    self.assertEqual(name, meta["name"])
-                    self.assertGreater(len(meta["description"]), 40)
-
-    def assert_skills(self, names, absent=()):
-        for folder in self.SKILL_DIRS:
-            for name in names:
-                link = self.home / folder / name
-                self.assertTrue(link.is_symlink(), link)
-                self.assertEqual((self.repo / "vendor/skills/skills" / name).resolve(), link.resolve(), link)
-                self.assertEqual(name, self.skill_meta(link / "SKILL.md")["name"])
-            for name in absent:
-                path = self.home / folder / name
-                self.assertFalse(path.exists() or path.is_symlink(), path)
-
-    def add_skill(self, name, group=None):
-        folder = self.repo / "vendor/skills/skills" / name
-        folder.mkdir()
-        (folder / "SKILL.md").write_text(f"---\nname: {name}\ndescription: x\n---\n")
-        if group:
-            (self.repo / "vendor/skills/groups" / group / name).symlink_to(f"../../skills/{name}")
-
-    def test_only_declared_skills_reach_the_agent_folders(self):
-        self.add_skill("ungrouped")
-        core, workshop = (self.group(g) for g in self.TAKES.values())
-        for layers in (["paseo"], ["workstation"]):
-            with self.subTest(layers=layers):
-                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps(layers) + "\n")
-                self.apply_ai()
-                self.assert_skills(core, absent=["ungrouped"])
+    def test_declared_skills_have_catalogue_pins(self):
+        for env, names in (("ai", self.CORE_SKILLS), ("ai-paseo", self.WORKSHOP_SKILLS)):
+            with self.subTest(env=env):
+                config = tomllib.loads((ROOT / module_file(env)).read_text())["skills"]
+                lock = tomllib.loads((ROOT / f"mise.{env}.lock").read_text())
+                self.assertEqual(set(config), names)
+                self.assertEqual(set(lock["skills"]), names)
+                self.assertEqual(lock["lockfile_version"], 6)
+                for name, declaration in config.items():
+                    self.assertEqual(declaration, {"source": "github:h-wb/skills", "ref": "main"})
+                    pin, = lock["skills"][name]
+                    self.assertEqual(pin["source"], declaration["source"])
+                    self.assertEqual(pin["ref"], declaration["ref"])
+                    self.assertEqual(pin["path"], f"skills/{name}")
+                    self.assertRegex(pin["commit"], r"^[a-f0-9]{40}$")
+                    self.assertRegex(pin["checksum"], r"^blake3:[a-f0-9]{64}$")
 
     def test_paseo_skills_reach_the_pods_only(self):
-        core, workshop = (self.group(g) for g in self.TAKES.values())
-        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
-        self.apply_ai()
-        self.assert_skills(core, absent=workshop)
-        self.select("paseo")
-        self.apply_ai()
-        self.assert_skills(core + workshop)
+        for role in SETS:
+            with self.subTest(role=role):
+                self.select(role)
+                missing = self.mise("skills", "ls", "--json").stderr
+                skill_names = {line.split(" skill ", 1)[1].split()[0] for line in missing.splitlines()
+                               if " skill " in line and " from github:h-wb/skills@" in line}
+                expected = self.CORE_SKILLS | (self.WORKSHOP_SKILLS if role == "paseo" else set())
+                self.assertEqual(skill_names, expected)
 
-    def test_group_changes_reach_the_folders_at_the_next_apply(self):
-        core = self.group("core")
-        self.apply_ai()
-        self.add_skill("newcomer", group="core")
-        self.apply_ai()
-        self.assert_skills(core + ["newcomer"])
-        for name in (core[0], "newcomer"):  # still in the catalogue, in no group
-            (self.repo / "vendor/skills/groups/core" / name).unlink()
-        self.apply_ai()
-        self.assert_skills(core[1:], absent=[core[0], "newcomer"])
+    def test_skill_migration_only_removes_legacy_links_after_fetch(self):
+        self.fake("skill-mise", '''
+case "$*" in
+  "skills upgrade --help") [ "${SKILL_MISE_OLD:-}" != 1 ] ;;
+  *"skills ls --json")
+    if [ "${SKILL_MISSING:-}" = 1 ]; then
+      echo "mise WARN skill handbook from github:h-wb/skills@main is not installed: fetch failed" >&2
+    fi ;;
+  *"skills sync --global --prune") printf '%s\\n' "$MISE_SKILLS_DIR" >> "$HOME/synced" ;;
+  *) exit 1 ;;
+esac
+''')
+        legacy = []
+        unrelated = []
+        for folder in self.SKILL_DIRS:
+            directory = self.home / folder
+            directory.mkdir(parents=True)
+            # Core was linked from conf.d/ai, workshop from the repo root.
+            for name, source in (("handbook", "conf.d/ai/../../vendor/skills/groups/core/handbook"),
+                                 ("orchestrate", "vendor/skills/groups/workshop/orchestrate")):
+                link = directory / name
+                link.symlink_to(f"{self.repo}/{source}")
+                legacy.append(link)
+            custom = directory / "local-link"
+            custom.symlink_to(self.home / "unrelated")
+            unrelated.append(custom)
+            (directory / "local-skill").mkdir()
 
-    def test_a_fresh_clone_gets_the_catalogue_at_main(self):
-        env = {**self.env, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "protocol.file.allow",
-               "GIT_CONFIG_VALUE_0": "always", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.test",
-               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.test"}
-        catalogue = self.home / "skills"
-        shutil.copytree(self.repo / "vendor/skills", catalogue, symlinks=True)
-        self.git(catalogue, "init", "-q", "-b", "main", env=env)
-        self.git(catalogue, "add", "-A", env=env)
-        self.git(catalogue, "commit", "-qm", "catalogue", env=env)
-        recorded = self.git(catalogue, "rev-parse", "HEAD", env=env).decode().strip()
-        shutil.rmtree(self.repo / "vendor/skills")
-        (self.repo / ".gitmodules").unlink()
-        self.git(self.repo, "init", "-q", env=env)
-        self.git(self.repo, "submodule", "--quiet", "add", "-b", "main", str(catalogue), "vendor/skills", env=env)
-        self.git(self.repo, "add", "-A", env=env)
-        self.git(self.repo, "commit", "-qm", "dotfiles", env=env)
-        (catalogue / "skills/handbook/SKILL.md").write_text(
-            (catalogue / "skills/handbook/SKILL.md").read_text() + "\nmerged later\n")
-        self.git(catalogue, "commit", "-qam", "later", env=env)
-        later = self.git(catalogue, "rev-parse", "HEAD", env=env).decode().strip()
-        self.assertNotEqual(recorded, later)
-        self.git(self.repo, "submodule", "--quiet", "deinit", "-f", "vendor/skills", env=env)
-        self.assertEqual([], list((self.repo / "vendor/skills").iterdir()))
-        self.mise("bootstrap", "dotfiles", "apply", "--yes", env=env)
-        self.assertEqual(later, self.git(self.repo / "vendor/skills", "rev-parse", "HEAD", env=env).decode().strip())
-        self.assert_skills(self.group("core"))
+        command = ("sh", str(self.repo / "conf.d/ai/tasks/sync-skills.sh"),
+                   str(self.bin / "skill-mise"), str(self.repo), "paseo")
+        self.run_cmd(*command, env={**self.env, "SKILL_MISE_OLD": "1"})
+        self.assertTrue(all(link.is_symlink() for link in legacy))
+        self.assertFalse((self.home / "synced").exists())
 
-    def test_ai_skills_leave_other_skills_in_the_folder_alone(self):
-        # Paseo installs and refreshes its own skills there; Claude keeps `synced`.
-        theirs = [self.home / folder / "paseo-advisor/SKILL.md" for folder in self.SKILL_DIRS]
-        theirs.append(self.home / ".claude/skills/synced/bucket/notes.md")
-        for path in theirs:
-            path.parent.mkdir(parents=True)
-            path.write_text("theirs\n")
+        failed = self.run_cmd(*command, ok=False, env={**self.env, "SKILL_MISSING": "1"})
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertTrue(all(link.is_symlink() for link in legacy))
+        self.assertFalse((self.home / "synced").exists())
+
         for _ in range(2):
-            self.apply_ai()
-        for path in theirs:
-            self.assertFalse(path.is_symlink(), path)
-            self.assertEqual("theirs\n", path.read_text())
-        self.assert_skills(self.group("core"))
+            self.run_cmd(*command)
+        self.assertFalse(any(link.is_symlink() for link in legacy))
+        self.assertTrue(all(link.is_symlink() for link in unrelated))
+        self.assertTrue(all((self.home / folder / "local-skill").is_dir() for folder in self.SKILL_DIRS))
+        self.assertEqual((self.home / "synced").read_text().splitlines(), list(self.SKILL_DIRS) * 2)
 
     def test_ai_workstation_configs_reference_the_key_by_name(self):
         # `workstation` without a class.
@@ -1042,7 +997,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
         mine = [self.home / ".local/bin/anki-session",
                 self.home / ".local/share/applications/anki.desktop"]
-        others = [self.home / ".local/bin/obsidian-session",
+        others = [self.home / ".local/share/applications/obsidian.desktop",
                   self.home / ".local/share/applications/code.desktop"]
         for path in mine + others:
             self.assertTrue(path.is_symlink() or path.exists(), path)
@@ -1074,7 +1029,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
                 self.assertIn(task, config.get("tasks", {}))
         self.select("neko")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        for task in ("anki:setup", "xfce:settings"):
+        for task in ("anki:setup", "kde:setup", "kde-neko:settings"):
             self.assertIn(f"run {task}", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):

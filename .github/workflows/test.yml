@@ -18,12 +18,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        mise: ["2026.11.1", "latest"]
+        mise: ["2026.11.16", "latest"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
       - uses: jdx/mise-action@v5
         with:
           # The action spells a version into the download URL (`vlatest` is a
@@ -48,8 +46,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true
       - uses: jdx/mise-action@v5
         with:
           install: false

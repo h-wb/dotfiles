@@ -28,6 +28,8 @@ Role `personal` is `config.personal.toml`, the MacBook's own apps and login item
 
 mise installs `brew:` formulae and `brew-cask:` casks without requiring Homebrew. On Apple silicon it uses `/opt/homebrew`, where an existing Homebrew sees and manages the packages. The `macos` module installs Rosetta before packages if it is missing, on Apple silicon only (its hook checks the CPU).
 
+Switch comes from its upstream cask. On the first apply, mise adopts an identical existing `Switch.app` in place to preserve its macOS permissions. A different build needs to be moved out of `/Applications` before mise can install the cask.
+
 Sign in to the App Store before the first apply. The `wireguard` module adds `/opt/homebrew/bin` to the apply task's `PATH` so bootstrap can find `mas` for Mac App Store packages. A direct `mise bootstrap` needs that directory on its inherited `PATH`.
 
 ## LaunchAgents
@@ -44,7 +46,7 @@ Sign in to the App Store before the first apply. The `wireguard` module adds `/o
 
 ## Defaults
 
-`conf.d/macos-defaults/mise.macos-defaults.toml` is the scalar table plus `[[bootstrap.macos.defaults_entries]]` for the rest: `value` takes real TOML types, `path` addresses one key inside a shared dict (components are literal, dots do not separate), `host = "current"` is `-currentHost`. Those five fields are the whole schema. There is no `killall`: Raycast and Switch would be quit and left dead.
+`conf.d/macos-defaults/mise.macos-defaults.toml` declares preferences by domain under `[bootstrap.settings.macos.defaults]`. The `[[bootstrap.settings.macos.defaults_entries]]` entries take typed TOML values, use `path` to address literal keys inside a shared dictionary, and use `host = "current"` for `-currentHost`. Raycast and Switch pick up changes on their next launch.
 
 ## Cluster DNS
 

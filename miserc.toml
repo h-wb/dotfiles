@@ -19,12 +19,12 @@ auto_env = false
 [env_sets]
 personal = [
   "personal", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
-  "macos", "macos-defaults", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
+  "macos", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki",
 ]
 neko = [
   "neko", "git", "git-neko", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
-  "pod", "fish", "xfce", "electron",
+  "pod", "fish", "kde", "kde-neko", "electron",
   "zen", "zen-neko", "vscode", "vscode-neko", "obsidian", "obsidian-neko", "anki", "anki-neko",
 ]
 cachyos = [

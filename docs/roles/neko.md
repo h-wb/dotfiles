@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-neko`, `workstation`, `pod`, `fish`, `xfce`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-neko` combination. The pod itself is defined in home-ops.
+`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-neko`, `workstation`, `pod`, `fish`, `kde` with `kde-neko`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-neko` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
 
 ## What survives
 
@@ -20,14 +20,14 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
 - To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-neko.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `neko` set. Electron apps also need the `electron` module (`REQUIRES` in the tests).
-- The login shell and the time zone are image state, so the role's `neko:shell` and `neko:tz` re-apply them at every run. The modules' setup (`xfce:settings`, `anki:setup`) runs from their own `final` hooks after it.
+- The login shell and the time zone are image state, so the role's `neko:shell` and `neko:tz` re-apply them at every run. The modules' setup (`kde:settings`, `kde-neko:settings`, `anki:setup`) runs from their own `final` hooks after it.
 
 ## Provisioning
 
 ```mermaid
 flowchart TD
   I["init container: 1. mise bootstrap --from …?ref=DOTFILES_REF"] -->|master| D["~/.dotfiles"]
-  D --> S[XFCE session starts]
+  D --> S["Plasma session starts"]
   S --> A["/etc/xdg/autostart/dotfiles-bootstrap.desktop"]
   A --> B["2. mise run apply --unattended"]
   B --> M{Proton Pass session?}
@@ -36,24 +36,24 @@ flowchart TD
   M -->|none, secrets on disk| PR[protect: bootstrap without dotfiles]
 ```
 
-- The two steps every machine runs ([docs/mise.md](../mise.md#one-bootstrap-two-steps)), from home-ops' `components/dotfiles`. Step 1, the checkout of `DOTFILES_REF`, runs in an init container before the desktop starts. Step 2, `mise run apply --unattended`, runs from a system XFCE autostart entry inside the session, because apt and xfconf need it (the launchd equivalent; `[bootstrap.linux.systemd.units]` is useless without systemd). The log is `~/.local/state/dotfiles.log`; doctor `pod-start` reports the last start.
+- The two steps every machine runs ([docs/mise.md](../mise.md#one-bootstrap-two-steps)), from home-ops' `components/dotfiles`. Step 1, the checkout of `DOTFILES_REF`, runs in an init container before the desktop starts. Step 2, `mise run apply --unattended`, runs from a system XDG autostart entry inside the session, because apt and the Plasma settings need it (the launchd equivalent; `[bootstrap.linux.systemd.units]` is useless without systemd). The log is `~/.local/state/dotfiles.log`; doctor `pod-start` reports the last start.
 - mise comes from the `ghcr.io/jdx/mise` image, mounted at `/opt/mise` and first on `PATH`: the shims point at it.
 - `~/.dotfiles` is moved to `DOTFILES_REF` at every start; a local change stops the move, and the pod runs the previous commit (`stale`). Edit this repo in `~/Repositories/dotfiles`, which every machine clones (`config.toml`).
 - `fresh` is what gives a new volume its shell config. That is why the shared templates take no `[bootstrap.secrets]`: one missing secret would abort the whole run.
-- `xfconf-query` needs the session D-Bus: it works from the autostart run and does nothing from `kubectl exec`.
+- `kwriteconfig6` needs no D-Bus, so `kde:settings` and `kde-neko:settings` also apply from a bare `kubectl exec`; the KWin switcher call in `kde:kwin-switcher` needs the session and skips from `kubectl exec`.
 - pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. Layer `pod` sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
 
 ## GitHub sign-in
 
-The `git-neko` combination in `conf.d/git/` configures Git's HTTPS helper and the mise wrapper for `gh` to share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In an XFCE terminal, authorize the lease the first time or when GitHub asks you to sign in again.
+The `git-neko` combination in `conf.d/git/` configures Git's HTTPS helper and the mise wrapper for `gh` to share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In Konsole (Ctrl+Alt+T), authorize the lease the first time or when GitHub asks you to sign in again.
 
 ```sh
 fnox -c "$HOME/.config/fnox/neko-github.toml" lease create github
 gh auth status --hostname github.com
 ```
 
-GNOME Keyring stores the refresh token on the home volume. Create or unlock the keyring if XFCE prompts. Verify Git access with `git fetch` from a private GitHub repository that the app can access.
+KDE Wallet stores the refresh token on the home volume. Create or unlock the wallet if Plasma prompts. Verify Git access with `git fetch` from a private GitHub repository that the app can access.
 
 ## Anki
 
@@ -67,4 +67,4 @@ GNOME Keyring stores the refresh token on the home volume. Create or unlock the 
 
 ## Obsidian
 
-`conf.d/obsidian/mise.obsidian-neko.toml`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.
+`conf.d/obsidian/mise.obsidian-neko.toml`. The desktop menu launches Obsidian directly through its mise shim with `--no-sandbox` because the pod blocks Chromium's sandbox. The vault comes from Obsidian Sync. Workflows write through home-ops' `default/obsidian-vault` to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md).

@@ -2,7 +2,7 @@
 Type=Application
 Name=Obsidian
 Comment=Markdown knowledge base
-Exec={{ env.HOME }}/.local/bin/obsidian-session %U
+Exec="{{ env.HOME }}/.local/share/mise/shims/obsidian" --no-sandbox %U
 Icon=accessories-text-editor
 Categories=Office;TextEditor;
 MimeType=x-scheme-handler/obsidian;
