@@ -7,8 +7,11 @@
 "pacman:gamescope-session-cachyos" = "latest"    # the Steam Big Picture login session
 "pacman:xbindkeys" = "latest"                    # Ctrl+Alt+D out of Big Picture
 
-[dotfiles]
-"~/.local/share/applications/ludo.desktop" = { source = "ludo.desktop.tmpl", mode = "template" }
+[dotfile_groups.gaming]
+root = "gaming/home"
+
+[dotfile_groups.gaming.entries]
+"~/.local/share/applications/ludo.desktop" = { mode = "template" }
 "~/.config/xbindkeys/gamescope" = { mode = "absent" }
 
 [bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]

@@ -28,9 +28,9 @@ EXTRA_MODULES = {"paseo-overlay"}
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
 REQUIRES = {"projector": {"gaming"},          # a drop-in for gaming's gamescope session
-            "pod": {"workstation"}}           # its doctor reads what the apply task writes
+            "pod": {"person"}}           # its doctor reads what the apply task writes
 # Modules that are incomplete alone: a set that lists one lists exactly one of
-# its combinations (the agents' URLs and keys come from agents-workstation or agents-agent-pod).
+# its combinations (the agents' URLs and keys come from agents-person or agents-agent-pod).
 NEEDS_ONE_COMBINATION = {"agents"}
 # Apps several roles run: one module each, and no role or other module names
 # their packages. Per role: the package it installs there, or None for a tool.
@@ -115,7 +115,7 @@ bootstrap) exit "${TEST_BOOTSTRAP_EXIT:-0}" ;;
 config)
   case "${MISE_ENV:-$(cat "$HOME/.dotfiles/miserc.local.toml" 2>/dev/null)}" in
   *agent-pod*) echo "$HOME/.dotfiles/config.agent-pod.toml" ;;
-  *) echo "$HOME/.dotfiles/conf.d/workstation/mise.workstation.toml" ;;
+  *) echo "$HOME/.dotfiles/conf.d/person/mise.person.toml" ;;
   esac ;;
 which) exit 1 ;;
 exec)
@@ -243,7 +243,7 @@ esac
 
     def test_lockfiles_and_sidecars(self):
         self.mise("install", "--locked", "--dry-run", "npm:chrome-devtools-mcp")
-        lock = tomllib.loads((self.repo / "mise.workstation.lock").read_text())
+        lock = tomllib.loads((self.repo / "mise.person.lock").read_text())
         bws = lock["tools"]["bitwarden-secrets-manager"][0]
         for key, value in bws.items():
             if key.startswith("platforms."):
@@ -292,7 +292,7 @@ esac
         self.fake("fnox", 'printf "%s\\n" "$*" > "$HOME/fnox.calls"')
         minimal = self.home / "minimal"
         minimal.mkdir()
-        source = (self.repo / "conf.d/workstation/mise.workstation.toml").read_text()
+        source = (self.repo / "conf.d/person/mise.person.toml").read_text()
         (minimal / "config.toml").write_text(
             '[vars]\nrepo = ' + json.dumps(str(self.repo)) + '\n' +
             source[source.index("[tasks.apply]"):])
@@ -622,9 +622,9 @@ esac
         self.assertTrue(all((self.home / folder / "local-skill").is_dir() for folder in self.SKILL_DIRS))
         self.assertEqual((self.home / "synced").read_text().splitlines(), list(self.SKILL_DIRS) * 2)
 
-    def test_ai_workstation_configs_reference_the_key_by_name(self):
-        # `workstation` without a class.
-        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
+    def test_ai_person_configs_reference_the_key_by_name(self):
+        # `person` without a class.
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         target = self.home / ".claude/.claude.json"
         target.parent.mkdir()
         before = {"oauthAccount": {"email": "x@y.z"},
@@ -712,8 +712,8 @@ exit "$TEST_SSH_ADD_EXIT"
                 self.assertNotIn("example-key-fingerprint", result.stdout + result.stderr)
                 self.assertNotIn("example-agent-message", result.stdout + result.stderr)
 
-    def test_workstation_opencode_litellm_profile(self):
-        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
+    def test_person_opencode_litellm_profile(self):
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         profile = self.home / ".config/opencode/opencode.json"
         profile.parent.mkdir(parents=True)
         existing = {"providers": {"anthropic": {"settings": {"timeout": 60000}}}}
@@ -732,12 +732,12 @@ exit "$TEST_SSH_ADD_EXIT"
             }},
         })
 
-    def test_ai_workstation_without_a_domain_leaves_servers_out(self):
+    def test_ai_person_without_a_domain_leaves_servers_out(self):
         # The domain is never committed: fnox supplies SECRET_DOMAIN from Proton
         # Pass during `apply`. Any render without it leaves the gateway and memini
         # servers out, and the merge keeps what the last apply wrote.
         self.assertIn("SECRET_DOMAIN", tomllib.loads((self.repo / "fnox.toml").read_text())["secrets"])
-        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         self.apply_ai()
         self.assertEqual({}, json.loads((self.home / ".claude/.claude.json").read_text()).get("mcpServers", {}))
         for path in (".codex/config.toml", ".vibe/config.toml"):
@@ -752,11 +752,11 @@ exit "$TEST_SSH_ADD_EXIT"
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
         # Each wrapper's fnox profile is its agent's scope var.
-        expected = {"conf.d/agents/mise.agents-workstation.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
+        expected = {"conf.d/agents/mise.agents-person.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
         opencode = None
         for path, agents in expected.items():
             wrappers = tomllib.loads((self.repo / path).read_text())["wrappers"]
-            if path.endswith("mise.agents-workstation.toml"):
+            if path.endswith("mise.agents-person.toml"):
                 opencode = wrappers.pop("opencode")
             self.assertEqual(set(wrappers), set(agents))
             for name, wrapper in wrappers.items():
@@ -1244,7 +1244,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
     def test_git_credential_helper_is_set_by_its_owner(self):
         # The template reads vars and names no machine: the role or module that
         # has a helper sets it, so a declared role renders its own on any machine.
-        template = (ROOT / "conf.d/git/config.tmpl").read_text()
+        template = (ROOT / "conf.d/git/home/.config/git/config").read_text()
         self.assertNotIn("mise_env", template)
         for name in ROLES | MODULES:
             self.assertNotIn(f"'{name}'", template)
@@ -1331,9 +1331,9 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.assertEqual(settings["terminal.integrated.profiles.linux"][profile]["path"],
                          str(self.home / ".local/share/mise/installs/github-fish-shell-fish-shell/latest/fish"))
         self.assertEqual((self.home / ".config/fish/config.fish").resolve(),
-                         (self.repo / "conf.d/fish/config.fish").resolve())
+                         (self.repo / "conf.d/fish/home/.config/fish/config.fish").resolve())
         self.assertEqual((self.home / ".config/starship.toml").resolve(),
-                         (self.repo / "conf.d/fish/starship.toml").resolve())
+                         (self.repo / "conf.d/fish/home/.config/starship.toml").resolve())
         self.assertIn("/opt/mise/usr/local/bin", (self.home / ".config/fish/conf.d/editor-pod.fish").read_text())
         self.assertFalse((self.home / ".zshrc").exists())
 
@@ -1342,8 +1342,8 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             with self.subTest(machine=machine):
                 self.select(machine)
                 self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
-                for target, source in ((".config/fish/config.fish", "conf.d/fish/config.fish"),
-                                       (".config/starship.toml", "conf.d/fish/starship.toml")):
+                for target, source in ((".config/fish/config.fish", "conf.d/fish/home/.config/fish/config.fish"),
+                                       (".config/starship.toml", "conf.d/fish/home/.config/starship.toml")):
                     self.assertEqual((self.home / target).resolve(), (self.repo / source).resolve())
                 self.assertIn("ef", self.mise("shell-alias", "ls").stdout)
         machine_file = self.home / ".config/fish/conf.d/pc.fish"
@@ -1357,7 +1357,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             self.skipTest("fish is not installed")
         config = self.home / ".config/fish/config.fish"
         config.parent.mkdir(parents=True)
-        config.symlink_to(self.repo / "conf.d/fish/config.fish")
+        config.symlink_to(self.repo / "conf.d/fish/home/.config/fish/config.fish")
         # fish_add_path skips a directory that does not exist yet.
         (self.home / ".local/share/mise/shims").mkdir(parents=True)
         env = {**self.env, "PATH": f"{Path(shutil.which('fish')).parent}:/usr/bin:/bin"}
@@ -1371,7 +1371,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
     def test_zsh_noninteractive_path(self):
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
-        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/zshenv")
+        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/home/.zshenv")
         result = self.run_cmd("zsh", "-c", "command -v mise; print -r -- $PATH",
                              env={**self.env, "PATH": "/usr/bin:/bin"})
         self.assertEqual(result.stdout.splitlines()[0], str(self.bin / "mise"))
@@ -1381,7 +1381,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
         result = self.run_cmd("zsh", "-f", "-c", '''
-fpath=("$HOME/.dotfiles/conf.d/zsh/config/completions" $fpath)
+fpath=("$HOME/.dotfiles/conf.d/zsh/home/.config/zsh/completions" $fpath)
 autoload -Uz _mise
 BUFFER='mise ta'
 CURSOR=${#BUFFER}
@@ -1618,13 +1618,13 @@ esac
                 land.push(str(clone), "owner/repo", "feature")
 
     def test_land_is_not_on_the_paseo_layer(self):
-        # `land` pushes as the owner, so its task lives in the workstation
+        # `land` pushes as the owner, so its task lives in the person module
         # layer, which Paseo pods never load (mirrors
         # test_paseo_skills_reach_the_pods_only).
         def task_names():
             return {line.split()[0] for line in
                     self.mise("tasks", "--no-header").stdout.splitlines() if line.strip()}
-        self.select("workstation")
+        self.select("person")
         self.assertIn("land", task_names())
         self.select("agent-pod")
         self.assertNotIn("land", task_names())
@@ -1632,7 +1632,7 @@ esac
     def test_land_task_passes_a_repo_value(self):
         # Declared as `flag "--repo"`, mise took it for a switch and refused
         # `--repo OWNER/NAME` with "unexpected word".
-        self.select("workstation")
+        self.select("person")
         # The command line is cut to the terminal's width; a long temp path hides the end.
         self.env["MISE_TRUNCATE"] = "false"
         result = self.mise("run", "--dry-run", "--skip-tools", "land", "38", "--repo", "owner/name")

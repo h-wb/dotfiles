@@ -5,12 +5,12 @@
 [tools]
 "github:xremap/xremap" = { version = "latest", asset_pattern = "xremap-linux-x86_64-kde.zip", bin = "xremap", os = "linux" }
 
-[dotfiles]
-"~/.config/xremap/config.yml" = { source = "config.yml", mode = "symlink" }
+[dotfile_groups.xremap]
+root = "xremap/home"
 
-# Tag only the Rainy 75's nodes `uaccess` (an ACL for the seat user) rather than
-# joining `input`, which would expose every input device. Numbered below 73 so
-# systemd's seat rules see the tag.
+[dotfile_groups.xremap.entries]
+"~/.config/xremap/config.yml" = { mode = "symlink" }
+
 [bootstrap.files."/etc/udev/rules.d/70-xremap-rainy75.rules"]
 content = """SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Telink Wireless Gaming Keyboard", TAG+="uaccess"
 """

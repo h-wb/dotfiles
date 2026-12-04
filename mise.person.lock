@@ -44,6 +44,6 @@ url_api = "https://api.github.com/repos/bitwarden/sdk-sm/releases/assets/4265072
 
 [[tools."npm:@metabase/cli"]]
 version = "0.5.16"
-aube = { path = "locks/mise.workstation/npm-metabase-cli/0.5.16", digest = "sha256:3e4746b0471cbf23af35a071df8578aad3680b034b16c3e667088c19a90af822" }
+aube = { path = "locks/mise.person/npm-metabase-cli/0.5.16", digest = "sha256:3e4746b0471cbf23af35a071df8578aad3680b034b16c3e667088c19a90af822" }
 backend = "npm:@metabase/cli"
 specifiers = ["latest"]

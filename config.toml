@@ -10,6 +10,10 @@ min_version = { hard = "2026.11.16" }
 [settings]
 self_update.auto = true
 self_update.check_duration = "7d"
+# Root for [dotfile_groups] roots: conf.d, so a module's group root is
+# "<module>/home". Absolute, like the ~/.config/mise link's source: a relative
+# one would resolve through the link itself.
+dotfiles.root = "~/.dotfiles/conf.d"
 # mise skips releases younger than 3 days when it resolves `latest` or a
 # prefix (tools, npm/pypi dependencies, self-update). Exact pins and locked
 # installs are unaffected. Limits the blast radius of a compromised release.
@@ -27,7 +31,7 @@ repo             = "{{ mise_config_dir }}"
 git_name         = "h-wb"
 git_email        = "{{ get_env(name='GIT_EMAIL', default='') }}"
 # git's credential helper: empty here, set by the role or module that has one
-# (git-desktop-pod, paseo, code-server, cachyos). The template names none of them.
+# (git-desktop-pod, agent-pod, editor-pod, pc). The template names none of them.
 git_github_helper     = ""   # for https://github.com only
 git_credential_helper = ""   # for every host
 git_safe_directory    = ""
