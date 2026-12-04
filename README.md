@@ -28,9 +28,9 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
-| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `macos-defaults`, `zsh`, `ghostty`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector` | [personal](docs/roles/personal.md) |
-| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, `electron`, `vscode`, `zen`, `anki`, `obsidian` | [neko](docs/roles/neko.md) |
-| `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd` | [cachyos](docs/roles/cachyos.md) |
+| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `macos-defaults`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [personal](docs/roles/personal.md) |
+| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
+| `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/cachyos.md) |
 | `paseo` | the headless coding-agent pods | home-ops, `mise -E paseo,paseo-overlay bootstrap` | the shared ones, `ai-paseo`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/paseo.md) |
 | `code-server` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/code-server.md) |
 
@@ -42,6 +42,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `ai`. A module
 | `pod` | a workstation in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
 | `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are `conf.d/fish/<role>.fish`, linked only for that role |
 | `ai` + `ai-workstation` / `ai-paseo` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
+| `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | one module per app, whatever the role: the Mac's cask (`os = "macos"`), CachyOS's package (`env = "cachyos"`), and the install in neko's home volume as the `<app>-neko` combination |
 
 Nothing is detected: the caller declares the role, and `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml` (`env = ["neko"]`). `[env_sets]` in `miserc.toml` adds its modules. With nothing declared, only `config.toml` loads, and doctor `wiring` fails. How that works: [docs/mise.md](docs/mise.md#how-a-machine-picks-its-files).
 
@@ -56,8 +57,9 @@ miserc.toml              each role's set of modules ([env_sets]); auto_env = fal
 conf.d/<module>/         a module: mise.<module>.toml and its files
   git/ ssh/ proton-pass/ ai/            every role
   workstation/ pod/ fish/               shared by several roles
-  macos/ macos-defaults/ zsh/ ghostty/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
-  xfce/ git-fnox/ electron/ vscode/ zen/ anki/ obsidian/
+  zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
+  macos/ macos-defaults/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
+  xfce/ git-fnox/ electron/
   kde/ xremap/ gaming/ projector/ sshd/
   bash/ paseo-overlay/ code-server-editor/
 docs/roles/              one page per role
@@ -68,7 +70,7 @@ docs/                    how this repo uses mise
 vendor/skills/           the skills catalogue, h-wb/skills, a submodule that follows its main
 ```
 
-A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-paseo`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (a dotfile's `variants = [{ profile = "<role>" }]`). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
+A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-paseo`, `zen-neko`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
 
 ## Set up a machine
 

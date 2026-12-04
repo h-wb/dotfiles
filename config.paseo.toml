@@ -14,6 +14,11 @@ pass_session = "paseo-{{ get_env(name='PASEO_DATA_SCOPE', default='general') }}"
 # is deliberately not "general".
 git_name = "{% if get_env(name='PASEO_DATA_SCOPE', default='') == 'general' %}bot-tintin[bot]{% else %}h-wb{% endif %}"
 git_email = "{% if get_env(name='PASEO_DATA_SCOPE', default='') == 'general' %}356770504+bot-tintin[bot]@users.noreply.github.com{% else %}{{ get_env(name='GIT_EMAIL', default='') }}{% endif %}"
+# On the general pod gh reads the bot-tintin token from the read-only hosts.yml
+# home-ops mounts at $GH_CONFIG_DIR (no personal-token fallback).
+git_github_helper = "!gh auth git-credential"
+# ~/.dotfiles is an emptyDir, and its mount point belongs to root.
+git_safe_directory = "{{ env.HOME }}/.dotfiles"
 
 [env]
 LANG = "C.UTF-8" # Debian ships C.UTF-8 without `locales`

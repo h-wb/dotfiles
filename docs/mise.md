@@ -57,20 +57,23 @@ The machine's role is declared, never detected. The caller names it and mise's o
 - `install.sh` from `DOTFILES_ENV` (the Mac, CachyOS): required on the first run, kept after.
 - home-ops from each pod's `DOTFILES_ENV` (neko, code-server, `paseo,paseo-overlay`).
 
-A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its role and the modules that role takes, then any modules for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` alone, and doctor `wiring` fails; `conf.d/git/config.tmpl` reads `mise_env` with a default for it.
+A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its role and the modules that role takes, then any modules for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` alone, and doctor `wiring` fails; the templates read vars with empty defaults, so they still render.
 
 | File | Loads |
 | --- | --- |
 | `config.toml` | always: the base, what every machine wants, the paseo pods included |
 | `config.<role>.toml` | that role: only what its machine has and no module holds |
 | `conf.d/<module>/mise.<module>.toml` | that module, when a set (or the declaration) lists it |
-| `conf.d/<module>/mise.<module>-<role>.toml` | a combination: the module changed for a role (`ai-paseo`), listed right after the module |
+| `conf.d/<module>/mise.<module>-<role>.toml` | a combination: what the module needs for one role (`ai-paseo`, `zen-neko`), listed right after the module |
 | `config.local.toml` | always, last: untracked per-machine `[vars]` and the home network's firewall rule |
 | `miserc.toml` | early init: each role's set (`[env_sets]`), `auto_env = false` |
 | `miserc.local.toml` | early init, untracked: the declared role |
 
 - **No platform environments.** `auto_env = false`, so `mise.macos.toml` loads only when a set lists the `macos` module, never because the machine is a Mac. A platform file inside a folder would load whatever the selection and escape that folder's `unapply`, and platform envs are left out of `mise_env`, so neither a template nor a profile variant could see them. Explicit, so mise 2027.6.0's new default changes nothing.
-- **OS and role differences live inside a module.** `os =` on a tool, package or `[bootstrap.files]` entry, `os()` in a template, a CPU check in a hook body (Rosetta); a dotfile's `variants = [{ profile = "<role>" }]` (the roles' fish snippets), `'<module>' in mise_env` in a template (`git`'s credential helper follows `git-fnox`, `ssh`'s IdentityAgent follows `ssh-agent`). Edits, hooks and vars a role changes go in a combination env.
+- **OS and role differences live inside a module.** By OS: `os =` on a tool, package or `[bootstrap.files]` entry, `os()` in a template, a CPU check in a hook body (Rosetta). By role: `env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]` (the roles' fish snippets). A tool, a `[bootstrap.files]` entry, a hook and a doctor check take no such selector (`env` on a tool is not one), so what only one role needs of them is a combination env.
+- **An app is one module on every role that runs it** (`zen`, `vscode`, `obsidian`, `anki`, `ghostty`): `mise.<app>.toml` holds the Mac's cask and CachyOS's package, `mise.<app>-neko.toml` the tool, libraries and `.desktop` file in neko's home volume. No role and no other module names an app's package (`test_an_app_is_one_module_on_every_role`).
+- **Templates read vars and name no machine.** A value that depends on the role is a var with an empty default in `config.toml`, set by the role or module that owns it: git's credential helper (`git_github_helper`, `git_credential_helper`, `git_safe_directory`) comes from `git-fnox`, `config.paseo.toml`, `config.code-server.toml` or `config.cachyos.toml`. A role's or a module's value beats the base's; a module's beats its role's, so the two never set the same var.
+- **mise has no dependencies between modules**, so the few that exist are `REQUIRES` in `tests/test_setup.py` (`vscode-neko` and `obsidian-neko` need `electron`, `projector` needs `gaming`, `pod` needs `workstation`), and a set that lists `ai` lists exactly one of its combinations (`test_modules_bring_what_they_need`).
 - A role and a module never share a name, a set starts with its role, and no two envs of a set set the same key, except a combination over its own module: their order cannot change the result. Hooks, login items and glob dotfile targets from different folders add up (`test_no_two_envs_of_a_set_set_the_same_key`, `test_roles_and_modules_are_the_only_kinds`).
 - A role never names a module's task or file. A module's setup is its own `[bootstrap.hooks.final]`, run after the role's `bootstrap` task: `mise -E {{ mise_env | join(sep=",") }} run <module>:<task>`, because the hook's mise does not inherit the run's environment.
 - A role's file holds no source files: what has files is a module. A role's own packages, env, vars and tasks stay in `config.<role>.toml`.
@@ -82,7 +85,7 @@ A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it int
 Every module is its own environment, so mise removes it alone. `mise bootstrap unapply` plans from the config with and without the named environments, so the module's folder must still be on disk:
 
 1. Take the module out of its set in `miserc.toml`, and merge that.
-2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <module> --dry-run`, then without `--dry-run`. unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the resolver, for one).
+2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <module> --dry-run`, then without `--dry-run`. Name its combinations too (`unapply anki anki-neko`). unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the resolver, for one).
 3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one module. Tools stay installed until `mise prune`.
 4. Delete the folder and its lockfile in a later commit, once every machine that had the module has run step 2.
 
@@ -102,9 +105,9 @@ On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image 
 
 ## Lockfiles
 
-mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.workstation.lock`, `mise.fish.lock`, `mise.bash.lock`, `mise.paseo.lock`, `mise.code-server.lock`, `mise.vscode.lock`, `mise.zen.lock`, `mise.anki.lock`, `mise.obsidian.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. An env without tools has none. Format version 3.
+mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.workstation.lock`, `mise.fish.lock`, `mise.bash.lock`, `mise.paseo.lock`, `mise.code-server.lock`, `mise.vscode-neko.lock`, `mise.zen-neko.lock`, `mise.anki-neko.lock`, `mise.obsidian-neko.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. An env without tools has none. Format version 3.
 
-- Each lockfile lists only the platforms its env runs on: `xremap`, `gaming`, `bash` linux-x64; `vscode`, `zen`, `anki`, `obsidian`, `fish` and `code-server` linux-x64 and arm64; `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
+- Each lockfile lists only the platforms its env runs on: `xremap`, `gaming`, `bash` linux-x64; the apps' `-neko` combinations, `fish` and `code-server` linux-x64 and arm64; `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
 - A new env's lockfile gets mise's common platform set. When tools move to a new env, move their entries into its lockfile by hand first, so `mise lock --global` keeps their platforms, then check it changes nothing.
 - Dependency sidecars live in `locks/`. Commit the paths `mise lock --global --sidecars` prints, with the lockfiles.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.

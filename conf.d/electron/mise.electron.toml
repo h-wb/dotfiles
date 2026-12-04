@@ -1,5 +1,5 @@
-# Module `electron`: the libraries the neko image lacks for Electron apps (the
-# `vscode` and `obsidian` modules).
+# Module `electron`: the libraries the neko image lacks for Electron apps
+# (`vscode-neko` and `obsidian-neko` require it: REQUIRES in the tests).
 
 [bootstrap.packages]
 "apt:libnss3" = "latest"

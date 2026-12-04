@@ -1,14 +1,6 @@
-# Feature `obsidian` (set `neko`): Obsidian, a desktop app. The vault comes from Obsidian Sync.
+# Module `obsidian`: Obsidian. The vault comes from Obsidian Sync.
+# One module per app: this file is what every role taking it gets, by `os` or
+# `env`; mise.obsidian-neko.toml is the install in neko's home volume.
 
-# http: because its GitHub "latest" is an APK.
-[tools."http:obsidian"]
-os = "linux"
-version = "1.13.7"
-strip_components = 1
-[tools."http:obsidian".platforms]
-linux-x64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7.tar.gz" }
-linux-arm64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7-arm64.tar.gz" }
-
-[dotfiles]
-"~/.local/bin/obsidian-session" = { source = "bin/obsidian-session", mode = "symlink" }
-"~/.local/share/applications/obsidian.desktop" = { source = "obsidian.desktop.tmpl", mode = "template" }
+[bootstrap.packages]
+"brew-cask:obsidian" = { version = "latest", os = "macos" }

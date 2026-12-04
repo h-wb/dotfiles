@@ -1,13 +1,7 @@
-# Module `zen`: the Zen browser as a desktop app on neko.
-# Not brew, apt or flatpak: they install outside the PVC, or (flatpak) need a
-# user namespace. os = "linux" so a stray selection on a Mac fails clean. Exec
-# in the .desktop is the shim, stable across bumps; template: .desktop files
-# don't expand `~`.
-[tools]
-"github:zen-browser/desktop" = { version = "latest", os = "linux" }   # whole archive; zen at its root
+# Module `zen`: the Zen browser.
+# One module per app: this file is what every role taking it gets, by `os` or
+# `env`; mise.zen-neko.toml is the install in neko's home volume.
 
 [bootstrap.packages]
-"apt:libdbus-glib-1-2" = "latest" # Gecko
-
-[dotfiles]
-"~/.local/share/applications/zen.desktop" = { source = "zen.desktop.tmpl", mode = "template" }
+"brew-cask:zen" = { version = "latest", os = "macos" }
+"pacman:zen-browser-bin" = { version = "latest", env = "cachyos" }   # cachyos repo; default browser (kde:settings)
