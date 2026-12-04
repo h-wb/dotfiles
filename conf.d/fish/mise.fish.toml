@@ -1,5 +1,5 @@
-# Layer `fish`: config.fish and starship, not the binary. A machine's own lines
-# go in conf.d/<machine>/fish/<machine>.fish.
+# Module `fish`: config.fish and starship, not the binary. A role's own lines
+# are <role>.fish here, linked only for that role (a profile variant).
 
 [tools]
 starship = "latest"
@@ -10,3 +10,5 @@ ef = "exec fish"
 [dotfiles]
 "~/.config/fish/config.fish" = { source = "config.fish", mode = "symlink" }
 "~/.config/starship.toml"    = { source = "starship.toml", mode = "symlink" }
+"~/.config/fish/conf.d/cachyos.fish"     = { source = "cachyos.fish", mode = "symlink", variants = [{ profile = "cachyos" }] }
+"~/.config/fish/conf.d/code-server.fish" = { source = "code-server.fish", mode = "symlink", variants = [{ profile = "code-server" }] }

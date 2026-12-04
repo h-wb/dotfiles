@@ -1,0 +1,13 @@
+# Module `zen`: the Zen browser as a desktop app on neko.
+# Not brew, apt or flatpak: they install outside the PVC, or (flatpak) need a
+# user namespace. os = "linux" so a stray selection on a Mac fails clean. Exec
+# in the .desktop is the shim, stable across bumps; template: .desktop files
+# don't expand `~`.
+[tools]
+"github:zen-browser/desktop" = { version = "latest", os = "linux" }   # whole archive; zen at its root
+
+[bootstrap.packages]
+"apt:libdbus-glib-1-2" = "latest" # Gecko
+
+[dotfiles]
+"~/.local/share/applications/zen.desktop" = { source = "zen.desktop.tmpl", mode = "template" }

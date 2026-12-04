@@ -16,19 +16,19 @@ created: 2026-11-08T15:03
 
 The tool and memory servers every agent connects to and its keys, defined once for every machine, and the skill groups every machine takes from [h-wb/skills](https://github.com/h-wb/skills). Which scope may reach what, and why, is the handbook's: [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md), [Tool gateway](https://github.com/h-wb/handbook/blob/main/Systems/Tool%20gateway.md), [Agent memory](https://github.com/h-wb/handbook/blob/main/Systems/Agent%20memory.md). This page is how this folder renders it.
 
-`mise.toml` is an env-less folder fragment, so it loads everywhere; a class file adds an agent's config where its path or key source differs.
+`mise.ai.toml` is the module, in every set; a combination env, listed right after it, changes an agent's config where its path or key source differs.
 
 ```text
-mise.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the skill group every machine takes
-mise.workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.paseo.toml        Paseo pods: in-cluster URLs, OpenCode's config
-fnox.toml              the agents' only secrets, one profile per scope plus OpenCode's
-config/                the agents' config templates
+mise.ai.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the skill group every machine takes
+mise.ai-workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
+mise.ai-paseo.toml        Paseo pods: in-cluster URLs, OpenCode's config
+fnox.toml                 the agents' only secrets, one profile per scope plus OpenCode's
+config/                   the agents' config templates
 ```
 
 ## Scopes
 
-Each agent's scope decides both its servers and its keys: a `*_scope` var in `mise.toml`, one fnox profile per scope.
+Each agent's scope decides both its servers and its keys: a `*_scope` var in `mise.ai.toml`, one fnox profile per scope.
 
 | Scope | Agents | Rendered servers |
 | --- | --- | --- |
@@ -87,8 +87,8 @@ The skills are written once, in [h-wb/skills](https://github.com/h-wb/skills) (i
 
 | Place | Takes | Skills today | In |
 | --- | --- | --- | --- |
-| every machine and pod | `core` | `handbook`, `board`, `tool-gateway` | `mise.toml` here |
-| the Paseo pods also | `workshop` | `orchestrate`, `paseo-workspace-hygiene` | [paseo](../paseo/README.md) |
+| every machine and pod | `core` | `handbook`, `board`, `tool-gateway` | `mise.ai.toml` here |
+| the Paseo pods also | `workshop` | `orchestrate`, `paseo-workspace-hygiene` | [paseo](../../docs/roles/paseo.md) |
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ flowchart LR
   K --> L
 ```
 
-- A clone leaves a submodule empty and a pull does not move it, `mise bootstrap --from` on the pods included. So a `pre-dotfiles` hook in `mise.toml` runs `git submodule update --init --remote vendor/skills` before the links are made, on every bootstrap and `mise run apply`: the checkout is h-wb/skills' `main` as it is then. Offline it keeps the commit it has, or the one recorded here. The commit recorded in this repo is only that fallback. `.gitmodules` sets `ignore = all` on it, so a checkout ahead of that commit does not show as a change in `git status`.
+- A clone leaves a submodule empty and a pull does not move it, `mise bootstrap --from` on the pods included. So a `pre-dotfiles` hook in `mise.ai.toml` runs `git submodule update --init --remote vendor/skills` before the links are made, on every bootstrap and `mise run apply`: the checkout is h-wb/skills' `main` as it is then. Offline it keeps the commit it has, or the one recorded here. The commit recorded in this repo is only that fallback. `.gitmodules` sets `ignore = all` on it, so a checkout ahead of that commit does not show as a change in `git status`.
 - The same hook then removes broken links in `~/.claude/skills` and `~/.agents/skills`: mise leaves the link of a skill that left its group, `--prune-dotfiles` included.
 - To add a skill to a group, or take it out, merge a pull request in h-wb/skills: workstations follow at their next `mise run apply`, pods at their next start. Nothing changes here. To take another group, add its two glob entries in the place's file.
 - Groups need `mode = "symlink"`: their entries are links, and `symlink-each` over them fails with "Not a directory".

@@ -1,0 +1,67 @@
+# Module `gaming`: Steam, its Big Picture session at boot, emulation and Decky.
+
+# Pre-releases only, so `latest` finds nothing: pinned. `bin` names the AppImage.
+[tools]
+"github:rommapp/ludo" = { version = "1.0.0-beta.9", bin = "ludo", os = "linux" }
+
+[bootstrap.packages]
+"pacman:cachyos-gaming-meta" = "latest"          # wine/proton deps, lib32 drivers
+"pacman:cachyos-gaming-applications" = "latest"  # steam, lutris, heroic, mangohud, gamescope
+"pacman:gamescope-session-cachyos" = "latest"    # the Steam Big Picture login session
+"pacman:flatpak" = "latest"
+"pacman:xbindkeys" = "latest"                    # Ctrl+Alt+D out of Big Picture
+"pacman:jq" = "latest"                           # the Decky installer needs it
+# A system flatpak; Arch's flatpak already ships the flathub remote.
+"flatpak:net.retrodeck.retrodeck" = "latest"
+
+# Nothing orders pacman entries before the flatpak: one.
+[bootstrap.hooks.pre-packages]
+description = "Install flatpak before the flatpak: package needs it"
+run = '''
+[ -f /etc/arch-release ] || exit 0
+command -v flatpak >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm flatpak
+'''
+
+[dotfiles]
+# template: .desktop files don't expand `~`.
+"~/.local/share/applications/ludo.desktop" = { source = "ludo.desktop.tmpl", mode = "template" }
+"~/.config/xbindkeys/gamescope" = { source = "xbindkeysrc", mode = "symlink" }
+
+# gamescope-session-cachyos's steam-set-session already resets Session= to
+# gamescope at every Plasma login; it only lacked a User=. Relogin=false: one
+# autologin per boot, so leaving Big Picture lands on the password prompt (and
+# unlocks KWallet). The couch is guarded by Steam's own lock-screen PIN.
+[bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]
+template = true
+content = """[Autologin]
+User={{ env.USER }}
+Relogin=false
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Ctrl+Alt+D back to the desktop (a black screen when the projector is off).
+# Not the package's gamescope-xbindkeys, which wants a root-owned /etc/xbindkeysrc.
+[bootstrap.linux.systemd.units.gamescope-keys]
+description = "Ctrl+Alt+D: leave Big Picture for the desktop"
+exec_start = "/usr/bin/xbindkeys -n -f %h/.config/xbindkeys/gamescope"
+environment_file = ["%t/gamescope-environment"]
+part_of = ["gamescope-session.target"]
+after = ["gamescope-session.target"]
+wanted_by = ["gamescope-session.target"]
+restart = "on-failure"
+restart_sec = "3s"
+
+[tasks."gaming:decky"]
+description = "Install Decky Loader (needs Steam to have run once)"
+hide = true
+skip_if = 'test -x "$HOME/homebrew/services/PluginLoader"'
+run = "sh tasks/decky.sh"
+
+# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
+# never names a module's task. `-E`: the hook's mise does not inherit the run's
+# environment.
+[bootstrap.hooks.final]
+description = "Install Decky Loader (gaming:decky)"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run gaming:decky'

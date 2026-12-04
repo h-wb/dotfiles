@@ -13,10 +13,9 @@ Private data only reaches models trusted with it; a general agent never reads it
 
 ## Layout
 
-- The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's environment is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds the layers ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
-- `config.toml`: what every machine wants, the Paseo pods included. `config.workstation.toml`: machines a person works at.
-- `conf.d/<folder>/`: one per machine, per layer, per feature. The name says where it loads (`neko/`, `ai/`); a layer or feature is its own environment, named like its folder (`anki/mise.anki.toml`) and listed in a set, so `mise bootstrap unapply <feature>` removes it alone. `test_conf_d_folder_names_say_where_they_load` enforces it.
-- `home/` the root configs' sources, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
+- The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's role is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds its modules ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
+- Roles and modules, nothing else: `config.toml` is the base, what every machine wants, the Paseo pods included; `config.<role>.toml` a role, only what its machine has and no module holds (no source files); `conf.d/<module>/mise.<module>.toml` a module with its files, its own env, so `mise bootstrap unapply <module>` removes it alone. A role's set lists its modules. `auto_env = false`: nothing loads by platform, so the OS is an `os =` inside a module, never a `mise.macos.toml` beside it. `test_roles_and_modules_are_the_only_kinds` and `test_no_two_envs_of_a_set_set_the_same_key` enforce it.
+- `docs/roles/` a page per role, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
 - `vendor/skills`: the [h-wb/skills](https://github.com/h-wb/skills) catalogue, a submodule that follows its `main`. A skill and its groups are written there; here a place only declares the groups it takes ([conf.d/ai](conf.d/ai/README.md#skills)). Clone with `--recurse-submodules`, or let the next bootstrap check it out.
 
 ## Test
@@ -27,12 +26,12 @@ mise tasks validate --errors-only
 mise doctor project                 # on a machine with the repo applied
 ```
 
-CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the five classes. Its jobs are required checks on `master` (ruleset `required-checks`). Run the tests before each commit. `test_fish_config_loads` needs fish on the machine.
+CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the five roles. Its jobs are required checks on `master` (ruleset `required-checks`). Run the tests before each commit. `test_fish_config_loads` needs fish on the machine.
 
 ## Rules that are easy to break
 
-- No custom script where mise has the feature: a tool is a `[tools]` line, a package a `[bootstrap.packages]` entry, a service a launchd or systemd entry, a step a mise task. A body longer than a few lines goes in the folder's `tasks/`; `bin/` only holds what belongs in `~/.local/bin`.
-- No per-class apply. `config.toml` holds only what every machine wants; a machine is its layers plus what only it has.
+- No custom script where mise has the feature: a tool is a `[tools]` line, a package a `[bootstrap.packages]` entry, a service a launchd or systemd entry, a step a mise task. A body longer than a few lines goes in the module's `tasks/`; `bin/` only holds what belongs in `~/.local/bin`.
+- No per-role apply. `config.toml` holds only what every machine wants; a machine is its role plus the modules its set lists. A role never names a module's task: a module runs its setup from its own `final` hook.
 - Configuration is rendered from templates, defined once. Templates read `{{ vars.x }}` and never name a source; each var defaults to the process environment. Agent configuration is written once in `conf.d/ai/` and rendered per scope. Never edit a rendered file to fix it.
 - Secrets go through fnox and Proton Pass. Every fnox call that provisions is `fnox --if-missing error exec` (a global flag, before the subcommand): with the default `warn`, a dead session renders every secret-gated file empty over the good copy. Never `remove_empty = true` on such a template, and no `[bootstrap.secrets]` for shared templates. Repos log in by extending the `proton-login` template, never with their own script ([proton-pass](conf.d/proton-pass/README.md)).
 - Only real scripts are committed executable (`install.sh`, `scripts/*`, `conf.d/*/bin/*`): a template takes its source's mode. Doctor `file-modes` checks it.

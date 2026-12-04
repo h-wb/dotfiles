@@ -1,0 +1,7 @@
+# Module `ghostty`: the terminal and its config, on a Mac.
+
+[bootstrap.packages]
+"brew-cask:ghostty" = "latest"
+
+[dotfiles]
+"~/.config/ghostty/config.ghostty" = { source = "config.ghostty", mode = "symlink" }

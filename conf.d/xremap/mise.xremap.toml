@@ -1,0 +1,42 @@
+# Module `xremap`: macOS modifiers and shortcuts on the Rainy 75 keyboard, in
+# the Plasma session.
+
+# The KDE build can see the focused window on Wayland.
+[tools]
+"github:xremap/xremap" = { version = "latest", asset_pattern = "xremap-linux-x86_64-kde.zip", bin = "xremap", os = "linux" }
+
+[dotfiles]
+"~/.config/xremap/config.yml" = { source = "config.yml", mode = "symlink" }
+
+# Tag only the Rainy 75's nodes `uaccess` (an ACL for the seat user) rather than
+# joining `input`, which would expose every input device. Numbered below 73 so
+# systemd's seat rules see the tag.
+[bootstrap.files."/etc/udev/rules.d/70-xremap-rainy75.rules"]
+content = """SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Telink Wireless Gaming Keyboard", TAG+="uaccess"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+
+# Plasma session only, so Big Picture gets a plain keyboard. Fails until the
+# tools phase installs xremap and xremap:acl lands; Restart= retries.
+[bootstrap.linux.systemd.units.xremap]
+description = "xremap: macOS modifiers and shortcuts on the Rainy 75"
+exec_start = '%h/.local/share/mise/shims/xremap --watch=device,config --device "Telink Wireless Gaming Keyboard" %h/.config/xremap/config.yml'
+part_of = ["plasma-workspace.target"]
+after = ["plasma-workspace.target"]
+wanted_by = ["plasma-workspace.target"]
+restart = "always"
+restart_sec = "3s"
+
+[tasks."xremap:acl"]
+description = "Re-trigger udev so the Rainy 75 gets this user's ACL"
+hide = true
+run = "sh tasks/acl.sh"
+
+# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
+# never names a module's task. `-E`: the hook's mise does not inherit the run's
+# environment.
+[bootstrap.hooks.final]
+description = "Give the keyboard this user's ACL (xremap:acl)"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run xremap:acl'

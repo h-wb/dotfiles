@@ -2,15 +2,34 @@
 
 env_conf_d = true
 
-auto_env = true
+# No platform environments: a file loads only when the machine selects its
+# env, so `macos` is a module like any other and nothing escapes `unapply`.
+# Differences by OS live inside a module (`os =` on an entry, `os()` in a
+# template). Explicit, so mise 2027.6.0's new default changes nothing.
+auto_env = false
 
-# Declared by the caller in miserc.local.toml (`mise bootstrap --save-env`), never
-# detected: one set below, then any extra layers. A set is its layers, the
-# machine, then its features: each feature is its own env and conf.d folder, so
-# `mise bootstrap unapply <feature>` removes it alone (docs/mise.md).
+# Roles and modules (docs/mise.md). Declared by the caller in miserc.local.toml
+# (`mise bootstrap --save-env`), never detected: one set below, then any extra
+# modules for that machine only (`paseo-overlay`). A set is its role
+# (config.<role>.toml) and the modules it takes (conf.d/<module>/), each its own
+# env, so `mise bootstrap unapply <module>` removes it alone. A set expands one
+# level, so each lists every module. A combination env (`ai-paseo`) follows its
+# module and is the one env allowed to override it.
 [env_sets]
-personal = ["workstation", "personal", "miroir-collector"]
-neko = ["workstation", "pod", "fish", "neko", "anki", "obsidian"]
-cachyos = ["workstation", "fish", "cachyos"]
-paseo = ["paseo"]
-code-server = ["workstation", "pod", "fish", "code-server"]
+personal = [
+  "personal", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
+  "macos", "macos-defaults", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
+]
+neko = [
+  "neko", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "pod", "fish",
+  "xfce", "git-fnox", "electron", "vscode", "zen", "anki", "obsidian",
+]
+cachyos = [
+  "cachyos", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "fish",
+  "kde", "xremap", "gaming", "projector", "sshd",
+]
+paseo = ["paseo", "git", "ssh", "proton-pass", "ai", "ai-paseo", "bash"]
+code-server = [
+  "code-server", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "pod", "fish",
+  "code-server-editor",
+]

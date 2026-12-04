@@ -11,7 +11,7 @@ created: 2026-11-03T10:57
 
 # Managed Proton Pass sessions
 
-This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every machine class. Repositories extend the template instead of writing their own login:
+This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every role (the module is in every set). Repositories extend the template instead of writing their own login:
 
 ```toml
 [env]
