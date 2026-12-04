@@ -1,27 +1,32 @@
-# Module `kde`: the KDE Plasma settings both desktops (CachyOS and the neko
-# pod) share — keys that differ from Plasma's own defaults, and Cmd+Tab / Cmd+`
-# for KWin's window switchers. What only the neko pod needs is the `kde-desktop-pod`
-# combination.
+# Module `kde`: what the KDE Plasma desktops (CachyOS and the neko pod) share.
+# The dotfiles live in home/, mirroring their target path. The settings are
+# merge edits on Plasma's rc files, applied in the dotfiles phase — not links
+# (Plasma rewrites those files) and not kwriteconfig6/gdbus. A merge entry's
+# subpath is the INI section with spaces removed from its id and its source is
+# the fragment under home/ carrying the full section header, KDE nested groups
+# included. (No dotfile group here: groups are for whole-file entries, and a
+# file holding a group cannot also hold merge edits — the pod's whole files
+# are the combination's entries in mise.kde-desktop-pod.toml.)
+#
+# One timing note: on Plasma 6 Wayland kglobalaccel lives inside KWin, so an
+# edited kglobalshortcutsrc is read at the next login (on the pod's X11 every
+# roll is a fresh session, so it always applies there).
 
-[tasks."kde:setup"]
-description = "Apply the KDE settings and the KWin switchers"
-run = [{ task = "kde:settings" }, { task = "kde:kwin-switcher" }]
+[dotfiles]
+# Mac modifiers come from xremap: drop the old XKB swap so the two don't stack.
+"~/.config/kxkbrc/Layout" = { source = "home/.config/kxkbrc/Layout", merge = true, format = "ini" }
 
-[tasks."kde:settings"]
-description = "Apply KDE Plasma settings (kwriteconfig6)"
-hide = true
-skip_if = "! command -v kwriteconfig6 >/dev/null 2>&1"
-run = "sh tasks/kde.sh"
+# A lone Super tap would open the launcher, and Super is what Control sends in apps.
+"~/.config/kwinrc/ModifierOnlyShortcuts" = { source = "home/.config/kwinrc/ModifierOnlyShortcuts", merge = true, format = "ini" }
 
-[tasks."kde:kwin-switcher"]
-description = "Cmd+Tab / Cmd+` for KWin's window switchers (needs the Plasma session)"
-hide = true
-skip_if = "! command -v gdbus >/dev/null 2>&1"
-run = "sh tasks/kwin-switcher.sh"
+# Natural scrolling on the Telink keyboard's touchpad (vendor/product id groups).
+"~/.config/kcminputrc/Libinput" = { source = "home/.config/kcminputrc/Libinput", merge = true, format = "ini" }
 
-# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
-# never names a module's task. `-E`: the hook's mise does not inherit the run's
-# environment.
-[bootstrap.hooks.final]
-description = "Set up KDE (kde:setup)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run kde:setup'
+# Default browser and file manager: the zen.desktop and dolphin.desktop the
+# desktops install (zen-browser-bin on CachyOS, the `zen` tool on neko).
+"~/.config/mimeapps.list/DefaultApplications" = { source = "home/.config/mimeapps.list/DefaultApplications", merge = true, format = "ini" }
+
+# Cmd+Tab / Cmd+` (Command sends Ctrl) for KWin's window switchers. A held
+# modifier can't be a remap — xremap would release it — so the switcher itself
+# listens on Ctrl. Values are kglobalaccel's `default,alternate,display` form.
+"~/.config/kglobalshortcutsrc/kwin" = { source = "home/.config/kglobalshortcutsrc/kwin", merge = true, format = "ini" }

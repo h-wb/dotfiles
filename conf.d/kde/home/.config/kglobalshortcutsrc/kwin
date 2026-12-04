@@ -1,0 +1,5 @@
+[kwin]
+Walk Through Windows=Ctrl+Tab,none,Walk Through Windows
+Walk Through Windows (Reverse)=Ctrl+Shift+Tab,none,Walk Through Windows (Reverse)
+Walk Through Windows of Current Application=Ctrl+`,none,Walk Through Windows of Current Application
+Walk Through Windows of Current Application (Reverse)=Ctrl+~,none,Walk Through Windows of Current Application (Reverse)
