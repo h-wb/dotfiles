@@ -1,5 +1,5 @@
-# Module `workstation`: machines a person works at (mac, neko, cachyos,
-# code-server), not the paseo agent host. Credentialed CLIs, fnox-backed
+# Module `person`: machines a person works at (mac, desktop-pod, pc,
+# editor-pod), not the agent pods. Credentialed CLIs, fnox-backed
 # provisioning and kubeconfigs: everything that assumes a Proton Pass session.
 
 [vars]
@@ -48,7 +48,7 @@ description = "Update mise, then apply with packages and tools upgraded"
 run = "mise run apply --upgrade"
 
 # Pushes as the owner, so it lives in this module on purpose: Paseo pods never
-# load `workstation`, and scripts/land also refuses to run when /etc/paseo
+# load `person`, and scripts/land also refuses to run when /etc/paseo
 # exists.
 [tasks.land]
 description = "Apply bot-tintin's workflow patch from a PR comment and push it as yourself"

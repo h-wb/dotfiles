@@ -18,23 +18,23 @@ auto_env = false
 # select by `os` or `env`. It is the one env allowed to override its module.
 [env_sets]
 mac = [
-  "mac", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation",
+  "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
   "macos", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki",
 ]
 # A work Mac stacks this role on the mac set: env = ["mac", "work"].
 work = ["work"]
 desktop-pod = [
-  "desktop-pod", "git", "git-desktop-pod", "ssh", "proton-pass", "agents", "agents-workstation", "workstation",
+  "desktop-pod", "git", "git-desktop-pod", "ssh", "proton-pass", "agents", "agents-person", "person",
   "pod", "fish", "kde", "kde-desktop-pod",
   "zen", "zen-desktop-pod", "vscode", "vscode-desktop-pod", "obsidian", "obsidian-desktop-pod", "anki", "anki-desktop-pod",
 ]
 pc = [
-  "pc", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation", "fish",
+  "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "fish",
   "kde", "xremap", "gaming", "projector", "sshd", "zen", "ghostty",
 ]
 agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
 editor-pod = [
-  "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation", "pod", "fish",
+  "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "pod", "fish",
   "code-server-editor",
 ]

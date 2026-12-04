@@ -365,7 +365,7 @@ def main(argv):
         raise LandError("usage: land <pr> [--repo OWNER/NAME] | land --validate <file>")
     if os.path.exists("/etc/paseo"):
         raise LandError(
-            "land runs on the owner's machines (workstation/neko), not on a Paseo pod (/etc/paseo exists)")
+            "land runs on the owner's machines (person/desktop-pod), not on a Paseo pod (/etc/paseo exists)")
     land(pr, repo)
     return 0
 

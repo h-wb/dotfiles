@@ -20,7 +20,7 @@ The tool and memory servers every agent connects to and its keys, defined once f
 
 ```text
 mise.agents.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the core skills every machine takes
-mise.agents-workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
+mise.agents-person.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
 mise.agents-agent-pod.toml        Paseo pods: in-cluster URLs, OpenCode's config
 fnox.toml                 the agents' only secrets, one profile per scope plus OpenCode's
 config/                   the agents' config templates
