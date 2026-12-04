@@ -112,8 +112,9 @@ esac
                 for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
                     self.mise("tasks", "info", line.split()[0])
 
-    # The envs each machine's own folders may use; `personal` is the MacBook.
-    MACHINE_ENVS = {"macos": {"macos", "macos-arm64", "personal"}, "neko": {"neko"},
+    # The envs each machine's (or platform's) own folders may use; `personal`
+    # is the MacBook, `macos` any Mac.
+    MACHINE_ENVS = {"macos": {"macos", "macos-arm64"}, "personal": {"personal"}, "neko": {"neko"},
                     "cachyos": {"cachyos"}, "paseo": {"paseo", "paseo-overlay"},
                     "code-server": {"code-server"}}
 
@@ -207,7 +208,7 @@ esac
         self.assertIn("bootstrap --dry-run --upgrade", (self.home / "fnox.calls").read_text())
 
     RESOLVER = "/etc/resolver/k8s-gateway"
-    MACBOOK = "conf.d/macos/mise.personal.toml"
+    MACBOOK = "conf.d/personal/mise.personal.toml"
     DNS_SECTION = "# ── Cluster DNS "
     DNS_SECRETS = {"SECRET_DOMAIN": "example.test", "K8S_GATEWAY_IP": "10.1.1.1"}
 
@@ -1001,7 +1002,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(tomllib.loads(local.read_text()), {"env": ["personal", "fish"]})
         configs = self.mise("config").stdout
-        self.assertIn("conf.d/macos/mise.personal.toml", configs)
+        self.assertIn("conf.d/personal/mise.personal.toml", configs)
         self.assertIn("conf.d/fish/mise.fish.toml", configs)
 
     URL = "https://github.com/h-wb/dotfiles.git"

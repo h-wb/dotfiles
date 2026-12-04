@@ -11,11 +11,12 @@ created: 2026-11-24T20:45
 
 # The Macs
 
-`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation`, `personal`, then the feature `miroir-collector`). Three folders hold them:
+`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation`, `personal`, then the feature `miroir-collector`). Four folders hold them:
 
 | Folder | Loads on | Holds |
 | --- | --- | --- |
-| `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps and cluster DNS |
+| `conf.d/macos/` | any Mac (`mise.macos-arm64.toml`: Apple silicon) | casks, zsh, the Proton Pass ssh agent, WireGuard |
+| `conf.d/personal/` | the MacBook | its own apps, login items and cluster DNS |
 | `conf.d/macos-defaults/` | any Mac | `defaults write`, declared; a platform folder, not a feature, since unapply never reverts a default |
 | `conf.d/miroir-collector/` | feature `miroir-collector`, in set `personal` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
 
@@ -35,7 +36,7 @@ Sign in to the App Store before the first apply. The `personal` environment adds
 
 ## Login items
 
-`[bootstrap.macos.login_items]` is additive (what an app registered itself stays) and combined across files: every Mac's two sit in `mise.macos.toml`, the MacBook's three in `mise.personal.toml`, next to the casks that install them. List only apps a cask here installs: mise adds the path as written.
+`[bootstrap.settings.macos.login_items]` is additive (what an app registered itself stays) and combined across files: every Mac's sit in `mise.macos.toml`, the MacBook's in `conf.d/personal/mise.personal.toml`, next to the casks that install them. List only apps a cask here installs: mise adds the path as written.
 
 ## Defaults
 
@@ -49,7 +50,7 @@ The MacBook resolves the internal zone through the cluster's k8s-gateway.
 sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # after the address changes, or lookups keep the old answer
 ```
 
-- `/etc/resolver/k8s-gateway` is a `[bootstrap.files]` template in `mise.personal.toml` over two bootstrap secrets: the zone (`SECRET_DOMAIN`) and the gateway's address (`K8S_GATEWAY_IP`). A missing one aborts the run before anything is written. The file is not named after the zone, because keys are not templated and the domain is never committed: the zone is its `domain` line, which `resolver(5)` reads in place of the name.
+- `/etc/resolver/k8s-gateway` is a `[bootstrap.files]` template in `conf.d/personal/mise.personal.toml` over two bootstrap secrets: the zone (`SECRET_DOMAIN`) and the gateway's address (`K8S_GATEWAY_IP`). A missing one aborts the run before anything is written. The file is not named after the zone, because keys are not templated and the domain is never committed: the zone is its `domain` line, which `resolver(5)` reads in place of the name.
 - Doctor `k8s-dns` reads the zone back from the installed file, so it needs no secret; with a live Proton Pass session it also compares the file with the secrets. It fails when a file named after the zone exists, since that one keeps its own nameserver; the `final` hook removes the one an older layout left.
 
 ## The collector

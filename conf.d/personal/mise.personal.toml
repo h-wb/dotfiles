@@ -1,3 +1,7 @@
+# The MacBook (class `personal`): its own apps, login items and the cluster
+# DNS resolver. What every Mac wants is conf.d/macos/; the page is
+# conf.d/macos/README.md.
+
 [env]
 # The apply task passes this PATH to bootstrap so it can find the mas CLI.
 _.path = { path = "/opt/homebrew/bin", position = "append" }
@@ -32,6 +36,11 @@ os = "macos/arm64"
 [bootstrap.settings.macos.login_items]
 apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]
 
+# ── Cluster DNS ─────────────────────────────────────────────────────────────
+# The internal zone resolves through the cluster's k8s-gateway. Bootstrap
+# secrets: a missing one aborts before anything is written, so the resolver is
+# never rewritten without its zone or its nameserver. Keep this section last:
+# the tests cut the file here.
 [bootstrap.secrets]
 k8s_dns_zone = "SECRET_DOMAIN"
 k8s_gateway_ip = "K8S_GATEWAY_IP"
