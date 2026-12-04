@@ -9,26 +9,20 @@ created: 2026-11-24T20:55
 
 # The CachyOS desktop
 
-A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `cachyos` is `config.cachyos.toml` (its editor and git's `store` helper) plus the modules its set lists: `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
+A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
 
 ## What it holds
 
-- Only what was added after the installer, read from `/var/log/pacman.log` (install dates are useless: a full `-Syu` reset them). Theme, cursor, animation speed and the fish prompt are CachyOS's `/etc/skel` defaults; do not declare them. The `fish` module's `config.fish` loads `cachyos.fish` (linked only for this role, a profile variant), which sources CachyOS's own fish config and sets `dotfiles_native_prompt`, so CachyOS keeps its greeting and prompt instead of starship. Switching to starship is the owner's call. `pacman -Qm` lib32 entries are orphans.
+- Only what was added after the installer, read from `/var/log/pacman.log` (install dates are useless: a full `-Syu` reset them). Theme, cursor, animation speed and the fish prompt are CachyOS's `/etc/skel` defaults; do not declare them. The `fish` module's `config.fish` loads `pc.fish` (linked only for this role, a profile variant), which sources CachyOS's own fish config and sets `dotfiles_native_prompt`, so CachyOS keeps its greeting and prompt instead of starship. Switching to starship is the owner's call. `pacman -Qm` lib32 entries are orphans.
 - The packages needed are in the CachyOS repo, so setup needs no AUR helper.
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
 - Ctrl+Alt+D leaves Big Picture even when the projector is off. CachyOS's `gamescope-xbindkeys.service` reads the binding from `/etc/xbindkeysrc`, which the `gaming` module manages.
 
 ## SSH access
 
-The `sshd` module enables `sshd` behind ufw, which denies all inbound until the untracked `config.local.toml` on that machine allows the home network ([config.local.toml.example](../../config.local.toml.example)): an address range is never committed, and a rule's `source` takes no template. mise leaves a managed rule it no longer declares in place. On mise 2026.11.16 or later, declare inbound public keys in the same file. Use the local login account as the table key and the path to a public key file kept on the machine:
+The `sshd` module enables `sshd` behind ufw, which denies inbound connections by default. Use the machine's untracked `config.local.toml` to allow the home network. Add the network range as a literal `source`. A previously applied firewall rule stays in place when its declaration is deleted. [Local config example](../../config.local.toml.example)
 
-```toml
-[bootstrap.ssh.authorized_keys.example-user]
-mode = "ensure"
-key_files = ["~/.ssh/example-client.pub"]
-```
-
-`ensure` adds the declared key and preserves existing keys. Preview the SSH changes with `mise bootstrap ssh apply --dry-run`.
+Declare inbound SSH keys in the same file using the local login account and a path to a public key file on CachyOS. The example uses `mode = "ensure"` to add each declared key and preserve existing access. Check for drift with `mise bootstrap ssh status` or preview the changes with `mise bootstrap ssh apply --dry-run`.
 
 ## KDE
 

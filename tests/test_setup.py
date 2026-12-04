@@ -20,27 +20,27 @@ SETS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
 ROLES = set(SETS)
 MODULES = {p.name for p in (ROOT / "conf.d").iterdir() if p.is_dir()}
 # A combination env, `<module>-<role-ish>` in its module's folder, follows its
-# module in a set and is the one env that may override it (ai-paseo).
+# module in a set and is the one env that may override it (ai-agent-pod).
 COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").glob("*/mise.*.toml")
                 if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
 # Modules a machine declares after its set, never in one (home-ops' pods).
 EXTRA_MODULES = {"paseo-overlay"}
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
-REQUIRES = {"vscode-neko": {"electron"},     # the Electron libraries the image lacks
-            "obsidian-neko": {"electron"},
+REQUIRES = {"vscode-desktop-pod": {"electron"},     # the Electron libraries the image lacks
+            "obsidian-desktop-pod": {"electron"},
             "projector": {"gaming"},          # a drop-in for gaming's gamescope session
             "pod": {"workstation"}}           # its doctor reads what the apply task writes
 # Modules that are incomplete alone: a set that lists one lists exactly one of
-# its combinations (the agents' URLs and keys come from ai-workstation or ai-paseo).
+# its combinations (the agents' URLs and keys come from ai-workstation or ai-agent-pod).
 NEEDS_ONE_COMBINATION = {"ai"}
 # Apps several roles run: one module each, and no role or other module names
 # their packages. Per role: the package it installs there, or None for a tool.
-APPS = {"zen": {"personal": "brew-cask:zen", "cachyos": "pacman:zen-browser-bin", "neko": None},
-        "vscode": {"personal": "brew-cask:visual-studio-code", "neko": None},
-        "obsidian": {"personal": "brew-cask:obsidian", "neko": None},
-        "anki": {"personal": "brew-cask:anki", "neko": None},
-        "ghostty": {"personal": "brew-cask:ghostty", "cachyos": "pacman:ghostty"}}
+APPS = {"zen": {"mac": "brew-cask:zen", "pc": "pacman:zen-browser-bin", "desktop-pod": None},
+        "vscode": {"mac": "brew-cask:visual-studio-code", "desktop-pod": None},
+        "obsidian": {"mac": "brew-cask:obsidian", "desktop-pod": None},
+        "anki": {"mac": "brew-cask:anki", "desktop-pod": None},
+        "ghostty": {"mac": "brew-cask:ghostty", "pc": "pacman:ghostty"}}
 
 
 def module_file(env):
@@ -83,7 +83,7 @@ class SetupTests(unittest.TestCase):
             "MISE_YES": "1",
             "NO_COLOR": "1",
         }
-        self.select("paseo")
+        self.select("agent-pod")
 
     def select(self, machine):
         # One class name; miserc.toml's [env_sets] expands it.
@@ -116,7 +116,7 @@ self-update) exit "${TEST_UPDATE_EXIT:-0}" ;;
 bootstrap) exit "${TEST_BOOTSTRAP_EXIT:-0}" ;;
 config)
   case "${MISE_ENV:-$(cat "$HOME/.dotfiles/miserc.local.toml" 2>/dev/null)}" in
-  *paseo*) echo "$HOME/.dotfiles/config.paseo.toml" ;;
+  *agent-pod*) echo "$HOME/.dotfiles/config.agent-pod.toml" ;;
   *) echo "$HOME/.dotfiles/conf.d/workstation/mise.workstation.toml" ;;
   esac ;;
 which) exit 1 ;;
@@ -205,9 +205,9 @@ esac
             out = self.mise("bootstrap", "packages", "ls", ok=False, env={**self.env, "USER": "someone"}).stdout
             return {f"{cols[0]}:{cols[1]}" for cols in (line.split() for line in out.splitlines()) if len(cols) > 1}
         casks = {name for roles in APPS.values() for name in roles.values() if name and name.startswith("brew-cask:")}
-        self.assertEqual(listed("personal") & casks, casks if sys.platform == "darwin" else set())
-        self.assertLessEqual({"pacman:zen-browser-bin", "pacman:ghostty"}, listed("cachyos"))
-        neko = listed("neko")
+        self.assertEqual(listed("mac") & casks, casks if sys.platform == "darwin" else set())
+        self.assertLessEqual({"pacman:zen-browser-bin", "pacman:ghostty"}, listed("pc"))
+        neko = listed("desktop-pod")
         self.assertFalse({name for name in neko if not name.startswith("apt:")}, neko)
 
     def test_no_two_envs_of_a_set_set_the_same_key(self):
@@ -251,7 +251,7 @@ esac
             if key.startswith("platforms."):
                 self.assertIn("/bws-v", value["url"])
                 self.assertTrue(value["url"].endswith(".zip"))
-        graph = next(self.repo.glob("locks/mise.paseo/**/aube-lock.yaml"))
+        graph = next(self.repo.glob("locks/mise.agent-pod/**/aube-lock.yaml"))
         original = graph.read_text()
         graph.write_text(original + "\n# corrupted\n")
         result = self.mise("install", "--locked", "--dry-run", "npm:chrome-devtools-mcp", ok=False)
@@ -310,7 +310,7 @@ esac
     def sandbox_resolver(self):
         # The resolver is root-owned: point its entry into the sandbox, then
         # make sure no declared file is left that an apply would write for real.
-        self.select("personal")
+        self.select("mac")
         out = self.home / "resolver"
         config = self.repo / self.K8S_DNS
         text = config.read_text()
@@ -352,7 +352,7 @@ esac
                 self.assertEqual(out.read_text(), want)
 
     def test_miroir_collector_config_requires_zone(self):
-        self.select("personal")
+        self.select("mac")
         self.drop_resolver()
         out = self.home / ".config/miroir-collector/config.json"
 
@@ -380,7 +380,7 @@ esac
         self.assertEqual(out.read_text(), original)
 
     def test_miroir_collector_schedule_and_fnox_handoff(self):
-        self.select("personal")
+        self.select("mac")
         folder = self.repo / "conf.d/miroir-collector"
         fragment = folder / "mise.miroir-collector.toml"
         text = fragment.read_text()
@@ -516,7 +516,7 @@ echo 'collector ran'
         return {v["name"]: v for v in self.vibe()["mcp_servers"]}
 
     def test_ai_claude_config_dir_is_the_same_everywhere(self):
-        for machine in ("personal", "paseo"):
+        for machine in ("mac", "agent-pod"):
             with self.subTest(machine=machine):
                 self.select(machine)
                 out = json.loads(self.mise("env", "--json").stdout)
@@ -552,7 +552,7 @@ echo 'collector ran'
     WORKSHOP_SKILLS = {"orchestrate", "paseo-workspace-hygiene"}
 
     def test_declared_skills_have_catalogue_pins(self):
-        for env, names in (("ai", self.CORE_SKILLS), ("ai-paseo", self.WORKSHOP_SKILLS)):
+        for env, names in (("ai", self.CORE_SKILLS), ("ai-agent-pod", self.WORKSHOP_SKILLS)):
             with self.subTest(env=env):
                 config = tomllib.loads((ROOT / module_file(env)).read_text())["skills"]
                 lock = tomllib.loads((ROOT / f"mise.{env}.lock").read_text())
@@ -575,7 +575,7 @@ echo 'collector ran'
                 missing = self.mise("skills", "ls", "--json").stderr
                 skill_names = {line.split(" skill ", 1)[1].split()[0] for line in missing.splitlines()
                                if " skill " in line and " from github:h-wb/skills@" in line}
-                expected = self.CORE_SKILLS | (self.WORKSHOP_SKILLS if role == "paseo" else set())
+                expected = self.CORE_SKILLS | (self.WORKSHOP_SKILLS if role == "agent-pod" else set())
                 self.assertEqual(skill_names, expected)
 
     def test_skill_migration_only_removes_legacy_links_after_fetch(self):
@@ -607,7 +607,7 @@ esac
             (directory / "local-skill").mkdir()
 
         command = ("sh", str(self.repo / "conf.d/ai/tasks/sync-skills.sh"),
-                   str(self.bin / "skill-mise"), str(self.repo), "paseo")
+                   str(self.bin / "skill-mise"), str(self.repo), "agent-pod")
         self.run_cmd(*command, env={**self.env, "SKILL_MISE_OLD": "1"})
         self.assertTrue(all(link.is_symlink() for link in legacy))
         self.assertFalse((self.home / "synced").exists())
@@ -673,7 +673,7 @@ esac
 
     def test_tn1_ssh_uses_proton_pass_agent_with_the_ssh_agent_module(self):
         # IdentityAgent follows the ssh-agent module (the MacBook), not the OS.
-        for role, agent in (("personal", True), ("neko", False)):
+        for role, agent in (("mac", True), ("desktop-pod", False)):
             with self.subTest(role=role):
                 self.select(role)
                 target = self.home / ".ssh/config"
@@ -773,7 +773,7 @@ exit "$TEST_SSH_ADD_EXIT"
             "--no-defaults", "--if-missing", "error", "--non-interactive", "exec", "--", "opencode",
         ]})
         # Pods take the key from their env: no wrapper outside workstations.
-        self.assertNotIn("wrappers", (self.repo / "conf.d/ai/mise.ai-paseo.toml").read_text())
+        self.assertNotIn("wrappers", (self.repo / "conf.d/ai/mise.ai-agent-pod.toml").read_text())
 
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
         agents = tomllib.loads((self.repo / "conf.d/ai/fnox.toml").read_text())
@@ -901,7 +901,7 @@ env.PROTON_PASS_LOGIN_SESSION = "obsidian-workspace"
         for scope in ("general", "private"):
             with self.subTest(scope=scope):
                 env = {**self.env, "PASEO_DATA_SCOPE": scope, "PROTON_PASS_TOKEN": "dummy-token"}
-                result = self.mise("run", "--skip-tools", "paseo:pass-login", ok=False, env=env)
+                result = self.mise("run", "--skip-tools", "agent-pod:pass-login", ok=False, env=env)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 session = self.home / f".local/state/pass-cli/paseo-{scope}"
                 self.assertEqual((session / "authenticated").read_text(), "dummy-token")
@@ -983,17 +983,17 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         # layer, which the pods declare after their set. Undeclared — tests,
         # workstations — the entry must not load, so bootstrap never looks for
         # /etc/paseo. The pods' args are asserted in home-ops' tests/test_paseo.py.
-        self.select("paseo")
+        self.select("agent-pod")
         self.assertNotIn("paseo-overlay", self.mise("config").stdout)
         (self.repo / "miserc.local.toml").write_text(
-            'env = ["paseo", "paseo-overlay"]\n')
+            'env = ["agent-pod", "paseo-overlay"]\n')
         self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", self.mise("config").stdout)
 
     def test_a_module_unapplies_alone(self):
         # `mise bootstrap unapply` plans from the config with and without the
         # named envs: a module and its combination remove their own files,
         # never the role's or another module's.
-        self.select("neko")
+        self.select("desktop-pod")
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
         mine = [self.home / ".local/bin/anki-session",
                 self.home / ".local/share/applications/anki.desktop"]
@@ -1001,12 +1001,12 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
                   self.home / ".local/share/applications/code.desktop"]
         for path in mine + others:
             self.assertTrue(path.is_symlink() or path.exists(), path)
-        plan = self.mise("bootstrap", "unapply", "anki", "anki-neko", "--dry-run").stdout
+        plan = self.mise("bootstrap", "unapply", "anki", "anki-desktop-pod", "--dry-run").stdout
         for path in mine:
             self.assertIn(path.name, plan)
         for path in others:
             self.assertNotIn(path.name, plan)
-        self.mise("bootstrap", "unapply", "anki", "anki-neko", "--yes")
+        self.mise("bootstrap", "unapply", "anki", "anki-desktop-pod", "--yes")
         for path in mine:
             self.assertFalse(path.is_symlink() or path.exists(), path)
         for path in others:
@@ -1027,9 +1027,9 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
             with self.subTest(module=module):
                 task = hook["run"].rsplit(" run ", 1)[1]
                 self.assertIn(task, config.get("tasks", {}))
-        self.select("neko")
+        self.select("desktop-pod")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        for task in ("anki:setup", "kde:setup", "kde-neko:settings"):
+        for task in ("anki:setup", "kde:setup", "kde-desktop-pod:settings"):
             self.assertIn(f"run {task}", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
@@ -1053,11 +1053,11 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         (self.repo / "config.local.toml").write_text(
             '[bootstrap.repos]\n"~/nowhere" = { url = "file:///does/not/exist.git" }\n')
         result = self.mise("bootstrap", "--save-env", "--yes", "--only", "repos", ok=False,
-                           env={**self.env, "MISE_ENV": "paseo,paseo-overlay"})
+                           env={**self.env, "MISE_ENV": "agent-pod,paseo-overlay"})
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(tomllib.loads(local.read_text()), {"env": ["paseo", "paseo-overlay"]})
+        self.assertEqual(tomllib.loads(local.read_text()), {"env": ["agent-pod", "paseo-overlay"]})
         configs = self.mise("config").stdout
-        self.assertIn("config.paseo.toml", configs)
+        self.assertIn("config.agent-pod.toml", configs)
         self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", configs)
 
     URL = "https://github.com/h-wb/dotfiles.git"
@@ -1072,7 +1072,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         # The checkout with the declaration, then apply: what home-ops runs on the pods.
         self.fake_mise()
         (self.repo / "miserc.local.toml").unlink()
-        for machine in ("personal", "cachyos", "cachyos,extra"):
+        for machine in ("mac", "pc", "pc,extra"):
             with self.subTest(machine=machine):
                 _, calls = self.install(DOTFILES_ENV=machine, MISE_ENV="inherited")
                 # The declared environment, never an activated shell's.
@@ -1117,7 +1117,7 @@ while [ "$1" != -o ]; do shift; done
 printf 'touch "$HOME/partial-ran"\\n' > "$2"
 exit 22
 ''')
-        result, _ = self.install(ok=False, DOTFILES_ENV="personal")
+        result, _ = self.install(ok=False, DOTFILES_ENV="mac")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.home / "partial-ran").exists())
         # A downloaded installer runs and puts mise where install.sh looks.
@@ -1127,7 +1127,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
 ''')
         self.fake_mise()
         (self.bin / "mise").rename(self.home / "fake-mise")
-        _, calls = self.install(DOTFILES_ENV="personal")
+        _, calls = self.install(DOTFILES_ENV="mac")
         self.assertEqual(calls[-1], "run apply")
 
     def apply(self, *args, ok=False, **extra):
@@ -1209,7 +1209,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.assertEqual(result.returncode, 2)
 
     def test_apply_task_passes_its_flags(self):
-        self.select("code-server")
+        self.select("editor-pod")
         (self.repo / "scripts/apply").write_text('echo "$*" > "$HOME/apply.args"; pwd >> "$HOME/apply.args"\n')
         # Offline here: a real `mise run` installs the machine's tools first.
         env = {**self.env, "MISE_TASK_RUN_AUTO_INSTALL": "false"}
@@ -1251,13 +1251,13 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         for name in ROLES | MODULES:
             self.assertNotIn(f"'{name}'", template)
         expect = {
-            "neko": (f'!"{self.home}/.local/share/mise/shims/fnox" '
+            "desktop-pod": (f'!"{self.home}/.local/share/mise/shims/fnox" '
                      f'-c "{self.home}/.config/fnox/neko-github.toml" '
                      '--non-interactive git-credential --backend github'),
-            "paseo": "!gh auth git-credential",
-            "code-server": f"!{self.home}/.local/share/mise/shims/gh auth git-credential",
-            "cachyos": "store",
-            "personal": None,
+            "agent-pod": "!gh auth git-credential",
+            "editor-pod": f"!{self.home}/.local/share/mise/shims/gh auth git-credential",
+            "pc": "store",
+            "mac": None,
         }
         for machine, helper in expect.items():
             with self.subTest(machine=machine):
@@ -1267,16 +1267,16 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 if helper is None:
                     self.assertNotIn("helper =", config)
                     continue
-                key = ("credential.helper" if machine == "cachyos"
+                key = ("credential.helper" if machine == "pc"
                        else "credential.https://github.com.helper")
                 rendered = self.run_cmd("git", "config", "--file",
                                         str(self.home / ".config/git/config"), "--get", key)
                 self.assertEqual(rendered.stdout.strip(), helper)
                 self.assertEqual(config.count("helper ="), 1, config)
-                self.assertEqual("[safe]" in config, machine == "paseo")
+                self.assertEqual("[safe]" in config, machine == "agent-pod")
 
     def test_neko_shares_the_github_lease_and_removes_its_old_helper(self):
-        self.select("neko")
+        self.select("desktop-pod")
         self.fake("git-credential-fnox", "exit 1")
         (self.home / ".git-credentials").write_text("old fixture")
         self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
@@ -1288,7 +1288,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         lease = tomllib.loads(target.read_text())["leases"]["github"]
         self.assertEqual((lease["type"], lease["scope"], lease["env_var"]),
                          ("github-oauth", "offline_access", "GH_TOKEN"))
-        module = tomllib.loads((source.parent / "mise.git-neko.toml").read_text())
+        module = tomllib.loads((source.parent / "mise.git-desktop-pod.toml").read_text())
         self.assertEqual(module["wrappers"]["gh"], {
             "command": "fnox",
             "args": ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml",
@@ -1296,7 +1296,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         })
 
     def test_pod_doctor_reports_the_last_pod_start(self):
-        for machine in ("code-server", "neko"):
+        for machine in ("editor-pod", "desktop-pod"):
             with self.subTest(machine=machine):
                 self.select(machine)
                 self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
@@ -1323,10 +1323,10 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                           if line.startswith("git clone")}
                 self.assertEqual(shared, set(clones))
                 for name in shared - {"dawarich-regression"}:
-                    self.assertEqual("--branch" in clones[name], machine == "paseo", name)
+                    self.assertEqual("--branch" in clones[name], machine == "agent-pod", name)
 
     def test_code_server_terminal_and_shell(self):
-        self.select("code-server")
+        self.select("editor-pod")
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
         settings = json.loads((self.home / ".local/share/code-server/Machine/settings.json").read_text())
         profile = settings["terminal.integrated.defaultProfile.linux"]
@@ -1336,11 +1336,11 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                          (self.repo / "conf.d/fish/config.fish").resolve())
         self.assertEqual((self.home / ".config/starship.toml").resolve(),
                          (self.repo / "conf.d/fish/starship.toml").resolve())
-        self.assertIn("/opt/mise/usr/local/bin", (self.home / ".config/fish/conf.d/code-server.fish").read_text())
+        self.assertIn("/opt/mise/usr/local/bin", (self.home / ".config/fish/conf.d/editor-pod.fish").read_text())
         self.assertFalse((self.home / ".zshrc").exists())
 
     def test_neko_and_cachyos_use_the_fish_layer(self):
-        for machine in ("neko", "cachyos"):
+        for machine in ("desktop-pod", "pc"):
             with self.subTest(machine=machine):
                 self.select(machine)
                 self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
@@ -1348,7 +1348,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                                        (".config/starship.toml", "conf.d/fish/starship.toml")):
                     self.assertEqual((self.home / target).resolve(), (self.repo / source).resolve())
                 self.assertIn("ef", self.mise("shell-alias", "ls").stdout)
-        machine_file = self.home / ".config/fish/conf.d/cachyos.fish"
+        machine_file = self.home / ".config/fish/conf.d/pc.fish"
         self.assertIn("cachyos-config.fish", machine_file.read_text())
         self.assertIn("dotfiles_native_prompt", machine_file.read_text())
 
@@ -1628,7 +1628,7 @@ esac
                     self.mise("tasks", "--no-header").stdout.splitlines() if line.strip()}
         self.select("workstation")
         self.assertIn("land", task_names())
-        self.select("paseo")
+        self.select("agent-pod")
         self.assertNotIn("land", task_names())
 
     def test_land_task_passes_a_repo_value(self):
@@ -1648,7 +1648,7 @@ esac
         # The general pod's rendered git identity is the bot (static, from the
         # paseo layer's [vars]); the private pod shares the class but keeps the
         # owner's identity, and so does an unset PASEO_DATA_SCOPE.
-        self.select("paseo")
+        self.select("agent-pod")
         for scope, name, email in (("general", "bot-tintin[bot]",
                                     "356770504+bot-tintin[bot]@users.noreply.github.com"),
                                    ("private", "h-wb", "owner@example.test"),

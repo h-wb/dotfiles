@@ -1,4 +1,4 @@
-# Role `cachyos`: the CachyOS desktop (docs/roles/cachyos.md). Only what was
+# Role `pc`: the CachyOS desktop (docs/roles/pc.md). Only what was
 # added after the installer and no module holds.
 
 [env]

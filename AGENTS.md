@@ -14,7 +14,7 @@ Private data only reaches models trusted with it; a general agent never reads it
 ## Layout
 
 - The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's role is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds its modules ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
-- Roles and modules, nothing else: `config.toml` is the base, what every machine wants, the Paseo pods included; `config.<role>.toml` a role, only what its machine has and no module holds (no source files); `conf.d/<module>/mise.<module>.toml` a module with its files, its own env, so `mise bootstrap unapply <module>` removes it alone. A role's set lists its modules. `auto_env = false`: nothing loads by platform, so the OS is an `os =` inside a module, never a `mise.macos.toml` beside it. An app several roles run is one module (`zen`), its per-role install a combination (`zen-neko`). Templates read vars and name no role or module: whoever owns a value sets the var. `test_roles_and_modules_are_the_only_kinds`, `test_no_two_envs_of_a_set_set_the_same_key`, `test_an_app_is_one_module_on_every_role` and `test_modules_bring_what_they_need` (a module's requirements: `REQUIRES` in the tests) enforce it.
+- Roles and modules, nothing else: `config.toml` is the base, what every machine wants, the Paseo pods included; `config.<role>.toml` a role, only what its machine has and no module holds (no source files); `conf.d/<module>/mise.<module>.toml` a module with its files, its own env, so `mise bootstrap unapply <module>` removes it alone. A role's set lists its modules. `auto_env = false`: nothing loads by platform, so the OS is an `os =` inside a module, never a `mise.macos.toml` beside it. An app several roles run is one module (`zen`), its per-role install a combination (`zen-desktop-pod`). Templates read vars and name no role or module: whoever owns a value sets the var. `test_roles_and_modules_are_the_only_kinds`, `test_no_two_envs_of_a_set_set_the_same_key`, `test_an_app_is_one_module_on_every_role` and `test_modules_bring_what_they_need` (a module's requirements: `REQUIRES` in the tests) enforce it.
 - `docs/roles/` a page per role, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
 - Agent skills are written in [h-wb/skills](https://github.com/h-wb/skills). `conf.d/ai` declares which skills each agent gets, and mise pins them in the module lockfiles.
 
@@ -26,7 +26,7 @@ mise tasks validate --errors-only
 mise doctor project                 # on a machine with the repo applied
 ```
 
-CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the five roles. Its jobs are required checks on `master` (ruleset `required-checks`). Run the tests before each commit. `test_fish_config_loads` needs fish on the machine.
+CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the six roles. Its jobs are required checks on `master` (ruleset `required-checks`). Run the tests before each commit. `test_fish_config_loads` needs fish on the machine.
 
 ## Rules that are easy to break
 

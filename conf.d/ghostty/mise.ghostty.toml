@@ -1,6 +1,6 @@
 [bootstrap.packages]
 "brew-cask:ghostty" = { version = "latest", os = "macos" }
-"pacman:ghostty" = { version = "latest", env = "cachyos" }
+"pacman:ghostty" = { version = "latest", env = "pc" }
 
 [dotfiles]
 "~/.config/ghostty/config.ghostty" = { source = "config.ghostty", mode = "symlink" }

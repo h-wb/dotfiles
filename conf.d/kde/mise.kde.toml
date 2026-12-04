@@ -1,6 +1,6 @@
 # Module `kde`: the KDE Plasma settings both desktops (CachyOS and the neko
 # pod) share — keys that differ from Plasma's own defaults, and Cmd+Tab / Cmd+`
-# for KWin's window switchers. What only the neko pod needs is the `kde-neko`
+# for KWin's window switchers. What only the neko pod needs is the `kde-desktop-pod`
 # combination.
 
 [tasks."kde:setup"]

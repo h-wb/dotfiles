@@ -21,7 +21,7 @@ The tool and memory servers every agent connects to and its keys, defined once f
 ```text
 mise.ai.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the core skills every machine takes
 mise.ai-workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.ai-paseo.toml        Paseo pods: in-cluster URLs, OpenCode's config
+mise.ai-agent-pod.toml        Paseo pods: in-cluster URLs, OpenCode's config
 fnox.toml                 the agents' only secrets, one profile per scope plus OpenCode's
 config/                   the agents' config templates
 ```
@@ -88,11 +88,11 @@ The skills live in [h-wb/skills](https://github.com/h-wb/skills). Mise 2026.12.3
 | Place | Skills | Declaration and lockfile |
 | --- | --- | --- |
 | Every machine and pod | `handbook`, `board`, `tool-gateway` | `mise.ai.toml`, `mise.ai.lock` |
-| Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.ai-paseo.toml`, `mise.ai-paseo.lock` |
+| Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.ai-agent-pod.toml`, `mise.ai-agent-pod.lock` |
 
 The tools phase of bootstrap fetches the locked skills. The AI module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The migration also removes links pointing into the old checkout's `vendor/skills` path. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
 
-Update the pins with `mise -E paseo skills upgrade` and review the two AI lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E paseo lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
+Update the pins with `mise -E agent-pod skills upgrade` and review the two AI lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E agent-pod lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
 
 ## What home-ops supplies
 

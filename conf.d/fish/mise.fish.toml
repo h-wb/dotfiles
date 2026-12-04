@@ -10,5 +10,5 @@ ef = "exec fish"
 [dotfiles]
 "~/.config/fish/config.fish" = { source = "config.fish", mode = "symlink" }
 "~/.config/starship.toml"    = { source = "starship.toml", mode = "symlink" }
-"~/.config/fish/conf.d/cachyos.fish"     = { source = "cachyos.fish", mode = "symlink", variants = [{ profile = "cachyos" }] }
-"~/.config/fish/conf.d/code-server.fish" = { source = "code-server.fish", mode = "symlink", variants = [{ profile = "code-server" }] }
+"~/.config/fish/conf.d/pc.fish"     = { source = "pc.fish", mode = "symlink", variants = [{ profile = "pc" }] }
+"~/.config/fish/conf.d/editor-pod.fish" = { source = "editor-pod.fish", mode = "symlink", variants = [{ profile = "editor-pod" }] }

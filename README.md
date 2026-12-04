@@ -20,7 +20,7 @@ created: 2022-02-20T21:04
 
 ## Overview
 
-Dotfiles and full machine setup for five roles (kinds of machine), managed entirely by [mise](https://mise.jdx.dev): packages (Homebrew formulae and casks, Mac App Store, pacman, apt), macOS defaults and login items, LaunchAgents, systemd units, the firewall, tools and dotfiles. It also defines what every coding agent gets: its tool and memory servers, rendered per scope, and the skills it takes from [h-wb/skills](https://github.com/h-wb/skills). Secrets are injected by [fnox](https://github.com/jdx/fnox) from Proton Pass; none is committed.
+Dotfiles and full machine setup for six roles (kinds of machine), managed entirely by [mise](https://mise.jdx.dev): packages (Homebrew formulae and casks, Mac App Store, pacman, apt), macOS defaults and login items, LaunchAgents, systemd units, the firewall, tools and dotfiles. It also defines what every coding agent gets: its tool and memory servers, rendered per scope, and the skills it takes from [h-wb/skills](https://github.com/h-wb/skills). Secrets are injected by [fnox](https://github.com/jdx/fnox) from Proton Pass; none is committed.
 
 How this fits with the other repos is in the [handbook](https://github.com/h-wb/handbook): [dotfiles](https://github.com/h-wb/handbook/blob/main/Repos/dotfiles.md), and [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) for agents.
 
@@ -28,24 +28,25 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
-| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [personal](docs/roles/personal.md) |
-| `neko` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-neko`, plus `workstation`, `pod`, `fish`, `kde` with `kde-neko`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
-| `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/cachyos.md) |
-| `paseo` | the headless coding-agent pods | home-ops, `mise -E paseo,paseo-overlay bootstrap` | the shared ones, `ai-paseo`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/paseo.md) |
-| `code-server` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/code-server.md) |
+| `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `workstation`, `macos`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
+| `work` | a work Mac | `DOTFILES_ENV=mac,work install.sh`, once | the `mac` set, plus `work`: the work identity and apps | [mac](docs/roles/mac.md#work) |
+| `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-desktop-pod`, plus `workstation`, `pod`, `fish`, `kde` with `kde-desktop-pod`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
+| `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
+| `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `ai-agent-pod`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
+| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/editor-pod.md) |
 
 The shared modules, in every set: `git`, `ssh`, `proton-pass` and `ai`. A module several roles take holds what they share, not a copy in each:
 
 | Module | Holds |
 | --- | --- |
-| `git` + `git-neko` | the shared Git config and Neko's GitHub sign-in |
+| `git` + `git-desktop-pod` | the shared Git config and Neko's GitHub sign-in |
 | `workstation` | what assumes a person and a Proton Pass session: credentialed CLIs (aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
 | `pod` | a workstation in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
 | `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are `conf.d/fish/<role>.fish`, linked only for that role |
-| `ai` + `ai-workstation` / `ai-paseo` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
-| `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | one module per app, whatever the role: the Mac's cask (`os = "macos"`), CachyOS's package (`env = "cachyos"`), and the install in neko's home volume as the `<app>-neko` combination |
+| `ai` + `ai-workstation` / `ai-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
+| `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | one module per app, whatever the role: the Mac's cask (`os = "macos"`), CachyOS's package (`env = "pc"`), and the install in neko's home volume as the `<app>-desktop-pod` combination |
 
-Nothing is detected: the caller declares the role, and `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml` (`env = ["neko"]`). `[env_sets]` in `miserc.toml` adds its modules. With nothing declared, only `config.toml` loads, and doctor `wiring` fails. How that works: [docs/mise.md](docs/mise.md#how-a-machine-picks-its-files).
+Nothing is detected: the caller declares the role, and `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml` (`env = ["desktop-pod"]`). `[env_sets]` in `miserc.toml` adds its modules. With nothing declared, only `config.toml` loads, and doctor `wiring` fails. How that works: [docs/mise.md](docs/mise.md#how-a-machine-picks-its-files).
 
 ## Layout
 
@@ -70,7 +71,7 @@ tests/                   regressions, run in throwaway homes
 docs/                    how this repo uses mise
 ```
 
-A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-paseo`, `zen-neko`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
+A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-agent-pod`, `zen-desktop-pod`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
 
 ## Set up a machine
 
@@ -78,7 +79,7 @@ A role and a module never share a name. A module's only env file is `mise.<modul
 sh -c "$(curl -fsLs https://raw.githubusercontent.com/h-wb/dotfiles/refs/heads/master/install.sh)"
 ```
 
-Run it with `DOTFILES_ENV=personal` (the MacBook) or `DOTFILES_ENV=cachyos` the first time; `mise bootstrap --save-env` keeps it in `miserc.local.toml`, so later runs need it only to change it. On a Mac, sign in to iCloud and the App Store first. The installer installs mise where it is missing, then runs the two steps every machine runs ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)): `mise bootstrap --from` clones to `~/.dotfiles` (an existing checkout is used as it is: update it with git) and saves the environment, then `mise run apply` provisions with secrets.
+Run it with `DOTFILES_ENV=mac` (the MacBook) or `DOTFILES_ENV=pc` the first time; `mise bootstrap --save-env` keeps it in `miserc.local.toml`, so later runs need it only to change it. On a Mac, sign in to iCloud and the App Store first. The installer installs mise where it is missing, then runs the two steps every machine runs ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)): `mise bootstrap --from` clones to `~/.dotfiles` (an existing checkout is used as it is: update it with git) and saves the environment, then `mise run apply` provisions with secrets.
 
 The pods run the same two steps from home-ops at every start, at the ref home-ops sets (`DOTFILES_REF`: `master`, so a merge here reaches each pod at its next start) and with the pod's declared environment; their pages say how. A pod's `~/.dotfiles` is checked out again at every start, so edit this repo in `~/Repositories/dotfiles` there.
 
@@ -117,7 +118,7 @@ python3 tests/test_setup.py -v  # Python 3.11+; isolated homes, nothing here is 
 mise doctor project
 ```
 
-CI runs the same tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the five roles. Its jobs are required checks on `master` (ruleset `required-checks`), and every pod takes `master` at its next start. Commit dependency sidecars (`locks/`) along with `mise*.lock`; `mise lock --global --sidecars` lists them.
+CI runs the same tests on macOS and Linux with the minimum and the latest mise, then loads and renders each of the six roles. Its jobs are required checks on `master` (ruleset `required-checks`), and every pod takes `master` at its next start. Commit dependency sidecars (`locks/`) along with `mise*.lock`; `mise lock --global --sidecars` lists them.
 
 ## Pages
 

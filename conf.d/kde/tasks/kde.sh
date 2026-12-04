@@ -18,6 +18,10 @@ qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 k --file kcminputrc --group Libinput --group 12815 --group 20616 \
 	--group "Telink Wireless Gaming Keyboard" --key NaturalScroll true
 
+# mimeapps.list is written here, not linked. A stale link left by a removed
+# module (the old xfce module linked it) makes kwriteconfig6 fail silently.
+[ -L "$HOME/.config/mimeapps.list" ] && rm -f "$HOME/.config/mimeapps.list"
+
 # Default browser and file manager: the zen.desktop and dolphin.desktop the
 # desktops install (zen-browser-bin on CachyOS, the `zen` tool on neko).
 for t in x-scheme-handler/http x-scheme-handler/https x-scheme-handler/chrome \

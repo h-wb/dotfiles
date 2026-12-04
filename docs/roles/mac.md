@@ -9,15 +9,18 @@ topics:
 created: 2026-11-24T20:45
 ---
 
-# The MacBook
+# The Mac
 
-Role `personal` is `config.personal.toml`, the MacBook's own apps and login items, plus the modules its set lists. Nothing loads because the machine is a Mac: another Mac would be a role taking the same modules.
+Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the modules its set lists. Nothing loads because the machine is a Mac: another Mac takes the same modules.
+
+## Work
+
+A work Mac declares `env = ["mac", "work"]` (`DOTFILES_ENV=mac,work install.sh`): the `mac` set, then the `work` role, whose `config.work.toml` overrides the identity vars and adds the work casks. The `macos` module's casks stay out of it — they are what any Mac takes; the MacBook's own are in `config.mac.toml`.
 
 | Module | Holds |
 | --- | --- |
-| `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon |
+| `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, and the `defaults write` preferences |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
-| `macos-defaults` | `defaults write`, declared |
 | `zsh` | the shell |
 | `ssh-agent` | the Proton Pass ssh agent under launchd; `ssh`'s config points IdentityAgent at it |
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
@@ -26,7 +29,7 @@ Role `personal` is `config.personal.toml`, the MacBook's own apps and login item
 
 ## Packages
 
-mise installs `brew:` formulae and `brew-cask:` casks without requiring Homebrew. On Apple silicon it uses `/opt/homebrew`, where an existing Homebrew sees and manages the packages. The `macos` module installs Rosetta before packages if it is missing, on Apple silicon only (its hook checks the CPU).
+mise installs `brew:` formulae and `brew-cask:` casks without requiring Homebrew. On Apple silicon it uses `/opt/homebrew`, where an existing Homebrew sees and manages the packages. The `macos` module holds the casks any Mac takes and installs Rosetta before packages if it is missing, on Apple silicon only (its hook checks the CPU); the MacBook's own casks are in `config.mac.toml`, so a work Mac takes `macos` without them.
 
 Switch comes from its upstream cask. On the first apply, mise adopts an identical existing `Switch.app` in place to preserve its macOS permissions. A different build needs to be moved out of `/Applications` before mise can install the cask.
 
@@ -42,11 +45,11 @@ Sign in to the App Store before the first apply. The `wireguard` module adds `/o
 
 ## Login items
 
-`[bootstrap.settings.macos.login_items]` is additive (what an app registered itself stays) and combined across files: the `macos` module's sit in `conf.d/macos/mise.macos.toml`, the MacBook's in `config.personal.toml`, next to the casks that install them. List only apps a cask here installs: mise adds the path as written.
+`[bootstrap.settings.macos.login_items]` is additive (what an app registered itself stays) and combined across files: the `macos` module's sit in `conf.d/macos/mise.macos.toml`, this Mac's in `config.mac.toml`, next to the casks that install them. List only apps a cask here installs: mise adds the path as written.
 
 ## Defaults
 
-`conf.d/macos-defaults/mise.macos-defaults.toml` declares preferences by domain under `[bootstrap.settings.macos.defaults]`. The `[[bootstrap.settings.macos.defaults_entries]]` entries take typed TOML values, use `path` to address literal keys inside a shared dictionary, and use `host = "current"` for `-currentHost`. Raycast and Switch pick up changes on their next launch.
+`conf.d/macos/mise.macos.toml` declares preferences by domain under `[bootstrap.settings.macos.defaults]`. The `[[bootstrap.settings.macos.defaults_entries]]` entries take typed TOML values, use `path` to address literal keys inside a shared dictionary, and use `host = "current"` for `-currentHost`. Raycast and Switch pick up changes on their next launch.
 
 ## Cluster DNS
 

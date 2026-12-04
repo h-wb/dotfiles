@@ -1,15 +1,19 @@
-# Role `personal`: the MacBook. Only its own apps and login items; the rest is
-# the modules its set lists in miserc.toml (docs/roles/personal.md).
+# Role `mac`: a Mac (this one the MacBook). Only its own apps and login items;
+# the rest is the modules its set lists in miserc.toml (docs/roles/mac.md).
+# A work Mac declares env = ["mac", "work"] and also gets config.work.toml.
 
 [bootstrap.packages]
 "brew-cask:beeper" = "latest"
 "brew-cask:crossover" = "latest"       # Windows apps on macOS
+"brew-cask:deepl" = "latest"
 "brew-cask:iloader" = "latest"         # iOS sideloading
 "brew-cask:lm-studio" = "latest"       # local LLMs
 "brew-cask:nextcloud" = "latest"
 "brew-cask:plex" = "latest"
+"brew-cask:plexamp" = "latest"
 "brew-cask:protonvpn" = "latest"
 "brew-cask:screenmemory" = "latest"    # screen activity recorder
+"brew-cask:spotify" = "latest"
 "brew-cask:steam" = "latest"
 "brew-cask:whatsapp" = "latest"
 
