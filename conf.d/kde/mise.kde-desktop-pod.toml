@@ -4,7 +4,10 @@
 # ships it; apt stays out of it because /usr is wiped at every pod roll).
 
 [dotfiles]
-"~/.local/share/konsole/Neko.profile"         = { source = "neko.profile", mode = "symlink" }
+# copy, not symlink: konsole rewrites the profile on GUI edits, and a symlink
+# would write that into the pod's ~/.dotfiles checkout (dirty -> next start stale).
+# With copy the target is a real file and mise re-asserts it on every apply.
+"~/.local/share/konsole/Neko.profile"         = { source = "neko.profile", mode = "copy" }
 "~/.local/share/konsole/DarkPlus.colorscheme" = { source = "DarkPlus.colorscheme", mode = "symlink" }
 "~/.config/fontconfig/fonts.conf"              = { source = "fonts.conf", mode = "symlink" }
 
