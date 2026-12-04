@@ -1,32 +1,8 @@
-# Every Mac (auto_env platform `macos`), whatever the machine class: apps, the
-# shell, the ssh agent and WireGuard. Preferences are their own
-# folder (conf.d/macos-defaults); what only the MacBook wants is mise.personal.toml.
-
-[tools]
-"github:nikolaeu/numi" = "latest"
-
 [env]
 SSH_AUTH_SOCK = "{{ env.HOME }}/.ssh/proton-pass-agent.sock"
 
-[shell_alias]
-library = "cd {{ env.HOME }}/Library"
-ez = "exec zsh"
-
 [vars]
 wg0_home_conf = "{{ get_env(name='WG0_HOME_CONF', default='') }}"
-
-# No Homebrew install: mise installs brew: formulae and casks itself. This only
-# adds Rosetta and puts its /opt/homebrew/bin on every PATH.
-[bootstrap.hooks.pre-packages]
-description = "Rosetta, and /opt/homebrew/bin in /etc/paths"
-run = '''
-if [ "$(uname -m)" = "arm64" ] && [ ! -f /Library/Apple/usr/share/rosetta/rosetta ]; then
-  softwareupdate --install-rosetta --agree-to-license
-fi
-if [ "$(uname -m)" = "arm64" ] && ! grep -q "/opt/homebrew/bin" /etc/paths 2>/dev/null; then
-  printf '%s\n' "/opt/homebrew/bin" "$(cat /etc/paths)" | sudo tee /etc/paths >/dev/null
-fi
-'''
 
 [bootstrap.packages]
 "brew-cask:zen" = "latest"
@@ -48,29 +24,27 @@ url = "https://github.com/Sanyam-G/switch/releases/download/v{{version}}/Switch-
 sha256 = "08443e2d049b53d6818be74ebe36afb63e35e81d86eefc1fa4907575db3d7391"
 artifact = "Switch.app"
 
-[bootstrap.macos.login_items]
+[bootstrap.settings.macos.login_items]
 apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]
 
 [dotfiles]
-# zsh + z4h + p10k. Aliases are mise [shell_alias].
 "~/.zshrc"      = { source = "zsh/zshrc", mode = "symlink" }
 "~/.zshenv"     = { source = "zsh/zshenv", mode = "symlink" }
 "~/.p10k.zsh"   = { source = "zsh/p10k.zsh", mode = "symlink" }
 "~/.config/zsh" = { source = "zsh/config", mode = "symlink" }
 "~/.config/ghostty/config.ghostty" = { source = "ghostty/config.ghostty", mode = "symlink" }
-# Renders empty without vars.wg0_home_conf (fnox).
 "~/.config/wireguard/wg0.home.conf" = { source = "wireguard/wg0.home.conf.tmpl", mode = "template", permissions = "0600" }
 
-# The Proton Pass ssh agent. launchd's PATH has no shims, so the agent finds
-# pass-cli itself with `mise which`.
 [bootstrap.macos.launchd.agents.pass-cli-ssh-agent]
-program = "/bin/sh"
-args = [
-  "-c",
-  "exec \"$(\"$HOME/.local/bin/mise\" which pass-cli)\" ssh-agent start --socket-path \"$HOME/.ssh/proton-pass-agent.sock\"",
-]
-environment = { PASS_LOG_LEVEL = "error" }
+program = "~/.local/bin/mise"
+args = ["exec", "--", "pass-cli", "ssh-agent", "start"]
+environment = { MISE_EXEC_AUTO_INSTALL = "false", PASS_LOG_LEVEL = "error" }
 stdout_path = "~/.ssh/proton-pass-agent.log"
 stderr_path = "~/.ssh/proton-pass-agent.log"
 run_at_load = true
 keep_alive = true
+
+[doctor.checks.proton-pass-ssh-agent]
+description = "the Proton Pass SSH agent is reachable and has a key loaded"
+run = "ssh-add -l >/dev/null 2>&1"
+hint = "check the pass-cli login and ~/.ssh/proton-pass-agent.log"

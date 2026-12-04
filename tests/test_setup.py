@@ -113,7 +113,7 @@ esac
                     self.mise("tasks", "info", line.split()[0])
 
     # The envs each machine's own folders may use; `personal` is the MacBook.
-    MACHINE_ENVS = {"macos": {"macos", "personal"}, "neko": {"neko"},
+    MACHINE_ENVS = {"macos": {"macos", "macos-arm64", "personal"}, "neko": {"neko"},
                     "cachyos": {"cachyos"}, "paseo": {"paseo", "paseo-overlay"},
                     "code-server": {"code-server"}}
 
@@ -638,6 +638,29 @@ echo 'collector ran'
                              str(Path.home() / ".ssh/proton-pass-agent.sock"))
         else:
             self.assertNotIn("identityagent", config)
+
+    def test_macos_doctor_checks_proton_pass_ssh_agent(self):
+        check = "proton-pass-ssh-agent"
+        self.assertNotIn(check, self.doctor())
+        self.fake("ssh-add", '''
+[ "$SSH_AUTH_SOCK" = "$HOME/.ssh/proton-pass-agent.sock" ] || exit 2
+[ "$1" = "-l" ] || exit 2
+echo example-key-fingerprint
+echo example-agent-message >&2
+exit "$TEST_SSH_ADD_EXIT"
+''')
+        for status, expected in ((0, "pass"), (1, "fail"), (2, "fail")):
+            with self.subTest(status=status):
+                result = self.mise("-E", "macos", "doctor", "project", "--json", ok=False, env={
+                    **self.env, "SSH_AUTH_SOCK": str(self.home / "other-agent.sock"),
+                    "TEST_SSH_ADD_EXIT": str(status),
+                })
+                report = json.loads(result.stdout)
+                self.assertFalse(report["errors"], report)
+                checks = {item["name"]: item["status"] for item in report["checks"]}
+                self.assertEqual(checks[check], expected)
+                self.assertNotIn("example-key-fingerprint", result.stdout + result.stderr)
+                self.assertNotIn("example-agent-message", result.stdout + result.stderr)
 
     def test_workstation_opencode_litellm_profile(self):
         (self.repo / "miserc.local.toml").write_text('env = ["workstation"]\n')

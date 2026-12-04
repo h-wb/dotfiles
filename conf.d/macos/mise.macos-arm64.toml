@@ -1,0 +1,3 @@
+[bootstrap.hooks.pre-packages]
+description = "Install Rosetta if missing"
+run = "[ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license"

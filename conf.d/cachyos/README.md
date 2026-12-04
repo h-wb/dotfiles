@@ -17,6 +17,18 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. C
 - No AUR helper: the packages needed are in the cachyos repo. RetroDECK is a system flatpak; Arch's flatpak ships the flathub remote, so the `pre-packages` hook only makes sure flatpak exists.
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
 
+## SSH access
+
+The CachyOS layer enables `sshd`. On mise 2026.11.16 or later, declare inbound public keys in the untracked `conf.d/cachyos/mise.cachyos.local.toml` on that machine. Use the local login account as the table key and the path to a public key file kept on the machine:
+
+```toml
+[bootstrap.ssh.authorized_keys.example-user]
+mode = "ensure"
+key_files = ["~/.ssh/example-client.pub"]
+```
+
+`ensure` adds the declared key and preserves existing keys. Preview the SSH changes with `mise bootstrap ssh apply --dry-run`.
+
 ## KDE
 
 - Settings are `kwriteconfig6` keys in `cachyos:kde`, not dotfiles: Plasma and other apps rewrite those rc files and `mimeapps.list` themselves.
