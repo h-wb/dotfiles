@@ -65,6 +65,7 @@ KDE Wallet stores the refresh token on the home volume. Create or unlock the wal
 - `update_enabled: false`, or Anki's updater deletes the linked add-on.
 - AnkiMCP's `http_allowed_hosts` lists the Service name the gateway dials; any other host gets a 421 (a wrong key is a 403).
 - The `.ankiaddon` tool entry needs `format = "zip"`.
+- supervisord and the menu entry both run Anki's mise shim, with no wrapper script: the shim applies the module's `[env]` (`QTWEBENGINE_DISABLE_SANDBOX`, as the pod blocks Chromium's sandbox), and Anki's output goes to `/var/log/neko/anki.log`. Nothing waits for the Qt libraries: after a pod roll, `anki.conf` (image state) only exists once the bootstrap has installed them.
 - Doctor: `anki-connect`, `anki-mcp`.
 
 ## Obsidian

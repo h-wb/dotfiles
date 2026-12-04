@@ -26,6 +26,12 @@ version = "0.40.0"
 format = "zip"                    # a .ankiaddon is a zip; mise keeps it packed otherwise
 url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.0/anki_mcp_server.ankiaddon"
 
+# A shim applies [env], so supervisord and the menu entry run the shim itself.
+# The Chromium sandbox needs a user namespace, which this pod blocks; LANG is
+# the role's.
+[env]
+QTWEBENGINE_DISABLE_SANDBOX = "1"
+
 # Qt 6 xcb platform plugin
 [bootstrap.packages]
 "apt:libxcb-cursor0" = "latest"
@@ -34,7 +40,10 @@ url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.
 "apt:libxcb-keysyms1" = "latest"
 "apt:libxcb-render-util0" = "latest"
 
-# No systemd here: the image's supervisord keeps Anki up (anki:start loads this).
+# No systemd here: the image's supervisord keeps Anki up (anki:start loads this),
+# its output in /var/log/neko/anki.log. /etc is image state: after a roll this
+# file, and so Anki, only exist once the bootstrap has installed the packages
+# and tools above, so nothing waits for them.
 [bootstrap.files."/etc/neko/supervisord/anki.conf"]
 owner = "root"
 group = "root"
@@ -42,7 +51,7 @@ mode = "0644"
 content = '''
 [program:anki]
 environment=HOME="/home/%(ENV_USER)s",USER="%(ENV_USER)s",DISPLAY="%(ENV_DISPLAY)s"
-command=/home/%(ENV_USER)s/.local/bin/anki-session
+command=/home/%(ENV_USER)s/.local/share/mise/shims/anki
 stopsignal=INT
 autorestart=true
 priority=900
@@ -54,7 +63,8 @@ redirect_stderr=true
 '''
 
 [dotfiles]
-"~/.local/bin/anki-session" = { source = "bin/anki-session", mode = "symlink" }
+# Replaced by the shim. Drop once every desktop pod has applied this.
+"~/.local/bin/anki-session" = { mode = "absent" }
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 
 # The last step of `mise bootstrap`, after neko's `bootstrap` task. A hook, not
@@ -84,7 +94,7 @@ run = "sudo supervisorctl -c /etc/neko/supervisord.conf update anki"
 
 [doctor.checks.anki-connect]
 description = "Anki is running and AnkiConnect answers"
-hint = "sudo supervisorctl -c /etc/neko/supervisord.conf status anki; see ~/.local/state/anki-session.log"
+hint = "sudo supervisorctl -c /etc/neko/supervisord.conf status anki; see /var/log/neko/anki.log"
 run = '''
 curl -fsS -m 3 -X POST http://127.0.0.1:8765 -d '{"action":"version","version":6}' >/dev/null ||
   { echo "nothing on 127.0.0.1:8765 — Anki is closed, or the add-on did not load"; exit 1; }
