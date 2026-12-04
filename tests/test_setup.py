@@ -1074,7 +1074,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
                 self.assertIn(task, config.get("tasks", {}))
         self.select("neko")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        for task in ("anki:setup", "xfce:settings", "git-fnox:gh"):
+        for task in ("anki:setup", "xfce:settings"):
             self.assertIn(f"run {task}", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
@@ -1296,10 +1296,12 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         for name in ROLES | MODULES:
             self.assertNotIn(f"'{name}'", template)
         expect = {
-            "neko": "helper = %s/.local/bin/git-credential-fnox" % self.home,
-            "paseo": "helper = !gh auth git-credential",
-            "code-server": "helper = !%s/.local/share/mise/shims/gh auth git-credential" % self.home,
-            "cachyos": "helper = store",
+            "neko": (f'!"{self.home}/.local/share/mise/shims/fnox" '
+                     f'-c "{self.home}/.config/fnox/neko-github.toml" '
+                     '--non-interactive git-credential --backend github'),
+            "paseo": "!gh auth git-credential",
+            "code-server": f"!{self.home}/.local/share/mise/shims/gh auth git-credential",
+            "cachyos": "store",
             "personal": None,
         }
         for machine, helper in expect.items():
@@ -1310,9 +1312,33 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 if helper is None:
                     self.assertNotIn("helper =", config)
                     continue
-                self.assertIn(helper, config)
+                key = ("credential.helper" if machine == "cachyos"
+                       else "credential.https://github.com.helper")
+                rendered = self.run_cmd("git", "config", "--file",
+                                        str(self.home / ".config/git/config"), "--get", key)
+                self.assertEqual(rendered.stdout.strip(), helper)
                 self.assertEqual(config.count("helper ="), 1, config)
                 self.assertEqual("[safe]" in config, machine == "paseo")
+
+    def test_neko_shares_the_github_lease_and_removes_its_old_helper(self):
+        self.select("neko")
+        self.fake("git-credential-fnox", "exit 1")
+        (self.home / ".git-credentials").write_text("old fixture")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
+        self.assertFalse((self.bin / "git-credential-fnox").exists())
+        self.assertFalse((self.home / ".git-credentials").exists())
+        target = self.home / ".config/fnox/neko-github.toml"
+        source = self.repo / "conf.d/git/neko-github.toml"
+        self.assertEqual(target.resolve(), source.resolve())
+        lease = tomllib.loads(target.read_text())["leases"]["github"]
+        self.assertEqual((lease["type"], lease["scope"], lease["env_var"]),
+                         ("github-oauth", "offline_access", "GH_TOKEN"))
+        module = tomllib.loads((source.parent / "mise.git-neko.toml").read_text())
+        self.assertEqual(module["wrappers"]["gh"], {
+            "command": "fnox",
+            "args": ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml",
+                     "--non-interactive", "exec", "--only", "GH_TOKEN", "--", "gh"],
+        })
 
     def test_pod_doctor_reports_the_last_pod_start(self):
         for machine in ("code-server", "neko"):

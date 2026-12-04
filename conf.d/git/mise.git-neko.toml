@@ -1,0 +1,16 @@
+# The Neko combination gives Git and gh a shared GitHub App user access lease.
+
+[vars]
+git_github_helper = '''"!\"{{ env.HOME }}/.local/share/mise/shims/fnox\" -c \"{{ env.HOME }}/.config/fnox/neko-github.toml\" --non-interactive git-credential --backend github"'''
+
+[bootstrap.packages]
+"apt:gnome-keyring" = "latest"  # Secret Service stores the OAuth refresh token.
+
+[dotfiles]
+"~/.config/fnox/neko-github.toml" = { source = "neko-github.toml", mode = "symlink" }
+"~/.local/bin/git-credential-fnox" = { mode = "absent" }
+"~/.git-credentials" = { mode = "absent" }
+
+[wrappers.gh]
+command = "fnox"
+args = ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml", "--non-interactive", "exec", "--only", "GH_TOKEN", "--", "gh"]

@@ -20,9 +20,7 @@ SECRET_DOMAIN = { provider = "protonpass", value = "pass://Machines/kubernetes-g
 # The main cluster's kubeconfig, a custom field on the item.
 KUBECONFIG_MAIN = { provider = "protonpass", value = "pass://Machines/kubeconfig/main" }
 
-# GH_TOKEN is only really needed in neko (the Macs' keychain covers git and gh).
 GIT_EMAIL = { provider = "protonpass", value = "pass://Machines/github-workstation/email" }
-GH_TOKEN = { provider = "protonpass", value = "pass://Machines/github-workstation/token" }
 
 # AnkiConnect's apiKey (conf.d/anki); n8n holds the same value.
 ANKICONNECT_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-connect/password" }

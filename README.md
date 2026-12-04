@@ -29,7 +29,7 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
 | `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `macos-defaults`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [personal](docs/roles/personal.md) |
-| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
+| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-neko`, plus `workstation`, `pod`, `fish`, `xfce`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
 | `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/cachyos.md) |
 | `paseo` | the headless coding-agent pods | home-ops, `mise -E paseo,paseo-overlay bootstrap` | the shared ones, `ai-paseo`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/paseo.md) |
 | `code-server` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/code-server.md) |
@@ -38,6 +38,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `ai`. A module
 
 | Module | Holds |
 | --- | --- |
+| `git` + `git-neko` | the shared Git config and Neko's GitHub sign-in |
 | `workstation` | what assumes a person and a Proton Pass session: credentialed CLIs (aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
 | `pod` | a workstation in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
 | `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are `conf.d/fish/<role>.fish`, linked only for that role |
@@ -59,7 +60,7 @@ conf.d/<module>/         a module: mise.<module>.toml and its files
   workstation/ pod/ fish/               shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
   macos/ macos-defaults/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
-  xfce/ git-fnox/ electron/
+  xfce/ electron/
   kde/ xremap/ gaming/ projector/ sshd/
   bash/ paseo-overlay/ code-server-editor/
 docs/roles/              one page per role
