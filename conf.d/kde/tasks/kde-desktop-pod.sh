@@ -9,6 +9,10 @@ k() { kwriteconfig6 "$@" || echo "[warn] kwriteconfig6 $*"; }
 # the mise config dir but no longer exist there, and mise does not remove them.
 find "$HOME/.config" -xtype l -lname "$HOME/.config/mise/*" -delete 2>/dev/null || true
 
+# mise keeps an existing symlink-to-source as-is, so drop the old symlink at
+# the profile target; the next dotfiles apply then copies it as a real file.
+[ -L "$HOME/.local/share/konsole/Neko.profile" ] && rm -f "$HOME/.local/share/konsole/Neko.profile"
+
 # ── Fonts ──────────────────────────────────────────────────────────────────
 # Sans 10 / MesloLGS NF 11, as on the other desktops. Rendering (slight
 # hinting, no subpixel) comes from the fonts.conf dotfile: the desktop is
