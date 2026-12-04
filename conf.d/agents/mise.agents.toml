@@ -1,6 +1,6 @@
-# Module `ai`, every role: the MCP servers every agent connects to and the core
+# Module `agents`, every role: the MCP servers every agent connects to and the core
 # skills (README.md). Its combination envs follow it in a set and override
-# it: `ai-workstation` (public URLs, fnox keys), `ai-agent-pod` (in-cluster URLs).
+# it: `agents-workstation` (public URLs, fnox keys), `agents-agent-pod` (in-cluster URLs).
 
 [settings]
 experimental = true # Native [skills] in mise 2026.12.3.

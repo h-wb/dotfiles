@@ -24,8 +24,8 @@ for dir in .agents/skills .claude/skills; do
   for link in "$HOME/$dir/"*; do
     [ -L "$link" ] || continue
     case $(readlink "$link") in
-      "$repo"/vendor/skills/groups/*|"$repo"/conf.d/ai/../../vendor/skills/groups/*|\
-      "$HOME/.dotfiles"/vendor/skills/groups/*|"$HOME/.dotfiles"/conf.d/ai/../../vendor/skills/groups/*)
+      "$repo"/vendor/skills/groups/*|"$repo"/conf.d/agents/../../vendor/skills/groups/*|\
+      "$HOME/.dotfiles"/vendor/skills/groups/*|"$HOME/.dotfiles"/conf.d/agents/../../vendor/skills/groups/*)
         rm "$link" ;;
     esac
   done

@@ -154,7 +154,7 @@ url_api = "https://api.github.com/repos/openai/codex/releases/assets/785029625"
 version = "3.2.0"
 backend = "pipx:mistral-vibe"
 specifiers = ["latest"]
-uv = { path = "locks/mise.ai/pipx-mistral-vibe/3.2.0~1e8dc067", digest = "sha256:079b5b2c86fd8f3b21e66f579b6bccc2b2e979910cbfb63ad2f715c44285f131" }
+uv = { path = "locks/mise.agents/pipx-mistral-vibe/3.2.0~1e8dc067", digest = "sha256:079b5b2c86fd8f3b21e66f579b6bccc2b2e979910cbfb63ad2f715c44285f131" }
 
 [tools."pipx:mistral-vibe".options]
 python = "3.14"

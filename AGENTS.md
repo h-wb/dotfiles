@@ -1,6 +1,6 @@
 # dotfiles: instructions for agents
 
-Every machine's setup and every agent's configuration, applied by mise. Start with the [handbook](https://github.com/h-wb/handbook): [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) says how agent configuration fits with home-ops. The pages: [README.md](README.md) (machines, layout, everyday use), [docs/mise.md](docs/mise.md) (how mise is used, and what was rejected), and a `README.md` in `conf.d/ai`, `conf.d/proton-pass` and each machine's folder.
+Every machine's setup and every agent's configuration, applied by mise. Start with the [handbook](https://github.com/h-wb/handbook): [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) says how agent configuration fits with home-ops. The pages: [README.md](README.md) (machines, layout, everyday use), [docs/mise.md](docs/mise.md) (how mise is used, and what was rejected), and a `README.md` in `conf.d/agents`, `conf.d/proton-pass` and each machine's folder.
 
 ## Private data stays out
 
@@ -16,7 +16,7 @@ Private data only reaches models trusted with it; a general agent never reads it
 - The repo is mise's config directory: `~/.config/mise` links to `~/.dotfiles`. The machine's role is declared by its caller, never detected: `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml`, and `[env_sets]` in `miserc.toml` adds its modules ([docs/mise.md](docs/mise.md#how-a-machine-picks-its-files)).
 - Roles and modules, nothing else: `config.toml` is the base, what every machine wants, the Paseo pods included; `config.<role>.toml` a role, only what its machine has and no module holds (no source files); `conf.d/<module>/mise.<module>.toml` a module with its files, its own env, so `mise bootstrap unapply <module>` removes it alone. A role's set lists its modules. `auto_env = false`: nothing loads by platform, so the OS is an `os =` inside a module, never a `mise.macos.toml` beside it. An app several roles run is one module (`zen`), its per-role install a combination (`zen-desktop-pod`). Templates read vars and name no role or module: whoever owns a value sets the var. `test_roles_and_modules_are_the_only_kinds`, `test_no_two_envs_of_a_set_set_the_same_key`, `test_an_app_is_one_module_on_every_role` and `test_modules_bring_what_they_need` (a module's requirements: `REQUIRES` in the tests) enforce it.
 - `docs/roles/` a page per role, `scripts/` the apply task's body, the Proton Pass preflight and `land`, `tests/test_setup.py` the regressions, `locks/` the lock sidecars.
-- Agent skills are written in [h-wb/skills](https://github.com/h-wb/skills). `conf.d/ai` declares which skills each agent gets, and mise pins them in the module lockfiles.
+- Agent skills are written in [h-wb/skills](https://github.com/h-wb/skills). `conf.d/agents` declares which skills each agent gets, and mise pins them in the module lockfiles.
 
 ## Test
 
@@ -32,7 +32,7 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 
 - No custom script where mise has the feature: a tool is a `[tools]` line, a package a `[bootstrap.packages]` entry, a service a launchd or systemd entry, a step a mise task. A body longer than a few lines goes in the module's `tasks/`; `bin/` only holds what belongs in `~/.local/bin`.
 - No per-role apply. `config.toml` holds only what every machine wants; a machine is its role plus the modules its set lists. A role never names a module's task: a module runs its setup from its own `final` hook.
-- Configuration is rendered from templates, defined once. Templates read `{{ vars.x }}` and never name a source; each var defaults to the process environment. Agent configuration is written once in `conf.d/ai/` and rendered per scope. Never edit a rendered file to fix it.
+- Configuration is rendered from templates, defined once. Templates read `{{ vars.x }}` and never name a source; each var defaults to the process environment. Agent configuration is written once in `conf.d/agents/` and rendered per scope. Never edit a rendered file to fix it.
 - Secrets go through fnox and Proton Pass. Every fnox call that provisions is `fnox --if-missing error exec` (a global flag, before the subcommand): with the default `warn`, a dead session renders every secret-gated file empty over the good copy. Never `remove_empty = true` on such a template, and no `[bootstrap.secrets]` for shared templates. Repos log in by extending the `proton-login` template, never with their own script ([proton-pass](conf.d/proton-pass/README.md)).
 - Only real scripts are committed executable (`install.sh`, `scripts/*`, `conf.d/*/bin/*`): a template takes its source's mode. Doctor `file-modes` checks it.
 - Commit `mise*.lock` with the `locks/` sidecars; never lock with `--platform`; read `git diff mise*.lock` after a lock ([lockfiles](docs/mise.md#lockfiles)).

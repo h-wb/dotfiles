@@ -1,4 +1,4 @@
-# Combination `ai-agent-pod`, after `ai`: in-cluster URLs, which the pod env can
+# Combination `agents-agent-pod`, after `agents`: in-cluster URLs, which the pod env can
 # override; no gateway key. Adds the workshop skills.
 
 [skills]

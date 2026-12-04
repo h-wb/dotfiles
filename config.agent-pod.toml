@@ -1,5 +1,5 @@
 # Role `agent-pod`: the coding-agent pods (docs/roles/agent-pod.md). Their shell is the
-# `bash` module, their agents' config `ai` + `ai-agent-pod`.
+# `bash` module, their agents' config `agents` + `agents-agent-pod`.
 
 [settings]
 # Untrusted repo configs fail every shim run there.

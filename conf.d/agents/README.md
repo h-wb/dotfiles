@@ -16,19 +16,19 @@ created: 2026-11-08T15:03
 
 The tool and memory servers every agent connects to and its keys, defined once for every machine, and the skills every machine takes from [h-wb/skills](https://github.com/h-wb/skills). Which scope may reach what, and why, is the handbook's: [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md), [Tool gateway](https://github.com/h-wb/handbook/blob/main/Systems/Tool%20gateway.md), [Agent memory](https://github.com/h-wb/handbook/blob/main/Systems/Agent%20memory.md). This page is how this folder renders it.
 
-`mise.ai.toml` is the module, in every set; a combination env, listed right after it, changes an agent's config where its path or key source differs.
+`mise.agents.toml` is the module, in every set; a combination env, listed right after it, changes an agent's config where its path or key source differs.
 
 ```text
-mise.ai.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the core skills every machine takes
-mise.ai-workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.ai-agent-pod.toml        Paseo pods: in-cluster URLs, OpenCode's config
+mise.agents.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the core skills every machine takes
+mise.agents-workstation.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
+mise.agents-agent-pod.toml        Paseo pods: in-cluster URLs, OpenCode's config
 fnox.toml                 the agents' only secrets, one profile per scope plus OpenCode's
 config/                   the agents' config templates
 ```
 
 ## Scopes
 
-Each agent's scope decides both its servers and its keys: a `*_scope` var in `mise.ai.toml`, one fnox profile per scope.
+Each agent's scope decides both its servers and its keys: a `*_scope` var in `mise.agents.toml`, one fnox profile per scope.
 
 | Scope | Agents | Rendered servers |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Never committed. Workstations build the public URLs from `SECRET_DOMAIN`, which 
 
 No rendered file holds a key. Off the cluster, every agent reads its gateway key from `MCP_API_KEY` and memini's from `MEMINI_API_KEY`, whatever its scope.
 
-- Workstations: mise `[wrappers]` for `claude`, `codex`, `vibe` and `opencode` run them under `fnox -c conf.d/ai/fnox.toml -P <profile> exec`, so changing a scope moves servers and keys together. The wrappers intercept at PATH level, so a launch from a shell, a script, an IDE or launchd is covered alike ([docs/mise.md](../../docs/mise.md#behaviour-worth-knowing)).
+- Workstations: mise `[wrappers]` for `claude`, `codex`, `vibe` and `opencode` run them under `fnox -c conf.d/agents/fnox.toml -P <profile> exec`, so changing a scope moves servers and keys together. The wrappers intercept at PATH level, so a launch from a shell, a script, an IDE or launchd is covered alike ([docs/mise.md](../../docs/mise.md#behaviour-worth-knowing)).
 - The explicit `-c` turns off fnox's directory search, so neither the repo's `fnox.toml` nor a project's reaches an agent. A global `~/.config/fnox/config.toml` would still load, so none is kept.
 - Every profile defines every variable, so one the parent shell exports is always replaced; a variable a profile must not pass is `env = false`.
 - For the scoped agents a missing or dead Proton Pass item fails only that server (`--if-missing warn`). OpenCode's profile uses `--if-missing error`, as without its key it has no model.
@@ -87,8 +87,8 @@ The skills live in [h-wb/skills](https://github.com/h-wb/skills). Mise 2026.12.3
 
 | Place | Skills | Declaration and lockfile |
 | --- | --- | --- |
-| Every machine and pod | `handbook`, `board`, `tool-gateway` | `mise.ai.toml`, `mise.ai.lock` |
-| Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.ai-agent-pod.toml`, `mise.ai-agent-pod.lock` |
+| Every machine and pod | `handbook`, `board`, `tool-gateway` | `mise.agents.toml`, `mise.agents.lock` |
+| Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.agents-agent-pod.toml`, `mise.agents-agent-pod.lock` |
 
 The tools phase of bootstrap fetches the locked skills. The AI module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The migration also removes links pointing into the old checkout's `vendor/skills` path. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
 

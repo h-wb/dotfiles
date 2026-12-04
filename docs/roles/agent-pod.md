@@ -15,8 +15,8 @@ The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md):
 
 ## What this role gives them
 
-- The agents' tool and memory servers, from the `ai` module and its `ai-agent-pod` combination, like on every machine: the scope's gateway, its memini and the Chromium sidecar's `chrome-devtools` ([ai](../../conf.d/ai/README.md)).
-- The skills only a pod can use: `config.agent-pod.toml` takes the `workshop` group of [h-wb/skills](https://github.com/h-wb/skills) (`orchestrate`, `paseo-workspace-hygiene` today), beside the `core` group every machine takes, in the same two folders ([ai](../../conf.d/ai/README.md#skills)). The private pod takes it too.
+- The agents' tool and memory servers, from the `agents` module and its `agents-agent-pod` combination, like on every machine: the scope's gateway, its memini and the Chromium sidecar's `chrome-devtools` ([ai](../../conf.d/agents/README.md)).
+- The skills only a pod can use: `config.agent-pod.toml` takes the `workshop` group of [h-wb/skills](https://github.com/h-wb/skills) (`orchestrate`, `paseo-workspace-hygiene` today), beside the `core` group every machine takes, in the same two folders ([ai](../../conf.d/agents/README.md#skills)). The private pod takes it too.
 - CLIs (node 24 from `config.toml`, as 26 needs a library the image lacks), the repos agents work on in `~/Repositories`, `bashrc` and the starship prompt (module `bash`). `trusted_config_paths` covers `~/Repositories` and `~/.paseo/worktrees`, since an untrusted repo config fails every shim run.
 - `[bootstrap.repos]` with a `ref` are put back on their base branch at every start when clean, as agents work in Paseo worktrees. A `ref` makes the init container fetch, so only public repos have one.
 - Git identity: the general pod commits as the bot, the private pod as the owner.

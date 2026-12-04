@@ -20,7 +20,7 @@ SETS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
 ROLES = set(SETS)
 MODULES = {p.name for p in (ROOT / "conf.d").iterdir() if p.is_dir()}
 # A combination env, `<module>-<role-ish>` in its module's folder, follows its
-# module in a set and is the one env that may override it (ai-agent-pod).
+# module in a set and is the one env that may override it (agents-agent-pod).
 COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").glob("*/mise.*.toml")
                 if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
 # Modules a machine declares after its set, never in one (home-ops' pods).
@@ -30,8 +30,8 @@ EXTRA_MODULES = {"paseo-overlay"}
 REQUIRES = {"projector": {"gaming"},          # a drop-in for gaming's gamescope session
             "pod": {"workstation"}}           # its doctor reads what the apply task writes
 # Modules that are incomplete alone: a set that lists one lists exactly one of
-# its combinations (the agents' URLs and keys come from ai-workstation or ai-agent-pod).
-NEEDS_ONE_COMBINATION = {"ai"}
+# its combinations (the agents' URLs and keys come from agents-workstation or agents-agent-pod).
+NEEDS_ONE_COMBINATION = {"agents"}
 # Apps several roles run: one module each, and no role or other module names
 # their packages. Per role: the package it installs there, or None for a tool.
 APPS = {"zen": {"mac": "brew-cask:zen", "pc": "pacman:zen-browser-bin", "desktop-pod": None},
@@ -550,7 +550,7 @@ echo 'collector ran'
     WORKSHOP_SKILLS = {"orchestrate", "paseo-workspace-hygiene"}
 
     def test_declared_skills_have_catalogue_pins(self):
-        for env, names in (("ai", self.CORE_SKILLS), ("ai-agent-pod", self.WORKSHOP_SKILLS)):
+        for env, names in (("agents", self.CORE_SKILLS), ("agents-agent-pod", self.WORKSHOP_SKILLS)):
             with self.subTest(env=env):
                 config = tomllib.loads((ROOT / module_file(env)).read_text())["skills"]
                 lock = tomllib.loads((ROOT / f"mise.{env}.lock").read_text())
@@ -593,8 +593,8 @@ esac
         for folder in self.SKILL_DIRS:
             directory = self.home / folder
             directory.mkdir(parents=True)
-            # Core was linked from conf.d/ai, workshop from the repo root.
-            for name, source in (("handbook", "conf.d/ai/../../vendor/skills/groups/core/handbook"),
+            # Core was linked from conf.d/agents, workshop from the repo root.
+            for name, source in (("handbook", "conf.d/agents/../../vendor/skills/groups/core/handbook"),
                                  ("orchestrate", "vendor/skills/groups/workshop/orchestrate")):
                 link = directory / name
                 link.symlink_to(f"{self.repo}/{source}")
@@ -604,7 +604,7 @@ esac
             unrelated.append(custom)
             (directory / "local-skill").mkdir()
 
-        command = ("sh", str(self.repo / "conf.d/ai/tasks/sync-skills.sh"),
+        command = ("sh", str(self.repo / "conf.d/agents/tasks/sync-skills.sh"),
                    str(self.bin / "skill-mise"), str(self.repo), "agent-pod")
         self.run_cmd(*command, env={**self.env, "SKILL_MISE_OLD": "1"})
         self.assertTrue(all(link.is_symlink() for link in legacy))
@@ -624,7 +624,7 @@ esac
 
     def test_ai_workstation_configs_reference_the_key_by_name(self):
         # `workstation` without a class.
-        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
         target = self.home / ".claude/.claude.json"
         target.parent.mkdir()
         before = {"oauthAccount": {"email": "x@y.z"},
@@ -713,7 +713,7 @@ exit "$TEST_SSH_ADD_EXIT"
                 self.assertNotIn("example-agent-message", result.stdout + result.stderr)
 
     def test_workstation_opencode_litellm_profile(self):
-        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
         profile = self.home / ".config/opencode/opencode.json"
         profile.parent.mkdir(parents=True)
         existing = {"providers": {"anthropic": {"settings": {"timeout": 60000}}}}
@@ -737,7 +737,7 @@ exit "$TEST_SSH_ADD_EXIT"
         # Pass during `apply`. Any render without it leaves the gateway and memini
         # servers out, and the merge keeps what the last apply wrote.
         self.assertIn("SECRET_DOMAIN", tomllib.loads((self.repo / "fnox.toml").read_text())["secrets"])
-        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-workstation"]\n')
         self.apply_ai()
         self.assertEqual({}, json.loads((self.home / ".claude/.claude.json").read_text()).get("mcpServers", {}))
         for path in (".codex/config.toml", ".vibe/config.toml"):
@@ -752,29 +752,29 @@ exit "$TEST_SSH_ADD_EXIT"
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
         # Each wrapper's fnox profile is its agent's scope var.
-        expected = {"conf.d/ai/mise.ai-workstation.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
+        expected = {"conf.d/agents/mise.agents-workstation.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
         opencode = None
         for path, agents in expected.items():
             wrappers = tomllib.loads((self.repo / path).read_text())["wrappers"]
-            if path.endswith("mise.ai-workstation.toml"):
+            if path.endswith("mise.agents-workstation.toml"):
                 opencode = wrappers.pop("opencode")
             self.assertEqual(set(wrappers), set(agents))
             for name, wrapper in wrappers.items():
                 with self.subTest(wrapper=name):
                     self.assertEqual(wrapper["command"], "fnox")
                     self.assertEqual(wrapper["args"], [
-                        "-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml",
+                        "-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml",
                         "-P", "{{ vars.%s_scope }}" % agents[name],
                         "--if-missing", "warn", "--non-interactive", "exec", "--", name])
         self.assertEqual(opencode, {"command": "fnox", "args": [
-            "-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml", "-P", "opencode",
+            "-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml", "-P", "opencode",
             "--no-defaults", "--if-missing", "error", "--non-interactive", "exec", "--", "opencode",
         ]})
         # Pods take the key from their env: no wrapper outside workstations.
-        self.assertNotIn("wrappers", (self.repo / "conf.d/ai/mise.ai-agent-pod.toml").read_text())
+        self.assertNotIn("wrappers", (self.repo / "conf.d/agents/mise.agents-agent-pod.toml").read_text())
 
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
-        agents = tomllib.loads((self.repo / "conf.d/ai/fnox.toml").read_text())
+        agents = tomllib.loads((self.repo / "conf.d/agents/fnox.toml").read_text())
         self.assertNotIn("secrets", agents)  # only named profiles
         self.assertEqual(set(agents["providers"]), {"protonpass"})
         profiles = {name: {k for k, v in p["secrets"].items() if v.get("env", True)}
@@ -791,7 +791,7 @@ exit "$TEST_SSH_ADD_EXIT"
             self.assertEqual(set(p["secrets"]), names, name)
         # Every scope an agent defaults to has a profile to run under.
         scopes = {v for k, v in tomllib.loads(
-            (self.repo / "conf.d/ai/mise.ai.toml").read_text())["vars"].items() if k.endswith("_scope")}
+            (self.repo / "conf.d/agents/mise.agents.toml").read_text())["vars"].items() if k.endswith("_scope")}
         self.assertEqual(scopes, set(profiles) - {"opencode"})
         repo = tomllib.loads((self.repo / "fnox.toml").read_text())
         self.assertNotIn("MCP_API_KEY", repo["secrets"])
