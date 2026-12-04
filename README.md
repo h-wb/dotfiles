@@ -32,10 +32,10 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 | `work` | a work Mac | `DOTFILES_ENV=mac,work install.sh`, once | the `mac` set, plus `work`: the work identity and apps | [mac](docs/roles/mac.md#work) |
 | `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-desktop-pod`, plus `workstation`, `pod`, `fish`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
-| `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `ai-agent-pod`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
+| `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `agents-agent-pod`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
 | `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/editor-pod.md) |
 
-The shared modules, in every set: `git`, `ssh`, `proton-pass` and `ai`. A module several roles take holds what they share, not a copy in each:
+The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A module several roles take holds what they share, not a copy in each:
 
 | Module | Holds |
 | --- | --- |
@@ -43,7 +43,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `ai`. A module
 | `workstation` | what assumes a person and a Proton Pass session: credentialed CLIs (aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
 | `pod` | a workstation in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
 | `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are `conf.d/fish/<role>.fish`, linked only for that role |
-| `ai` + `ai-workstation` / `ai-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
+| `agents` + `agents-workstation` / `agents-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | one module per app, whatever the role: the Mac's cask (`os = "macos"`), CachyOS's package (`env = "pc"`), and the install in neko's home volume as the `<app>-desktop-pod` combination |
 
 Nothing is detected: the caller declares the role, and `mise bootstrap --save-env` writes it to the untracked `miserc.local.toml` (`env = ["desktop-pod"]`). `[env_sets]` in `miserc.toml` adds its modules. With nothing declared, only `config.toml` loads, and doctor `wiring` fails. How that works: [docs/mise.md](docs/mise.md#how-a-machine-picks-its-files).
@@ -64,13 +64,13 @@ conf.d/<module>/         a module: mise.<module>.toml and its files
   kde/ xremap/ gaming/ projector/ sshd/
   bash/ paseo-overlay/ code-server-editor/
 docs/roles/              one page per role
-fnox.toml                Proton Pass references for provisioning (no values); the agents' own are in conf.d/ai/
+fnox.toml                Proton Pass references for provisioning (no values); the agents' own are in conf.d/agents/
 scripts/                 the apply task's body, the Proton Pass preflight, land
 tests/                   regressions, run in throwaway homes
 docs/                    how this repo uses mise
 ```
 
-A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-agent-pod`, `zen-desktop-pod`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
+A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`agents-agent-pod`, `zen-desktop-pod`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).
 
 ## Set up a machine
 
@@ -123,7 +123,7 @@ CI runs the same tests on macOS and Linux with the minimum and the latest mise, 
 
 - [AGENTS.md](AGENTS.md): instructions for agents working on this repo.
 - [docs/mise.md](docs/mise.md): how this repo uses mise, what is easy to get wrong, and what was rejected.
-- [conf.d/ai](conf.d/ai/README.md): the agents' servers, scopes, keys and skills.
+- [conf.d/agents](conf.d/agents/README.md): the agents' servers, scopes, keys and skills.
 - [conf.d/proton-pass](conf.d/proton-pass/README.md): managed Proton Pass sessions and the vault layout.
 - One page per role, in [docs/roles](docs/roles/), linked in the table above.
 

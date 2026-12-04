@@ -12,7 +12,7 @@ WG0_HOME_CONF = { provider = "protonpass", value = "pass://Machines/wireguard-ho
 # reads it as a bootstrap secret.
 K8S_GATEWAY_IP = { provider = "protonpass", value = "pass://Machines/kubernetes-gateway/ip address" }
 
-# The cluster's domain (home-ops' SECRET_DOMAIN), never committed: conf.d/ai
+# The cluster's domain (home-ops' SECRET_DOMAIN), never committed: conf.d/agents
 # renders the agents' gateway and memini URLs from it, conf.d/k8s-dns the
 # MacBook resolver's zone.
 SECRET_DOMAIN = { provider = "protonpass", value = "pass://Machines/kubernetes-gateway/domain" }

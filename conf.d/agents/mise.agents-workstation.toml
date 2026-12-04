@@ -1,4 +1,4 @@
-# Combination `ai-workstation`, after `ai`: public URLs through Envoy, keys from
+# Combination `agents-workstation`, after `agents`: public URLs through Envoy, keys from
 # Proton Pass via fnox.
 
 [vars]
@@ -14,16 +14,16 @@ mcp_auth = "api-key"
 
 [wrappers.claude]
 command = "fnox"
-args = ["-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml", "-P", "{{ vars.claude_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "claude"]
+args = ["-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml", "-P", "{{ vars.claude_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "claude"]
 
 [wrappers.codex]
 command = "fnox"
-args = ["-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml", "-P", "{{ vars.codex_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "codex"]
+args = ["-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml", "-P", "{{ vars.codex_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "codex"]
 
 [wrappers.opencode]
 command = "fnox"
-args = ["-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml", "-P", "opencode", "--no-defaults", "--if-missing", "error", "--non-interactive", "exec", "--", "opencode"]
+args = ["-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml", "-P", "opencode", "--no-defaults", "--if-missing", "error", "--non-interactive", "exec", "--", "opencode"]
 
 [wrappers.vibe]
 command = "fnox"
-args = ["-c", "{{ mise_config_dir }}/conf.d/ai/fnox.toml", "-P", "{{ vars.vibe_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "vibe"]
+args = ["-c", "{{ mise_config_dir }}/conf.d/agents/fnox.toml", "-P", "{{ vars.vibe_scope }}", "--if-missing", "warn", "--non-interactive", "exec", "--", "vibe"]

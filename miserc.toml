@@ -13,28 +13,28 @@ auto_env = false
 # modules for that machine only (`paseo-overlay`). A set is its role
 # (config.<role>.toml) and the modules it takes (conf.d/<module>/), each its own
 # env, so `mise bootstrap unapply <module>` removes it alone. A set expands one
-# level, so each lists every module. A combination env (`ai-agent-pod`, `zen-desktop-pod`)
+# level, so each lists every module. A combination env (`agents-agent-pod`, `zen-desktop-pod`)
 # follows its module: what that module needs for one role and an entry cannot
 # select by `os` or `env`. It is the one env allowed to override its module.
 [env_sets]
 mac = [
-  "mac", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
+  "mac", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation",
   "macos", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki",
 ]
 # A work Mac stacks this role on the mac set: env = ["mac", "work"].
 work = ["work"]
 desktop-pod = [
-  "desktop-pod", "git", "git-desktop-pod", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
+  "desktop-pod", "git", "git-desktop-pod", "ssh", "proton-pass", "agents", "agents-workstation", "workstation",
   "pod", "fish", "kde", "kde-desktop-pod",
   "zen", "zen-desktop-pod", "vscode", "vscode-desktop-pod", "obsidian", "obsidian-desktop-pod", "anki", "anki-desktop-pod",
 ]
 pc = [
-  "pc", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "fish",
+  "pc", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation", "fish",
   "kde", "xremap", "gaming", "projector", "sshd", "zen", "ghostty",
 ]
-agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "ai", "ai-agent-pod", "bash"]
+agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
 editor-pod = [
-  "editor-pod", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "pod", "fish",
+  "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-workstation", "workstation", "pod", "fish",
   "code-server-editor",
 ]
