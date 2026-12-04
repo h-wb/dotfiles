@@ -44,24 +44,18 @@ ssh_truenas_user = "{{ get_env(name='SSH_TRUENAS_USER', default='') }}"
 "~/Repositories/dawarich-regression" = { url = "https://github.com/h-wb/dawarich-regression.git" }
 
 [tools]
+# The base holds what every machine wants beyond a module: the runtimes and the
+# general CLIs. The agent CLIs are the ai module's, pass-cli and fnox the
+# proton-pass module's — every set lists both modules.
 node = "24" # 26 needs libatomic.so.1, which the Paseo and code-server images lack
 uv = "latest"   # before python: a pip-installed uv in its bin would shadow this one (pipx: locks need >= 0.12.10)
 python = "3.14"
 "aqua:kubernetes/kubectl" = "latest"
 k9s = "latest"
-claude = "latest"
 "github:cli/cli" = "latest"
 "github:shoenot/diskard" = "latest"       # TUI disk usage analyzer
 usage = "latest"
-codex = "latest"
-"aqua:anomalyco/opencode" = "latest"
-# PyPI only since 3.0 (releases ship just vibe-acp). Its own Python: a project's newer
-# one (home-ops pins 3.15) has no cffi wheels, and installs build nothing.
-"pipx:mistral-vibe" = { version = "latest", python = "3.14" }
 go = "1.25.14"
-# Every machine: the proton-login task template and repos' fnox configs need them.
-"github:protonpass/pass-cli" = "latest"
-"github:jdx/fnox" = "latest"
 
 [env]
 EDITOR = "code --wait"
