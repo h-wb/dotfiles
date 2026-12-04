@@ -78,6 +78,7 @@ A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expa
 - A role never names a module's task or file. A module's setup is its own `[bootstrap.hooks.final]`, run after the role's `bootstrap` task: `mise -E {{ mise_env | join(sep=",") }} run <module>:<task>`, because the hook's mise does not inherit the run's environment.
 - A role's file holds no source files: what has files is a module. A role's own packages, env, vars and tasks stay in `config.<role>.toml`.
 - A `conf.d/` folder reads only `mise.toml`, `mise.local.toml`, `mise.<env>.toml` and `mise.<env>.local.toml`, one level deep; here, only `mise.<env>.toml`. Relative sources resolve inside the folder and its tasks run there.
+- A module keeps its dotfiles in `home/`, mirroring their target path, declared as one `[dotfile_groups.<module>]` with `root = "<module>/home"` (roots resolve under `settings.dotfiles.root`, the absolute `~/.dotfiles/conf.d`). A whole-file entry needs no `source`: it is found under the root at the target's path. Permissions-only entries stay in `[dotfiles]`. Scripts and task files stay at the module root, not under `home/`.
 - Renaming a module moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.zshrc` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag, or a role: home-ops runs them and declares the role.
 
 ## Remove a module
@@ -161,7 +162,7 @@ Each of these was checked against mise and has bitten this repo once.
 | `remove_empty = true` on a secret-gated template | A dead session would delete `~/.ssh/config` instead of blanking it. |
 | `mode = "fnox"` for kubeconfigs and WireGuard | fnox keeps such files in its global config, and none is kept on purpose: it would load under every agent wrapper. |
 | Task caching | Provisioning depends on machine state that file timestamps cannot vouch for. |
-| Dotfile groups | They group files by directory tree, not config by role; modules already do that. |
+| Dotfile groups as role selectors | They group files by directory tree, not config by role; modules already do that. Groups are used only inside a module, for its `home/` tree (see above). |
 | `mise bootstrap plan` | Leaves out dotfiles, tools, hooks, repos and defaults, so the full dry run stays. |
 | Unprefixed `[bootstrap.packages]` keys | A module names its package manager; the prefix costs nothing. |
 | chezmoi | Replaced by mise. Never run `chezmoi apply`. |

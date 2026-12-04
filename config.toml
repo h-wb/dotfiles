@@ -10,6 +10,10 @@ min_version = { hard = "2026.11.16" }
 [settings]
 self_update.auto = true
 self_update.check_duration = "7d"
+# Root for [dotfile_groups] roots: conf.d, so a module's group root is
+# "<module>/home". Absolute, like the ~/.config/mise link's source: a relative
+# one would resolve through the link itself.
+dotfiles.root = "~/.dotfiles/conf.d"
 # mise skips releases younger than 3 days when it resolves `latest` or a
 # prefix (tools, npm/pypi dependencies, self-update). Exact pins and locked
 # installs are unaffected. Limits the blast radius of a compromised release.

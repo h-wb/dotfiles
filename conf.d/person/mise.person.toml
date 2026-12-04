@@ -18,10 +18,17 @@ KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml"
 [shell_alias]
 dfa = "mise run apply"
 
-[dotfiles]
-"~/.kube/main.yaml" = { source = "kube/main.yaml.tmpl", mode = "template", permissions = "0600" }
-# The edge cluster is reached with talosctl only. Drop once every workstation has applied this.
+# The module's dotfiles live in home/, mirroring their target path, and are
+# declared as one dotfile group (root resolves under settings.dotfiles.root).
+[dotfile_groups.person]
+root = "person/home"
+
+[dotfile_groups.person.entries]
+"~/.kube/main.yaml" = { mode = "template", permissions = "0600" }
+# The edge cluster is reached with talosctl only. Drop once every person machine has applied this.
 "~/.kube/edge.yaml" = { mode = "absent" }
+
+[dotfiles]
 # Permissions-only: fixes the mode if the path exists, never creates it.
 "~/.kube" = { permissions = "0700" }
 
