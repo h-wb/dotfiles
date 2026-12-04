@@ -28,7 +28,7 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
-| `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `workstation`, `macos`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
+| `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `workstation`, `macos`, `macos-defaults`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
 | `work` | a work Mac | `DOTFILES_ENV=mac,work install.sh`, once | the `mac` set, plus `work`: the work identity and apps | [mac](docs/roles/mac.md#work) |
 | `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-desktop-pod`, plus `workstation`, `pod`, `fish`, `kde` with `kde-desktop-pod`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
@@ -60,7 +60,7 @@ conf.d/<module>/         a module: mise.<module>.toml and its files
   git/ ssh/ proton-pass/ ai/            every role
   workstation/ pod/ fish/               shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
-  macos/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
+  macos/ macos-defaults/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
   electron/
   kde/ xremap/ gaming/ projector/ sshd/
   bash/ paseo-overlay/ code-server-editor/
