@@ -1,5 +1,6 @@
-# macOS defaults, every Mac. Arrays, nested dicts and ByHost keys are
-# `defaults_entries` at the bottom.
+# Feature `macos-defaults`: macOS defaults, for the Macs whose set lists it
+# (`personal`). Arrays, nested dicts and ByHost keys are `defaults_entries` at
+# the bottom.
 
 [bootstrap.macos.defaults."NSGlobalDomain"]
 ApplePressAndHoldEnabled = false            # repeat key instead of accent popup

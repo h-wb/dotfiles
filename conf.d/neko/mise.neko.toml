@@ -64,7 +64,6 @@ run = [
   { task = "neko:fonts" },
   { task = "neko:gh" },
   { task = "neko:xfce" },
-  { task = "anki:setup" },
 ]
 
 [tasks."neko:shell"]

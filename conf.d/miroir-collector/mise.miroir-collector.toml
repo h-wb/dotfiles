@@ -1,3 +1,6 @@
+# Feature `miroir-collector`: the device collector on the MacBook (set
+# `personal`), hourly under launchd, its tokens from this folder's fnox.toml.
+
 [tools]
 "pipx:git+https://github.com/h-wb/miroir#subdirectory=collector" = "collector-v0.5.0"
 

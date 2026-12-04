@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Class `neko` is layers `workstation`, `pod` and `fish` plus `conf.d/neko/`; `conf.d/neko-anki/` and `conf.d/neko-obsidian/` are its two apps. The pod itself is defined in home-ops.
+`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Class `neko` is layers `workstation`, `pod` and `fish` plus `conf.d/neko/`; its two apps are the features `anki` and `obsidian` (`conf.d/anki/`, `conf.d/obsidian/`), each its own environment in the `neko` set. The pod itself is defined in home-ops.
 
 ## What survives
 
@@ -46,7 +46,7 @@ flowchart TD
 
 ## Anki
 
-`conf.d/neko-anki/`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. `anki:setup` is `anki:addon` (links both add-ons, writes their `meta.json`) then `anki:start` (`supervisorctl update anki`).
+`conf.d/anki/`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. `anki:setup` is `anki:addon` (links both add-ons, writes their `meta.json`) then `anki:start` (`supervisorctl update anki`). The feature's `final` bootstrap hook runs it after neko's `bootstrap` task, which names no task of a feature.
 
 - Bind `0.0.0.0` only with a key: Proton Pass `Machines/anki-connect` and `Machines/anki-mcp`, the second also in the `toolhive` Bitwarden secret as `ANKIMCP_API_KEY`.
 - `update_enabled: false`, or Anki's updater deletes the linked add-on.
@@ -56,4 +56,4 @@ flowchart TD
 
 ## Obsidian
 
-`conf.d/neko-obsidian/`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.
+`conf.d/obsidian/`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.

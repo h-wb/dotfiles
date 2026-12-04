@@ -1,4 +1,4 @@
-# Obsidian in neko, a desktop app. The vault comes from Obsidian Sync.
+# Feature `obsidian` (set `neko`): Obsidian, a desktop app. The vault comes from Obsidian Sync.
 
 # http: because its GitHub "latest" is an APK.
 [tools."http:obsidian"]

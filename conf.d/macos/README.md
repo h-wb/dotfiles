@@ -11,13 +11,13 @@ created: 2026-11-24T20:45
 
 # The Macs
 
-`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation` plus `personal`). Four folders hold them:
+`macos` is the platform env, active on any Mac; `personal` is the MacBook's class (layer `workstation`, `personal`, then the features `macos-defaults` and `miroir-collector`). Three folders hold them:
 
 | Folder | Loads on | Holds |
 | --- | --- | --- |
 | `conf.d/macos/` | `mise.macos.toml` any Mac, `mise.personal.toml` the MacBook | casks, zsh, the Proton Pass ssh agent, WireGuard; the MacBook's own apps and cluster DNS |
-| `conf.d/macos-defaults/` | any Mac | `defaults write`, declared |
-| `conf.d/macos-miroir-collector/` | the MacBook | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
+| `conf.d/macos-defaults/` | feature `macos-defaults`, in set `personal` | `defaults write`, declared |
+| `conf.d/miroir-collector/` | feature `miroir-collector`, in set `personal` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
 
 ## Packages
 
