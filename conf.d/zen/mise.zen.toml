@@ -4,4 +4,4 @@
 
 [bootstrap.packages]
 "brew-cask:zen" = { version = "latest", os = "macos" }
-"pacman:zen-browser-bin" = { version = "latest", env = "pc" }   # cachyos repo; default browser (kde:settings)
+"pacman:zen-browser-bin" = { version = "latest", env = "pc" }   # cachyos repo; default browser (the kde module's mimeapps merge edit)

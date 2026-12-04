@@ -22,7 +22,7 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 - To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-desktop-pod.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `desktop-pod` set. Electron apps still launch with `--no-sandbox` — the pod's seccomp blocks user
   namespaces, whatever the desktop — and their libraries ship in the intel-kde
   image; doctor `electron-libs` fails if a future image drops them.
-- The login shell and the time zone are image state, so the role's `desktop-pod:shell` and `desktop-pod:tz` re-apply them at every run. The modules' setup (`kde:settings`, `kde-desktop-pod:settings`, `anki:setup`) runs from their own `final` hooks after it.
+- The login shell and the time zone are image state, so the role's `desktop-pod:shell` and `desktop-pod:tz` re-apply them at every run. The modules' setup (`kde:setup`, `kde-desktop-pod:settings`, `anki:setup`) runs from their own `final` hooks after it; the KDE settings themselves are merge edits applied in the dotfiles phase, so a roll picks them up.
 
 ## Provisioning
 
@@ -42,7 +42,7 @@ flowchart TD
 - mise comes from the `ghcr.io/jdx/mise` image, mounted at `/opt/mise` and first on `PATH`: the shims point at it.
 - `~/.dotfiles` is moved to `DOTFILES_REF` at every start; a local change stops the move, and the pod runs the previous commit (`stale`). Edit this repo in `~/Repositories/dotfiles`, which every machine clones (`config.toml`).
 - `fresh` is what gives a new volume its shell config. That is why the shared templates take no `[bootstrap.secrets]`: one missing secret would abort the whole run.
-- `kwriteconfig6` needs no D-Bus, so `kde:settings` and `kde-desktop-pod:settings` also apply from a bare `kubectl exec`; the KWin switcher call in `kde:kwin-switcher` needs the session and skips from `kubectl exec`.
+- The KDE merge edits apply in the dotfiles phase and the rest of `kde-desktop-pod:settings` (xset, one mime key) needs no D-Bus either, so both also work from a bare `kubectl exec`; the KWin switcher call in `kde:kwin-switcher` needs the session and skips from `kubectl exec`.
 - pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. Layer `pod` sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
 
