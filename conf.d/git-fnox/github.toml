@@ -1,0 +1,5 @@
+[leases.github]
+type = "github-oauth"
+client_id = "Iv23lijxOSXqLcFbRj5b"
+scope = "offline_access"
+env_var = "GH_TOKEN"

@@ -20,7 +20,7 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
 - To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-neko.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `neko` set. Electron apps also need the `electron` module (`REQUIRES` in the tests).
-- The login shell and the time zone are image state, so the role's `neko:shell` and `neko:tz` re-apply them at every run. The modules' setup (`xfce:settings`, `git-fnox:gh`, `anki:setup`) runs from their own `final` hooks after it.
+- The login shell and the time zone are image state, so the role's `neko:shell` and `neko:tz` re-apply them at every run. The modules' setup (`xfce:settings`, `anki:setup`) runs from their own `final` hooks after it.
 
 ## Provisioning
 
@@ -43,6 +43,17 @@ flowchart TD
 - `xfconf-query` needs the session D-Bus: it works from the autostart run and does nothing from `kubectl exec`.
 - pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. Layer `pod` sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
+
+## GitHub sign-in
+
+Git's HTTPS helper and the mise wrapper for `gh` share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In an XFCE terminal, authorize the lease the first time or when GitHub asks you to sign in again.
+
+```sh
+fnox -c "$HOME/.config/fnox/neko-github.toml" lease create github
+gh auth status --hostname github.com
+```
+
+GNOME Keyring stores the refresh token on the home volume. Create or unlock the keyring if XFCE prompts. Verify Git access with `git fetch` from a private GitHub repository that the app can access.
 
 ## Anki
 

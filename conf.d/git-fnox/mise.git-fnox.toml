@@ -1,27 +1,16 @@
-# Module `git-fnox`: git and gh get the GitHub token from Proton Pass on demand
-# (bin/git-credential-fnox), never on disk.
+# Neko's Git and GitHub CLI share a GitHub App user access lease.
 
 [vars]
-git_github_helper = "{{ env.HOME }}/.local/bin/git-credential-fnox"
+git_github_helper = '''"!\"{{ env.HOME }}/.local/share/mise/shims/fnox\" -c \"{{ env.HOME }}/.config/fnox/neko-github.toml\" --non-interactive git-credential --backend github"'''
+
+[bootstrap.packages]
+"apt:gnome-keyring" = "latest"  # Secret Service stores the OAuth refresh token.
 
 [dotfiles]
-# symlink-each: leaves mise's own binary in ~/.local/bin alone.
-"~/.local/bin" = { source = "bin", mode = "symlink-each" }
-# Held a token; replaced by bin/git-credential-fnox.
+"~/.config/fnox/neko-github.toml" = { source = "github.toml", mode = "symlink" }
+"~/.local/bin/git-credential-fnox" = { mode = "absent" }
 "~/.git-credentials" = { mode = "absent" }
 
-# Persists GH_TOKEN into ~/.config/gh for later terminals. Both `env -u` matter:
-# with GH_TOKEN set, `gh auth status` always passes and `gh auth login` refuses.
-[tasks."git-fnox:gh"]
-description = "Store GH_TOKEN in gh's own config"
-hide = true
-skip_if = '[ -z "${GH_TOKEN:-}" ] || ! command -v gh >/dev/null 2>&1 || env -u GH_TOKEN -u GITHUB_TOKEN gh auth status >/dev/null 2>&1'
-run = 'printf %s "$GH_TOKEN" | env -u GH_TOKEN -u GITHUB_TOKEN gh auth login --with-token'
-
-
-# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
-# never names a module's task. `-E`: the hook's mise does not inherit the run's
-# environment.
-[bootstrap.hooks.final]
-description = "Store GH_TOKEN in gh's config (git-fnox:gh)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run git-fnox:gh'
+[wrappers.gh]
+command = "fnox"
+args = ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml", "--non-interactive", "exec", "--only", "GH_TOKEN", "--", "gh"]
