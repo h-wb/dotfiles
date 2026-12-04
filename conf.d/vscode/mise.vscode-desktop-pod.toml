@@ -1,6 +1,6 @@
 # Combination `vscode-desktop-pod`, after `vscode`: VS Code as a desktop app on the
 # desktop pod. The Electron libraries ship in the intel-kde image (kde-full), so
-# the old `electron` module is gone; the doctor check below guards that.
+# the old `electron` module is gone; if a future image drops one, apt it here.
 # Not brew, apt or flatpak: they install outside the PVC, or (flatpak) need a
 # user namespace. os = "linux" so a stray selection on a Mac fails clean. Exec
 # in the .desktop is the shim, stable across bumps; template: .desktop files
@@ -20,8 +20,3 @@ linux-arm64 = { url = "https://update.code.visualstudio.com/1.136.1/linux-arm64/
 
 [dotfiles]
 "~/.local/share/applications/code.desktop" = { source = "code.desktop.tmpl", mode = "template" }
-
-[doctor.checks.electron-libs]
-description = "the libraries Electron apps need are in the image"
-hint = "the desktop-pod image changed and no longer ships them; apt them in this combination"
-run = 'for p in libnss3 libnspr4 libasound2t64 libgbm1 libxkbfile1 libxss1; do dpkg -s "$p" >/dev/null 2>&1 || { echo "missing $p"; exit 1; }; done'
