@@ -67,4 +67,4 @@ GNOME Keyring stores the refresh token on the home volume. Create or unlock the 
 
 ## Obsidian
 
-`conf.d/obsidian/mise.obsidian-neko.toml`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.
+`conf.d/obsidian/mise.obsidian-neko.toml`. The desktop menu launches Obsidian directly through its mise shim with `--no-sandbox` because the pod blocks Chromium's sandbox. The vault comes from Obsidian Sync. Workflows write through home-ops' `default/obsidian-vault` to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md).

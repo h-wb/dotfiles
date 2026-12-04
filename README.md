@@ -20,7 +20,7 @@ created: 2022-02-20T21:04
 
 ## Overview
 
-Dotfiles and full machine setup for five roles (kinds of machine), managed entirely by [mise](https://mise.jdx.dev): packages (Homebrew formulae and casks, Mac App Store, pacman, apt, flatpak), macOS defaults and login items, LaunchAgents, systemd units, the firewall, tools and dotfiles. It also defines what every coding agent gets: its tool and memory servers, rendered per scope, and the skill groups it takes from [h-wb/skills](https://github.com/h-wb/skills). Secrets are injected by [fnox](https://github.com/jdx/fnox) from Proton Pass; none is committed.
+Dotfiles and full machine setup for five roles (kinds of machine), managed entirely by [mise](https://mise.jdx.dev): packages (Homebrew formulae and casks, Mac App Store, pacman, apt), macOS defaults and login items, LaunchAgents, systemd units, the firewall, tools and dotfiles. It also defines what every coding agent gets: its tool and memory servers, rendered per scope, and the skills it takes from [h-wb/skills](https://github.com/h-wb/skills). Secrets are injected by [fnox](https://github.com/jdx/fnox) from Proton Pass; none is committed.
 
 How this fits with the other repos is in the [handbook](https://github.com/h-wb/handbook): [dotfiles](https://github.com/h-wb/handbook/blob/main/Repos/dotfiles.md), and [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) for agents.
 
@@ -68,7 +68,6 @@ fnox.toml                Proton Pass references for provisioning (no values); th
 scripts/                 the apply task's body, the Proton Pass preflight, land
 tests/                   regressions, run in throwaway homes
 docs/                    how this repo uses mise
-vendor/skills/           the skills catalogue, h-wb/skills, a submodule that follows its main
 ```
 
 A role and a module never share a name. A module's only env file is `mise.<module>.toml`, plus a combination `mise.<module>-<role>.toml` where a role needs it changed (`ai-paseo`, `zen-neko`), listed right after the module. OS differences stay inside a module (`os =` on an entry, `os()` in a template), role differences too (`env = "<role>"` on a package, a dotfile's `variants = [{ profile = "<role>" }]`); what no entry can select, tools and files, goes in the combination. Templates read vars and name no machine: the role or module that owns a value sets it (git's credential helper). Every module is its own environment, so `mise bootstrap unapply <module>` removes it alone ([docs/mise.md](docs/mise.md#remove-a-module)).

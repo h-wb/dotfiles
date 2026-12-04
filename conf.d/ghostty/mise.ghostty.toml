@@ -1,6 +1,3 @@
-# Module `ghostty`: the terminal and its config, the same on every role that
-# takes it.
-
 [bootstrap.packages]
 "brew-cask:ghostty" = { version = "latest", os = "macos" }
 "pacman:ghostty" = { version = "latest", env = "cachyos" }

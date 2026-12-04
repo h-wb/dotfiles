@@ -6,3 +6,6 @@ __pycache__/
 # mise writes lock sidecars to locks/ again (2026.10.23; the .mise/locks layout
 # only existed in 2026.10.20–.22). Ignore stray mise state under .mise/, if any.
 .mise/
+
+# Keep the old catalogue on existing machines until their skill links migrate.
+/vendor/skills/

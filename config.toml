@@ -4,8 +4,8 @@
 # symlink to this repo (first [dotfiles] entry), so mise reads these files under
 # their native names.
 
-# The first release that expands [env_sets]; older ones drop the modules silently.
-min_version = { hard = "2026.11.1" }
+# The first release that provisions Ruby for third-party casks on a fresh Mac.
+min_version = { hard = "2026.11.16" }
 
 [settings]
 self_update.auto = true
@@ -97,8 +97,7 @@ depends = ["wiring"]
 run = '''
 cd "{{ vars.repo }}" || exit 1
 index="$(git ls-files -s)" || exit 1
-# vendor/: the skills submodule.
-bad="$(printf '%s\n' "$index" | awk '$1 != "100644"' | grep -vE '	(install\.sh|scripts/|conf\.d/[^/]+/bin/|vendor/)' || true)"
+bad="$(printf '%s\n' "$index" | awk '$1 != "100644"' | grep -vE '	(install\.sh|scripts/|conf\.d/[^/]+/bin/)' || true)"
 [ -z "$bad" ] || { echo "unexpectedly executable:"; echo "$bad"; exit 1; }
 '''
 
@@ -123,8 +122,6 @@ done
 exit $rc
 '''
 
-# Exempt: the macOS keys mise 2026.11.8 deprecates for an experimental
-# replacement min_version does not know, so no file passes on both.
 [doctor.checks.config-keys]
 description = "committed configs use only keys mise reads, none deprecated"
 hint = "mise config explain --file <file>"
@@ -138,8 +135,7 @@ for f in config.toml config.*.toml conf.d/*.toml conf.d/*/mise.toml conf.d/*/mis
 	if ! output="$(mise config explain --file "$f" 2>&1)"; then
 		printf '%s:\n%s\n' "$f" "$output"; rc=1; continue
 	fi
-	bad="$(printf '%s\n' "$output" | grep -E 'not a key mise reads|deprecated:' |
-		grep -vE '^ *[0-9]+ +bootstrap\.macos\.(defaults|defaults_entries|login_items) +deprecated:')" || continue
+	bad="$(printf '%s\n' "$output" | grep -E 'not a key mise reads|deprecated:')" || continue
 	printf '%s:\n%s\n' "$f" "$bad"; rc=1
 done
 exit $rc

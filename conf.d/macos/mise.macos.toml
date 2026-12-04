@@ -10,12 +10,7 @@
 "brew-cask:raycast" = "latest"             # launcher (takes Cmd-Space, see macos-defaults)
 "brew-cask:spotify" = "latest"
 "brew-cask:deepl" = "latest"
-
-[bootstrap.packages."macos-app:switch"]
-version = "1.0.0"
-url = "https://github.com/Sanyam-G/switch/releases/download/v{{version}}/Switch-{{version}}.dmg"
-sha256 = "08443e2d049b53d6818be74ebe36afb63e35e81d86eefc1fa4907575db3d7391"
-artifact = "Switch.app"
+"brew-cask:Sanyam-G/switch/switch" = { version = "latest", adopt = true }
 
 [bootstrap.settings.macos.login_items]
 apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]

@@ -14,8 +14,9 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 ## What it holds
 
 - Only what was added after the installer, read from `/var/log/pacman.log` (install dates are useless: a full `-Syu` reset them). Theme, cursor, animation speed and the fish prompt are CachyOS's `/etc/skel` defaults; do not declare them. The `fish` module's `config.fish` loads `cachyos.fish` (linked only for this role, a profile variant), which sources CachyOS's own fish config and sets `dotfiles_native_prompt`, so CachyOS keeps its greeting and prompt instead of starship. Switching to starship is the owner's call. `pacman -Qm` lib32 entries are orphans.
-- No AUR helper: the packages needed are in the cachyos repo. RetroDECK is a system flatpak; Arch's flatpak ships the flathub remote, so the `gaming` module's `pre-packages` hook only makes sure flatpak exists.
+- The packages needed are in the CachyOS repo, so setup needs no AUR helper.
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
+- Ctrl+Alt+D leaves Big Picture even when the projector is off. CachyOS's `gamescope-xbindkeys.service` reads the binding from `/etc/xbindkeysrc`, which the `gaming` module manages.
 
 ## SSH access
 
@@ -46,7 +47,3 @@ key_files = ["~/.ssh/example-client.pub"]
 ## The projector
 
 A gamescope-session drop-in pins `OUTPUT_CONNECTOR`, and a gamescope Lua display script forces SDR Rec.709/D65: the projector's EDID claims an HDR mode the GPU cannot drive at 4K60, and a wrong white point. Doctor `gamescope-projector` catches a session-script update that renames the variable.
-
-## Decky Loader
-
-`gaming:decky` runs the official installer, which cannot be piped to `sh` (it re-executes itself with sudo and uses bash here-strings) and needs Steam to have run once. The romm-tender plugin's settings hold an API token and are not managed here.

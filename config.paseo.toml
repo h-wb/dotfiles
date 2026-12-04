@@ -37,13 +37,6 @@ PROTON_PASS_KEY_PROVIDER = "fs" # seccomp blocks the kernel keyring
 "~/Repositories/sento" = { url = "https://github.com/h-wb/sento.git", ref = "main" }
 "~/Repositories/skills" = { url = "https://github.com/h-wb/skills.git", ref = "main" }
 
-# The workshop skill group, only on the pods. Not in `ai-paseo`: the same
-# target in the same folder as `ai`'s core group would replace it, while
-# entries from different folders add up.
-[dotfiles]
-"~/.claude/skills/*" = { source = "vendor/skills/groups/workshop/*", mode = "symlink" }
-"~/.agents/skills/*" = { source = "vendor/skills/groups/workshop/*", mode = "symlink" }
-
 [tasks.bootstrap]
 run = [
   { task = "paseo:pass-login" },

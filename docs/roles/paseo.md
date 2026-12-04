@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 - home-ops' `tools` init container runs `mise -E paseo,paseo-overlay bootstrap --from <dotfiles.git>?ref=$DOTFILES_REF --save-env --from-dir ~/.dotfiles --config-dir . --yes --force-dotfiles --skip-dirty --locked`, with no script; a failure logs a line and the pod starts. `--save-env` writes the declaration into the checkout for the app container. The private pod adds `--skip=repos,task`, so it clones no repos and runs no login.
-- The clone leaves the `vendor/skills` submodule empty; the `pre-dotfiles` hook in `conf.d/ai` brings it to h-wb/skills main and removes broken skill links before the groups are linked, so the init container needs GitHub (it has it for the clone). The private pod skips `repos`, not `dotfiles`, so it runs the hook too.
+- The tools phase fetches the pinned core and workshop skills from GitHub. The AI module syncs both agent folders in its `post-tools` hook. This also runs on the private pod, which skips `repos` and `task`.
 - `~/.dotfiles` is an `emptyDir`, cloned fresh at `DOTFILES_REF` at every start and read-only in the app container, because `--update` only fast-forwards: an agent's commit there once blocked the pod. Edit dotfiles in `~/Repositories/dotfiles`, in a Paseo worktree.
 - Shims link to the mise that made them, so mise is the jdx/mise image mounted at `/opt/mise` in every container, first on `PATH`. The image tag is the mise version: keep it at or above `min_version`.
 - Never set `MISE_CONFIG_DIR=~/.dotfiles` there: through the real directory, mise rewrites the lock sidecar paths, and the checkout is read-only anyway. The link is enough.
