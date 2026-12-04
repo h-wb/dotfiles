@@ -1,6 +1,6 @@
 # Every Mac (auto_env platform `macos`), whatever the machine class: apps, the
-# shell, the ssh agent and WireGuard. Preferences are the feature
-# macos-defaults (conf.d/macos-defaults); what only the MacBook wants is mise.personal.toml.
+# shell, the ssh agent and WireGuard. Preferences are their own
+# folder (conf.d/macos-defaults); what only the MacBook wants is mise.personal.toml.
 
 [tools]
 "github:nikolaeu/numi" = "latest"

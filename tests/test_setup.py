@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MISE = Path(os.environ.get("MISE_TEST_BIN") or shutil.which("mise")).resolve()
 # Each machine class and the layers it loads: miserc.toml is the only list.
 LAYERS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
-# The features (anki, macos-defaults, ...): each a conf.d folder named like its
+# The features (anki, obsidian, miroir-collector): each a conf.d folder named like its
 # env, holding only `mise.<name>.toml`, picked by one machine's set. An env
 # several sets share is a layer (fish, pod).
 FEATURES = {p.parent.name for p in (ROOT / "conf.d").glob("*/mise.*.toml")
@@ -131,6 +131,11 @@ esac
                 envs = {name.split(".")[1] if name.count(".") == 2 else "" for name in files}
                 if folder.name in FEATURES:
                     self.assertEqual(envs, {folder.name}, "a feature loads under its own env only")
+                    # Its own env is for unapply, which removes only these:
+                    # macOS defaults or packages alone stay a platform folder.
+                    config = tomllib.loads((folder / f"mise.{folder.name}.toml").read_text())
+                    removable = set(config.get("bootstrap", {})) & {"files", "directories", "services"}
+                    self.assertTrue(removable or "dotfiles" in config, "nothing for unapply to remove")
                     continue
                 owners = [m for m, own in self.MACHINE_ENVS.items() if envs <= own]
                 named = [m for m in self.MACHINE_ENVS

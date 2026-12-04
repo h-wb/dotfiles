@@ -9,7 +9,7 @@ auto_env = true
 # machine, then its features: each feature is its own env and conf.d folder, so
 # `mise bootstrap unapply <feature>` removes it alone (docs/mise.md).
 [env_sets]
-personal = ["workstation", "personal", "macos-defaults", "miroir-collector"]
+personal = ["workstation", "personal", "miroir-collector"]
 neko = ["workstation", "pod", "fish", "neko", "anki", "obsidian"]
 cachyos = ["workstation", "fish", "cachyos"]
 paseo = ["paseo"]
