@@ -1,7 +1,7 @@
 # Module `zen`: the Zen browser.
 # One module per app: this file is what every role taking it gets, by `os` or
-# `env`; mise.zen-neko.toml is the install in neko's home volume.
+# `env`; mise.zen-desktop-pod.toml is the install in neko's home volume.
 
 [bootstrap.packages]
 "brew-cask:zen" = { version = "latest", os = "macos" }
-"pacman:zen-browser-bin" = { version = "latest", env = "cachyos" }   # cachyos repo; default browser (kde:settings)
+"pacman:zen-browser-bin" = { version = "latest", env = "pc" }   # cachyos repo; default browser (kde:settings)

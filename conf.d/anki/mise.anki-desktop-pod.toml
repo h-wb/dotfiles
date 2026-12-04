@@ -1,4 +1,4 @@
-# Combination `anki-neko`, after `anki`: Anki kept running on neko for n8n's
+# Combination `anki-desktop-pod`, after `anki`: Anki kept running on neko for n8n's
 # AnkiConnect calls on :8765 and ToolHive's AnkiMCP calls on :3141 (home-ops
 # has both Services). The AnkiWeb login is the one manual step.
 

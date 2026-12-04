@@ -10,6 +10,14 @@ min_version = { hard = "2026.11.16" }
 [settings]
 self_update.auto = true
 self_update.check_duration = "7d"
+# mise skips releases younger than 3 days when it resolves `latest` or a
+# prefix (tools, npm/pypi dependencies, self-update). Exact pins and locked
+# installs are unaffected. Limits the blast radius of a compromised release.
+minimum_release_age = "3d"
+# git is this repo's history: mise's own dotfile history stays off, so a
+# rendered secret never lands in it (same reason as the `mode = "track"`
+# rejection in docs/mise.md).
+history.enabled = false
 
 # Templates read {{ vars.x }}, never a source. Each var defaults to the process
 # env (where `fnox exec` puts secrets); config.local.toml can pin a literal.
@@ -19,7 +27,7 @@ repo             = "{{ mise_config_dir }}"
 git_name         = "h-wb"
 git_email        = "{{ get_env(name='GIT_EMAIL', default='') }}"
 # git's credential helper: empty here, set by the role or module that has one
-# (git-neko, paseo, code-server, cachyos). The template names none of them.
+# (git-desktop-pod, paseo, code-server, cachyos). The template names none of them.
 git_github_helper     = ""   # for https://github.com only
 git_credential_helper = ""   # for every host
 git_safe_directory    = ""
@@ -86,7 +94,7 @@ run = '''
   [ "$(cd "$HOME/.config/mise" && pwd -P)" = "$(cd {{ vars.repo | quote }} && pwd -P)" ] \
 	|| { echo "~/.config/mise is not a symlink to the dotfiles checkout"; exit 1; }
 configs="$(mise config)" || exit 1
-printf '%s\n' "$configs" | grep -qE '(config|mise)\.(personal|neko|cachyos|paseo|code-server)\.toml' \
+printf '%s\n' "$configs" | grep -qE '(config|mise)\.(mac|work|pc|desktop-pod|agent-pod|editor-pod)\.toml' \
 	|| { echo "no environment declared: ~/.dotfiles/miserc.local.toml names none of miserc.toml's [env_sets]"; exit 1; }
 '''
 

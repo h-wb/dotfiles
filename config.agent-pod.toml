@@ -1,5 +1,5 @@
-# Role `paseo`: the coding-agent pods (docs/roles/paseo.md). Their shell is the
-# `bash` module, their agents' config `ai` + `ai-paseo`.
+# Role `agent-pod`: the coding-agent pods (docs/roles/agent-pod.md). Their shell is the
+# `bash` module, their agents' config `ai` + `ai-agent-pod`.
 
 [settings]
 # Untrusted repo configs fail every shim run there.
@@ -39,10 +39,10 @@ PROTON_PASS_KEY_PROVIDER = "fs" # seccomp blocks the kernel keyring
 
 [tasks.bootstrap]
 run = [
-  { task = "paseo:pass-login" },
+  { task = "agent-pod:pass-login" },
 ]
 
-[tasks."paseo:pass-login"]
+[tasks."agent-pod:pass-login"]
 extends = "proton-login"
 description = "Authenticate this pod's scoped Proton Pass session"
 hide = true

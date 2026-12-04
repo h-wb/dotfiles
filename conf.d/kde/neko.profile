@@ -1,11 +1,11 @@
-# The `kde-neko` Konsole profile: symlinked to ~/.local/share/konsole/Neko.profile
-# and made Konsole's default by the kde-neko:settings task. Symlinked, not
+# The `kde-desktop-pod` Konsole profile: symlinked to ~/.local/share/konsole/Neko.profile
+# and made Konsole's default by the kde-desktop-pod:settings task. Symlinked, not
 # copied: this file is the source of truth, and changes made in the GUI
 # preferences are meant to be lost on the next bootstrap rather than silently
 # diverge.
 #
 # Command is what actually makes fish the shell here. `chsh` is applied too
-# (the neko:shell task), but /etc/passwd is image state and resets on every pod
+# (the desktop-pod:shell task), but /etc/passwd is image state and resets on every pod
 # roll, whereas this file is on the PVC — so this is the reliable half.
 #
 # ColorScheme is the DarkPlus.colorscheme dotfile: VS Code's Dark+ ANSI set,

@@ -1,4 +1,4 @@
-# Module `workstation`: machines a person works at (personal, neko, cachyos,
+# Module `workstation`: machines a person works at (mac, neko, cachyos,
 # code-server), not the paseo agent host. Credentialed CLIs, fnox-backed
 # provisioning and kubeconfigs: everything that assumes a Proton Pass session.
 

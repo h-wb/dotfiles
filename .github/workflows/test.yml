@@ -37,11 +37,12 @@ jobs:
         include:
           # the machine class: miserc.toml's [env_sets] expands it (a runner
           # has none of the /etc markers, so auto-detection cannot)
-          - { env: personal, os: macos-latest }
-          - { env: neko, os: ubuntu-latest }
-          - { env: cachyos, os: ubuntu-latest }
-          - { env: paseo, os: ubuntu-latest }
-          - { env: code-server, os: ubuntu-latest }
+          - { env: mac, os: macos-latest }
+          - { env: work, os: macos-latest }
+          - { env: desktop-pod, os: ubuntu-latest }
+          - { env: pc, os: ubuntu-latest }
+          - { env: agent-pod, os: ubuntu-latest }
+          - { env: editor-pod, os: ubuntu-latest }
     name: ${{ matrix.env }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -65,15 +66,15 @@ jobs:
           # every task must template (a bad {{ }}, even in a comment, fails here)
           for t in $(mise tasks --hidden --no-header | awk '{print $1}'); do mise tasks info "$t" >/dev/null; done
           case "${{ matrix.env }}" in
-          personal)
-            for f in conf.d/macos/mise.macos.toml conf.d/macos/mise.personal.toml \
-                     conf.d/macos-defaults/mise.macos.toml conf.d/macos-k8s-dns/mise.personal.toml; do
+          mac)
+            for f in conf.d/macos/mise.macos.toml conf.d/k8s-dns/mise.k8s-dns.toml; do
               grep -q "$f" /tmp/cfg || { echo "::error::$f not loaded"; exit 1; }
             done ;;
-          neko)    grep -q conf.d/neko/mise.neko.toml /tmp/cfg && grep -q conf.d/neko-anki/mise.neko.toml /tmp/cfg ;;
-          cachyos) grep -q conf.d/cachyos/mise.cachyos.toml /tmp/cfg ;;
-          paseo)   grep -q conf.d/paseo/mise.paseo.toml /tmp/cfg ;;
-          code-server) grep -q conf.d/code-server/mise.code-server.toml /tmp/cfg ;;
+          work)    grep -q config.work.toml /tmp/cfg ;;
+          neko)    grep -q config.desktop-pod.toml /tmp/cfg && grep -q conf.d/anki/mise.anki-desktop-pod.toml /tmp/cfg ;;
+          cachyos) grep -q config.pc.toml /tmp/cfg ;;
+          paseo)   grep -q config.agent-pod.toml /tmp/cfg ;;
+          code-server) grep -q config.editor-pod.toml /tmp/cfg ;;
           esac
           # the workstation layer everywhere but paseo
           case "${{ matrix.env }}" in
@@ -81,7 +82,7 @@ jobs:
           *)     grep -q config.workstation.toml /tmp/cfg || { echo "::error::workstation layer not loaded"; exit 1; } ;;
           esac
           # nothing from another machine class or platform leaks in
-          for other in personal neko cachyos paseo code-server; do
+          for other in mac work pc desktop-pod agent-pod editor-pod; do
             [ "$other" = "${{ matrix.env }}" ] && continue
             ! grep -qE "(config|mise)\.$other\.toml" /tmp/cfg || { echo "::error::$other config leaked"; exit 1; }
           done
@@ -94,10 +95,10 @@ jobs:
           grep -qx 'HashKnownHosts no' "$HOME/.ssh/config"         # rendered, secret block skipped
           test "$(grep -c '^Host TN1' "$HOME/.ssh/config")" = 0
           case "${{ matrix.env }}" in
-          personal)
+          mac)
             test -L "$HOME/.zshrc" && test -L "$HOME/.config/zsh"
             test -f "$HOME/.config/wireguard/wg0.home.conf" ;;
-          neko)
+          desktop-pod)
             test -L "$HOME/.config/fish/config.fish"
             test -x "$HOME/.local/bin/anki-session"
             test -x "$HOME/.local/bin/obsidian-session"
@@ -105,21 +106,21 @@ jobs:
             for app in code zen; do
               grep -q "^Exec=$HOME/.local/share/mise/shims/$app" "$HOME/.local/share/applications/$app.desktop"
             done ;;
-          cachyos)
+          pc)
             readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/config.fish
-            readlink "$HOME/.config/fish/conf.d/cachyos.fish" | grep -q conf.d/cachyos/fish/
+            readlink "$HOME/.config/fish/conf.d/pc.fish" | grep -q conf.d/fish/pc.fish
             test -L "$HOME/.config/systemd/user/gamescope-session.service.d/projector.conf"
             grep -q "^Exec=$HOME/.local/share/mise/shims/ludo" "$HOME/.local/share/applications/ludo.desktop" ;;
-          paseo)
+          agent-pod)
             test -L "$HOME/.bashrc" && test ! -e "$HOME/.profile"
             test ! -e "$HOME/.kube/main.yaml"   # no kubeconfigs: cluster access goes through ToolHive
             test -z "$(mise env --shell bash | grep '^export KUBECONFIG=')"
             # the shared AI-agent layer renders the base config on every machine;
             # home-ops' scope overlay (kubernetes/apps/main/llm/paseo/<scope>/config) merges on top
             test -e "$HOME/.config/opencode/opencode.json" ;;
-          code-server)
+          editor-pod)
             readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/config.fish
-            readlink "$HOME/.config/fish/conf.d/code-server.fish" | grep -q conf.d/code-server/fish/
+            readlink "$HOME/.config/fish/conf.d/editor-pod.fish" | grep -q conf.d/fish/editor-pod.fish
             grep -q github-fish-shell-fish-shell "$HOME/.local/share/code-server/Machine/settings.json" ;;
           esac
           if [ "$RUNNER_OS" = Linux ]; then
