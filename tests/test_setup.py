@@ -27,9 +27,7 @@ COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").g
 EXTRA_MODULES = {"paseo-overlay"}
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
-REQUIRES = {"vscode-desktop-pod": {"electron"},     # the Electron libraries the image lacks
-            "obsidian-desktop-pod": {"electron"},
-            "projector": {"gaming"},          # a drop-in for gaming's gamescope session
+REQUIRES = {"projector": {"gaming"},          # a drop-in for gaming's gamescope session
             "pod": {"workstation"}}           # its doctor reads what the apply task writes
 # Modules that are incomplete alone: a set that lists one lists exactly one of
 # its combinations (the agents' URLs and keys come from ai-workstation or ai-agent-pod).

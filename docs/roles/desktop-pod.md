@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-desktop-pod`, `workstation`, `pod`, `fish`, `kde` with `kde-desktop-pod`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
+`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-desktop-pod`, `workstation`, `pod`, `fish`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
 
 ## What survives
 
@@ -19,7 +19,9 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
-- To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-desktop-pod.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `desktop-pod` set. Electron apps also need the `electron` module (`REQUIRES` in the tests).
+- To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-desktop-pod.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `desktop-pod` set. Electron apps still launch with `--no-sandbox` — the pod's seccomp blocks user
+  namespaces, whatever the desktop — and their libraries ship in the intel-kde
+  image; doctor `electron-libs` fails if a future image drops them.
 - The login shell and the time zone are image state, so the role's `desktop-pod:shell` and `desktop-pod:tz` re-apply them at every run. The modules' setup (`kde:settings`, `kde-desktop-pod:settings`, `anki:setup`) runs from their own `final` hooks after it.
 
 ## Provisioning
