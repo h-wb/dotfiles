@@ -1,10 +1,10 @@
-# Every machine, the paseo agent host included: only what all of them want. The
-# rest is the `workstation` layer (config.workstation.toml) or a folder in
-# conf.d/: one per machine, plus the features (see miserc.toml and the README).
-# ~/.config/mise is a symlink to this repo (first [dotfiles] entry), so mise
-# reads these files under their native names.
+# The base: what every machine wants, the paseo pods included, before any role
+# or module loads. A role is config.<role>.toml, a module conf.d/<module>/; a
+# machine's set in miserc.toml picks them (docs/mise.md). ~/.config/mise is a
+# symlink to this repo (first [dotfiles] entry), so mise reads these files under
+# their native names.
 
-# The first release that expands [env_sets]; older ones drop the layers silently.
+# The first release that expands [env_sets]; older ones drop the modules silently.
 min_version = { hard = "2026.11.1" }
 
 [settings]
@@ -64,14 +64,11 @@ g = "git"
 galias = "git config --get-regexp alias"
 df = "mise -C {{ env.HOME }}/.dotfiles"
 
-# ── Dotfiles (sources in home/) ─────────────────────────────────────────────
+# ── Dotfiles ────────────────────────────────────────────────────────────────
+# Only the link itself; every other file belongs to a module.
 [dotfiles]
 # Absolute source: a relative one would resolve through the link itself.
-"~/.config/mise"       = { source = "~/.dotfiles", mode = "symlink" }
-"~/.config/git/config" = { source = "home/git/config.tmpl", mode = "template" }
-"~/.ssh/config"        = { source = "home/ssh/config.tmpl", mode = "template", permissions = "0600" }
-# Permissions-only: fixes the mode if the path exists, never creates it.
-"~/.ssh"  = { permissions = "0700" }
+"~/.config/mise" = { source = "~/.dotfiles", mode = "symlink" }
 
 # ── Doctor checks (`mise doctor project`) ───────────────────────────────────
 # Each is an invariant this repo has broken before. Fields are templated, so a

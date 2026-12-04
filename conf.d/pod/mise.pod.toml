@@ -1,4 +1,4 @@
-# Layer `pod`: a workstation in a k8s pod (neko, code-server), not the Paseo pods.
+# Module `pod`: a workstation in a k8s pod (neko, code-server), not the Paseo pods.
 
 [env]
 # pass-cli keeps its key in the kernel keyring by default; `fs` keeps it on the PVC.

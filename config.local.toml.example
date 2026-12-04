@@ -14,12 +14,19 @@
 [vars]
 git_email = "you@example.com"
 
-# home/ssh/config.tmpl — the Host block is skipped when unset.
+# conf.d/ssh/config.tmpl — the Host block is skipped when unset.
 # ssh_truenas_host = "truenas.lan"
 # ssh_truenas_user = "you"
 
-# Whole-file WireGuard config (Macs; conf.d/macos).
+# Whole-file WireGuard config (module wireguard).
 # wg0_home_conf = """
 # [Interface]
 # ...
 # """
+
+# The home network's firewall rule (module sshd): mise reads no template in a
+# rule, so the range lives here, never in a committed file.
+# [[bootstrap.linux.firewall.rules]]
+# name = "home-lan"
+# source = "192.0.2.0/24"
+# action = "allow"

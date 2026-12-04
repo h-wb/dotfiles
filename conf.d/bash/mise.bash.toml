@@ -1,0 +1,8 @@
+# Module `bash`: the Paseo pods' shell, with its own starship prompt.
+
+[tools]
+starship = "latest"
+
+[dotfiles]
+"~/.bashrc" = { source = "bashrc", mode = "symlink" }
+"~/.config/starship.toml" = { source = "starship.toml", mode = "symlink" }

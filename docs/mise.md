@@ -29,83 +29,82 @@ flowchart LR
 ```
 
 1. **The checkout.** `mise bootstrap --from` clones the repo to `~/.dotfiles` or reuses the clone there, links `~/.config/mise` to it (`--config-dir .`) and saves the declared environment (`--save-env`). `--only final-hook` keeps it from applying anything else. A pin is `?ref=<commit>` with `--update`: mise checks the commit out, forward or back, and stops on a local change that would be overwritten. With neither, an existing clone stays as it is, branch and local work included. mise reuses a clone only when its origin is exactly the `--from` URL, so `install.sh` passes the clone's own.
-2. **The apply.** `mise run apply` (layer `workstation`, `scripts/apply`) is the one bootstrap with secrets: the Proton Pass preflight, then `fnox --if-missing error exec -- mise bootstrap`. A person without a session stops there. A pod passes `--unattended`: without a session it still applies what needs no secret (`fresh` on a new volume, `protect`, without dotfiles, once secrets are on disk) and reports it. Every run leaves `~/.local/state/dotfiles.status`, `RESULT MODE DATE COMMIT`; on the pods doctor `pod-start` reads it. `mise run` installs the machine's tools before the task starts, fnox and pass-cli included. On a pod that install must not write the lockfiles either, or the next start's checkout stops on them: home-ops runs both steps with `MISE_LOCKED=1`.
+2. **The apply.** `mise run apply` (module `workstation`, `scripts/apply`) is the one bootstrap with secrets: the Proton Pass preflight, then `fnox --if-missing error exec -- mise bootstrap`. A person without a session stops there. A pod passes `--unattended`: without a session it still applies what needs no secret (`fresh` on a new volume, `protect`, without dotfiles, once secrets are on disk) and reports it. Every run leaves `~/.local/state/dotfiles.status`, `RESULT MODE DATE COMMIT`; on the pods doctor `pod-start` reads it. `mise run` installs the machine's tools before the task starts, fnox and pass-cli included. On a pod that install must not write the lockfiles either, or the next start's checkout stops on them: home-ops runs both steps with `MISE_LOCKED=1`.
 
 The Paseo pods hold no secrets, so their step 1 applies everything and there is no step 2. neko's step 2 runs in its desktop session, because apt and xfconf need it.
 
-After the first run the link exists, and `mise run apply`, `diff` and `upgrade` work through it. The `[dotfiles]` entry keeps it like any dotfile (`mise dot status` shows drift; a real directory in the way needs `--force-dotfiles`). Never set `MISE_CONFIG_DIR=~/.dotfiles` on a pod ([paseo](../conf.d/paseo/README.md)).
+After the first run the link exists, and `mise run apply`, `diff` and `upgrade` work through it. The `[dotfiles]` entry keeps it like any dotfile (`mise dot status` shows drift; a real directory in the way needs `--force-dotfiles`). Never set `MISE_CONFIG_DIR=~/.dotfiles` on a pod ([paseo](roles/paseo.md)).
 
 ## How a machine picks its files
 
+Roles and modules, as in mise's [environments](https://mise.jdx.dev/configuration/environments.html) (`[env_sets]`) and [bootstrap modules](https://mise.jdx.dev/bootstrap/modules.html):
+
 ```mermaid
 flowchart LR
-  D["step 1: install.sh or home-ops"] -->|bootstrap --save-env| L[miserc.local.toml]
-  L -->|declares| C[class + own layers]
-  M[miserc.toml] -->|env_sets| E[layers + class]
-  C --> E
-  E --> F1[config.workstation.toml]
-  E --> F2["conf.d/*/mise.&lt;env&gt;.toml"]
-  A[auto_env] --> F3["conf.d/*/mise.macos.toml"]
-  F0[config.toml and conf.d/*/mise.toml] --> R[loaded config]
+  D["step 1: install.sh or home-ops"] -->|bootstrap --save-env| L["miserc.local.toml<br/>env = [role] (+ extra modules)"]
+  M["miserc.toml [env_sets]"] -->|expands the role| E["role, then its modules"]
+  L --> E
+  B[config.toml] --> R[loaded config]
+  E --> F1["config.&lt;role&gt;.toml"]
+  E --> F2["conf.d/&lt;module&gt;/mise.&lt;module&gt;.toml"]
   F1 --> R
   F2 --> R
-  F3 --> R
   X[config.local.toml] --> R
 ```
 
-The machine's environment is declared, never detected. The caller names it and mise's own `bootstrap --save-env` writes the untracked `miserc.local.toml`, before it applies anything, so a failed run still leaves the declaration:
+The machine's role is declared, never detected. The caller names it and mise's own `bootstrap --save-env` writes the untracked `miserc.local.toml`, before it applies anything, so a failed run still leaves the declaration:
 
 - `install.sh` from `DOTFILES_ENV` (the Mac, CachyOS): required on the first run, kept after.
 - home-ops from each pod's `DOTFILES_ENV` (neko, code-server, `paseo,paseo-overlay`).
 
-A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its layers, the machine and its features, then any layers for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` and the shared folders only, and doctor `wiring` fails; `home/git/config.tmpl` reads `mise_env` with a default for it.
+A declaration is one set from `miserc.toml`'s `[env_sets]`, which expands it into its role and the modules that role takes, then any modules for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E neko` selects a machine for one command. A machine that declares nothing gets `config.toml` alone, and doctor `wiring` fails; `conf.d/git/config.tmpl` reads `mise_env` with a default for it.
 
 | File | Loads |
 | --- | --- |
-| `config.toml` | always: what every machine wants, the paseo pods included |
-| `config.workstation.toml` | layer `workstation` |
-| `conf.d/<folder>/mise.toml` | always |
-| `conf.d/<folder>/mise.<env>.toml` | that class, layer or feature, or that platform (`macos` is any Mac) |
-| `config.local.toml` | always, last: untracked per-machine `[vars]` |
-| `miserc.toml` | early init: each class's layers (`[env_sets]`) |
-| `miserc.local.toml` | early init, untracked: the declared environment |
+| `config.toml` | always: the base, what every machine wants, the paseo pods included |
+| `config.<role>.toml` | that role: only what its machine has and no module holds |
+| `conf.d/<module>/mise.<module>.toml` | that module, when a set (or the declaration) lists it |
+| `conf.d/<module>/mise.<module>-<role>.toml` | a combination: the module changed for a role (`ai-paseo`), listed right after the module |
+| `config.local.toml` | always, last: untracked per-machine `[vars]` and the home network's firewall rule |
+| `miserc.toml` | early init: each role's set (`[env_sets]`), `auto_env = false` |
+| `miserc.local.toml` | early init, untracked: the declared role |
 
-- A `conf.d/` folder reads only `mise.toml`, `mise.local.toml`, `mise.<env>.toml` and `mise.<env>.local.toml`, one level deep. Relative sources resolve inside the folder and its tasks run there.
-- A folder's name says where it loads: a machine is named like its environment (`neko/`); a layer or a feature is its own environment, named like its folder and holding only `mise.<name>.toml` (`fish/`, `pod/`, `anki/`); a platform's folder is named after it and holds `mise.<platform>.toml` (`macos-defaults/mise.macos.toml`); a folder with only `mise.toml` loads everywhere (`ai/`, `proton-pass/`). A feature is listed in one machine's set, a layer in several. `test_conf_d_folder_names_say_where_they_load` holds the names to this. A feature gets its own folder when it has its own files, tasks or doctor checks, and its own environment when unapply has something of it to remove: macOS defaults stay a platform folder, because unapply never reverts a default.
-- A machine never names a feature's task or file: a feature's setup is its own `[bootstrap.hooks.final]` (`anki`), so the machine still loads without it. Its hook runs `mise -E {{ mise_env | join(sep=",") }} run ...`, because the hook's mise does not inherit the run's environment.
-- Renaming a folder moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.zshrc` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag: home-ops runs them.
-- `home/` holds the sources of the root configs (git, ssh, kube). A folder fragment never reaches into it.
-- Platform envs (`auto_env = true`): `macos`, `linux`, `unix`, `<os>-<arch>` are active by themselves, below explicit envs. `[tools]` and `[bootstrap.packages]` still take `os =` for an odd entry (neko's GUI apps keep it, so a stray `-E neko` on a Mac fails clean).
-- Layers and features never set the same key as each other, so their order cannot change the result. Hooks are the exception that holds anyway: same-named hooks accumulate.
+- **No platform environments.** `auto_env = false`, so `mise.macos.toml` loads only when a set lists the `macos` module, never because the machine is a Mac. A platform file inside a folder would load whatever the selection and escape that folder's `unapply`, and platform envs are left out of `mise_env`, so neither a template nor a profile variant could see them. Explicit, so mise 2027.6.0's new default changes nothing.
+- **OS and role differences live inside a module.** `os =` on a tool, package or `[bootstrap.files]` entry, `os()` in a template, a CPU check in a hook body (Rosetta); a dotfile's `variants = [{ profile = "<role>" }]` (the roles' fish snippets), `'<module>' in mise_env` in a template (`git`'s credential helper follows `git-fnox`, `ssh`'s IdentityAgent follows `ssh-agent`). Edits, hooks and vars a role changes go in a combination env.
+- A role and a module never share a name, a set starts with its role, and no two envs of a set set the same key, except a combination over its own module: their order cannot change the result. Hooks, login items and glob dotfile targets from different folders add up (`test_no_two_envs_of_a_set_set_the_same_key`, `test_roles_and_modules_are_the_only_kinds`).
+- A role never names a module's task or file. A module's setup is its own `[bootstrap.hooks.final]`, run after the role's `bootstrap` task: `mise -E {{ mise_env | join(sep=",") }} run <module>:<task>`, because the hook's mise does not inherit the run's environment.
+- A role's file holds no source files: what has files is a module. A role's own packages, env, vars and tasks stay in `config.<role>.toml`.
+- A `conf.d/` folder reads only `mise.toml`, `mise.local.toml`, `mise.<env>.toml` and `mise.<env>.local.toml`, one level deep; here, only `mise.<env>.toml`. Relative sources resolve inside the folder and its tasks run there.
+- Renaming a module moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.zshrc` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag, or a role: home-ops runs them and declares the role.
 
-## Remove a feature
+## Remove a module
 
-A feature is its own environment, so mise removes it alone. `mise bootstrap unapply` plans from the config with and without the named environments, so the feature's folder must still be on disk:
+Every module is its own environment, so mise removes it alone. `mise bootstrap unapply` plans from the config with and without the named environments, so the module's folder must still be on disk:
 
-1. Take the feature out of its set in `miserc.toml`, and merge that.
-2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <feature> --dry-run`, then without `--dry-run`. unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the Mac's resolver, for one).
-3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one feature. Tools stay installed until `mise prune`.
-4. Delete the folder and its lockfile in a later commit, once every machine that had the feature has run step 2.
+1. Take the module out of its set in `miserc.toml`, and merge that.
+2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <module> --dry-run`, then without `--dry-run`. unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the resolver, for one).
+3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one module. Tools stay installed until `mise prune`.
+4. Delete the folder and its lockfile in a later commit, once every machine that had the module has run step 2.
 
-unapply removes the feature's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the machine or another feature still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A feature's LaunchAgent (`miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
+unapply removes the module's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the role or another module still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A module's LaunchAgent (`ssh-agent`, `miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
 
-On a pod, step 2 cleans the volume; what the feature wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a feature or machine that stays is not this: give it a `mode = "absent"` entry (see `~/.kube/edge.yaml`).
+On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a module or role that stays is not this: give it a `mode = "absent"` entry (see `~/.kube/edge.yaml`).
 
 ## The minimum version
 
-`min_version = { hard = "2026.11.1" }` in `config.toml`: the first release that expands `[env_sets]`. An older mise loads a declared class without its layers, silently. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above it. On the Mac and CachyOS mise refuses to load the config below it and says so: `mise self-update`, or `mise run upgrade`. Do not raise it to a release less than a day old: self-update and mise-action both wait a day.
+`min_version = { hard = "2026.11.1" }` in `config.toml`: the first release that expands `[env_sets]`. An older mise loads a declared role without its modules, silently. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above it. On the Mac and CachyOS mise refuses to load the config below it and says so: `mise self-update`, or `mise run upgrade`. Do not raise it to a release less than a day old: self-update and mise-action both wait a day.
 
 ## Checks
 
-- `mise doctor project` runs the `[doctor.checks.*]`: `wiring`, `config-keys`, `file-modes`, `lockfiles`, `tasks`, `credential-perms`, plus each machine's own. `config-keys` exempts exactly three deprecations, `bootstrap.macos.defaults`, `defaults_entries` and `login_items`: mise 2026.11.8 deprecates them for `[bootstrap.settings.macos]`, which is experimental and unknown to the minimum version, so no file passes on both. `file-modes` skips `vendor/`, the skills submodule. Fields are `description`, `run`, `hint` and `depends`; the first three are Tera templates, so a literal `{{` needs `{% raw %}`. A check whose `depends` fails is blocked, not run. Add a check whenever a regression was caught by hand.
+- `mise doctor project` runs the `[doctor.checks.*]`: `wiring`, `config-keys`, `file-modes`, `lockfiles`, `tasks`, `credential-perms`, plus each module's own. `config-keys` exempts exactly three deprecations, `bootstrap.macos.defaults`, `defaults_entries` and `login_items`: mise 2026.11.8 deprecates them for `[bootstrap.settings.macos]`, which is experimental and unknown to the minimum version, so no file passes on both. `file-modes` skips `vendor/`, the skills submodule. Fields are `description`, `run`, `hint` and `depends`; the first three are Tera templates, so a literal `{{` needs `{% raw %}`. A check whose `depends` fails is blocked, not run. Add a check whenever a regression was caught by hand.
 - `mise config explain --file <f>` names every key and flags unknown and deprecated ones. mise only warns on an unknown key, so a typo is a silent no-op; doctor `config-keys` runs it over every committed config.
 - `mise tasks info <task>` renders a task without running it. CI does it for every task, hidden ones included.
 
 ## Lockfiles
 
-mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml` and env-less folder fragments), then one per env (`mise.macos.lock`, `mise.workstation.lock`, `mise.personal.lock`, `mise.neko.lock`, `mise.cachyos.lock`, `mise.paseo.lock`, `mise.fish.lock`, `mise.code-server.lock`, and the features' `mise.anki.lock`, `mise.obsidian.lock`, `mise.miroir-collector.lock`). Format version 3.
+mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.workstation.lock`, `mise.fish.lock`, `mise.bash.lock`, `mise.paseo.lock`, `mise.code-server.lock`, `mise.vscode.lock`, `mise.zen.lock`, `mise.anki.lock`, `mise.obsidian.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. An env without tools has none. Format version 3.
 
-- Each env lockfile lists only the platforms that env runs on: `macos` and `personal` macos-arm64, `cachyos` and `paseo` linux-x64, `neko`, `anki`, `obsidian`, `fish` and `code-server` linux-x64 and arm64, `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
+- Each lockfile lists only the platforms its env runs on: `xremap`, `gaming`, `bash` linux-x64; `vscode`, `zen`, `anki`, `obsidian`, `fish` and `code-server` linux-x64 and arm64; `workstation` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
 - A new env's lockfile gets mise's common platform set. When tools move to a new env, move their entries into its lockfile by hand first, so `mise lock --global` keeps their platforms, then check it changes nothing.
 - Dependency sidecars live in `locks/`. Commit the paths `mise lock --global --sidecars` prints, with the lockfiles.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
@@ -119,7 +118,7 @@ Each of these was checked against mise and has bitten this repo once.
 - Task fields (`dir`, `run`, `env`) are Tera templates, comments included: a malformed `{{ }}` in a `#` comment fails the task.
 - Templated: task fields, dotfile content (`mode = "template"`), `[bootstrap.files]` content with `template = true`, launchd and systemd values, hook commands, `[shell_alias]`, doctor fields. Literal: every key (so a `[bootstrap.files]` path cannot come from a secret), dotfile `source`, package specs, macOS defaults.
 - Inline task and hook bodies run under `sh -o errexit`: an assignment from a failing command substitution ends the body there. End it with `|| true` when empty is an answer.
-- A machine's `[tasks.bootstrap]`, run last by `mise bootstrap`, is a sequential `run = [{ task = "..." }]` list of small tasks with `skip_if` guards; internal ones are `hide = true`. Bodies longer than a few lines are scripts in the folder's `tasks/` (`run = "sh tasks/x.sh"`, committed non-executable). `bin/` holds only what goes in `~/.local/bin`.
+- A role's `[tasks.bootstrap]`, run last by `mise bootstrap` before the modules' `final` hooks, is a sequential `run = [{ task = "..." }]` list of small tasks with `skip_if` guards; internal ones are `hide = true`. Bodies longer than a few lines are scripts in the module's `tasks/` (`run = "sh tasks/x.sh"`, committed non-executable). `bin/` holds only what goes in `~/.local/bin`.
 - Task arguments need a `usage` spec: without one, `mise run t foo` appends `foo` to the last line of a multi-line script. With one, it is `{{ usage.x }}` (`--dry-run` is `usage.dry_run`). A nested `mise run` keeps the terminal, so `diff` calling `apply --dry-run` still lets `pass-cli login` prompt.
 - Same-named hooks accumulate across configs; same-named tasks override.
 - `{{ config_root }}` in a folder fragment is the folder, doctor checks included. Task templates are the exception: they render in the extending task's project, hence `mise_config_dir` in `proton-pass`.
@@ -152,12 +151,14 @@ Each of these was checked against mise and has bitten this repo once.
 | `bootstrap --update` on a branch, or any pull | Nothing here follows a branch. A person updates the Mac's or CachyOS's clone with git; on the pods `--update` moves the checkout to home-ops' `DOTFILES_REF`, `master`. |
 | `--adopt` (clone into `~/.config/mise`) | Runs bootstrap without fnox and moves the checkout off `~/.dotfiles`. |
 | `mode = "track"`, `mise dot track ~/.config/mise` | A second history over files the git checkout already is, without a rendering step, so rendered secrets would enter it. |
-| An extra env as a toggle (`env = ["personal", "x"]`) | `MISE_ENV` order is last-wins, so `["x", "personal"]` silently picks the other. A per-machine choice is a saved var (`mise vars`) instead. |
-| `[bootstrap.secrets]` for the shared templates | A missing secret aborts the whole bootstrap, and a fresh neko volume is provisioned without secrets on purpose ([neko](../conf.d/neko/README.md)). It is used only where an empty value would break something: the Mac's resolver and collector config. |
+| An env that overrides another as a toggle | `MISE_ENV` order is last-wins, so the order of a list would silently pick the value. Modules never set each other's keys; a per-machine choice is a saved var (`mise vars`) or a combination env. |
+| Platform envs (`auto_env = true`) | Their files load on every machine of that OS, whatever its set, escape a module's `unapply`, and are absent from `mise_env`. The OS is an `os =` on an entry instead. |
+| A conf.d folder per machine | A machine is a bundle of topics; a module per topic lets a role take or drop one, and `unapply` remove it. |
+| `[bootstrap.secrets]` for the shared templates | A missing secret aborts the whole bootstrap, and a fresh neko volume is provisioned without secrets on purpose ([neko](roles/neko.md)). It is used only where an empty value would break something: the resolver (`k8s-dns`) and the collector's config. |
 | `remove_empty = true` on a secret-gated template | A dead session would delete `~/.ssh/config` instead of blanking it. |
 | `mode = "fnox"` for kubeconfigs and WireGuard | fnox keeps such files in its global config, and none is kept on purpose: it would load under every agent wrapper. |
 | Task caching | Provisioning depends on machine state that file timestamps cannot vouch for. |
-| Dotfile groups | They group files by directory tree, not config by machine; folder names already do that. |
+| Dotfile groups | They group files by directory tree, not config by role; modules already do that. |
 | `mise bootstrap plan` | Leaves out dotfiles, tools, hooks, repos and defaults, so the full dry run stays. |
-| Unprefixed `[bootstrap.packages]` keys | Each class has one package manager and its own file; the prefix costs nothing. |
+| Unprefixed `[bootstrap.packages]` keys | A module names its package manager; the prefix costs nothing. |
 | chezmoi | Replaced by mise. Never run `chezmoi apply`. |

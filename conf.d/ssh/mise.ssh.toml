@@ -1,0 +1,7 @@
+# Module `ssh`: ~/.ssh/config, every role. IdentityAgent only with the
+# `ssh-agent` module.
+
+[dotfiles]
+"~/.ssh/config" = { source = "config.tmpl", mode = "template", permissions = "0600" }
+# Permissions-only: fixes the mode if the path exists, never creates it.
+"~/.ssh" = { permissions = "0700" }

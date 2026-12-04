@@ -1,4 +1,4 @@
-# The fish layer's prompt, the p10k stand-in. starship is a single static
+# The fish module's prompt, the p10k stand-in. starship is a single static
 # binary mise installs into ~/.local/share/mise, so it survives pod rolls.
 # Glyphs need a Nerd Font (MesloLGS NF) in whatever draws the terminal.
 

@@ -1,0 +1,17 @@
+# Module `sshd`: the ssh server, and a firewall that lets only the home network
+# reach it. The network's own rule is in the untracked config.local.toml
+# (config.local.toml.example): an address range is never committed, and a
+# firewall rule's `source` takes no template.
+
+# Shipped but not enabled by default.
+[bootstrap.services.sshd]
+state = "running"
+enabled = true
+
+# CachyOS's ufw denies all inbound with no allow rules, so clients time out
+# until config.local.toml adds the home network.
+[bootstrap.linux.firewall]
+backend = "ufw"
+state = "enabled"
+default_incoming = "deny"
+default_outgoing = "allow"

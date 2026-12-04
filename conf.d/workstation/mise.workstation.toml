@@ -1,0 +1,60 @@
+# Module `workstation`: machines a person works at (personal, neko, cachyos,
+# code-server), not the paseo agent host. Credentialed CLIs, fnox-backed
+# provisioning and kubeconfigs: everything that assumes a Proton Pass session.
+
+[vars]
+kubeconfig_main = "{{ get_env(name='KUBECONFIG_MAIN', default='') }}"
+
+[tools]
+aws-cli = "latest"
+bitwarden-secrets-manager = "latest"
+"npm:@metabase/cli" = "latest"
+
+[env]
+PASS_LOG_LEVEL = "error"
+# No ~/.kube/config in the list: a stale hand-written one could win a context-name collision.
+KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml"
+
+[shell_alias]
+dfa = "mise run apply"
+
+[dotfiles]
+"~/.kube/main.yaml" = { source = "kube/main.yaml.tmpl", mode = "template", permissions = "0600" }
+# The edge cluster is reached with talosctl only. Drop once every workstation has applied this.
+"~/.kube/edge.yaml" = { mode = "absent" }
+# Permissions-only: fixes the mode if the path exists, never creates it.
+"~/.kube" = { permissions = "0700" }
+
+# ── Tasks ───────────────────────────────────────────────────────────────────
+# home-ops runs `apply --unattended`: keep the name and flags.
+[tasks.apply]
+description = "Provision this machine (packages, dotfiles, tools, settings) with secrets"
+usage = '''
+flag "--dry-run" help="Only show what would change"
+flag "--upgrade" help="Update mise, then upgrade packages and tools as well"
+flag "--unattended" help="A pod start: no prompt; without a session, apply what needs no secret"
+'''
+dir = "{{ vars.repo }}"
+# No `tools =`: they would be locked again here, dirtying a pod's checkout.
+run = "sh scripts/apply{% if usage.dry_run %} --dry-run{% endif %}{% if usage.upgrade %} --upgrade{% endif %}{% if usage.unattended %} --unattended{% endif %}"
+
+[tasks.diff]
+description = "Preview what apply would change"
+run = "mise run apply --dry-run"
+
+# `latest` tools move: commit the lockfile changes afterwards.
+[tasks.upgrade]
+description = "Update mise, then apply with packages and tools upgraded"
+run = "mise run apply --upgrade"
+
+# Pushes as the owner, so it lives in this module on purpose: Paseo pods never
+# load `workstation`, and scripts/land also refuses to run when /etc/paseo
+# exists.
+[tasks.land]
+description = "Apply bot-tintin's workflow patch from a PR comment and push it as yourself"
+usage = '''
+arg "<pr>" help="PR number"
+flag "--repo <repo>" help="OWNER/NAME; default: the current directory's repository"
+'''
+# No dir: the cwd is the repository `land` defaults to.
+run = 'exec "{{ vars.repo }}/scripts/land" {{ usage.pr | quote }}{% if usage.repo %} --repo {{ usage.repo | quote }}{% endif %}'

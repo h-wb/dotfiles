@@ -1,0 +1,19 @@
+# Module `ssh-agent`: Proton Pass as the ssh agent, kept running by launchd.
+# The `ssh` module's config points IdentityAgent here when this is selected.
+
+[env]
+SSH_AUTH_SOCK = "{{ env.HOME }}/.ssh/proton-pass-agent.sock"
+
+[bootstrap.macos.launchd.agents.pass-cli-ssh-agent]
+program = "~/.local/bin/mise"
+args = ["exec", "--", "pass-cli", "ssh-agent", "start"]
+environment = { MISE_EXEC_AUTO_INSTALL = "false", PASS_LOG_LEVEL = "error" }
+stdout_path = "~/.ssh/proton-pass-agent.log"
+stderr_path = "~/.ssh/proton-pass-agent.log"
+run_at_load = true
+keep_alive = true
+
+[doctor.checks.proton-pass-ssh-agent]
+description = "the Proton Pass SSH agent is reachable and has a key loaded"
+run = "ssh-add -l >/dev/null 2>&1"
+hint = "check the pass-cli login and ~/.ssh/proton-pass-agent.log"

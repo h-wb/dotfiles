@@ -1,0 +1,16 @@
+# Module `proton-pass`, every role: the named-session login task other repos
+# extend (README.md).
+
+# lock: every task extending this template takes it, so two agents never clear
+# and rebuild a session under each other.
+[task_templates.proton-login]
+lock = "proton-pass-login"
+usage = '''
+arg "[session]" help="Session name; defaults to the task's PROTON_PASS_LOGIN_SESSION"
+'''
+run = "sh {{ mise_config_dir | quote }}/conf.d/proton-pass/tasks/login.sh"
+
+[tasks."proton:login"]
+extends = "proton-login"
+description = "Authenticate a named Proton Pass session (macOS Keychain or pod token)"
+quiet = true

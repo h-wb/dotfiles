@@ -14,14 +14,30 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 MISE = Path(os.environ.get("MISE_TEST_BIN") or shutil.which("mise")).resolve()
-# Each machine class and the layers it loads: miserc.toml is the only list.
-LAYERS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
-# The features (anki, obsidian, miroir-collector): each a conf.d folder named like its
-# env, holding only `mise.<name>.toml`, picked by one machine's set. An env
-# several sets share is a layer (fish, pod).
-FEATURES = {p.parent.name for p in (ROOT / "conf.d").glob("*/mise.*.toml")
-            if p.name == f"mise.{p.parent.name}.toml" and p.parent.name not in LAYERS
-            and sum(p.parent.name in layers for layers in LAYERS.values()) == 1}
+# Each role and the modules it takes: miserc.toml is the only list. A role is
+# config.<role>.toml, a module conf.d/<module>/mise.<module>.toml.
+SETS = tomllib.loads((ROOT / "miserc.toml").read_text())["env_sets"]
+ROLES = set(SETS)
+MODULES = {p.name for p in (ROOT / "conf.d").iterdir() if p.is_dir()}
+# A combination env, `<module>-<role-ish>` in its module's folder, follows its
+# module in a set and is the one env that may override it (ai-paseo).
+COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").glob("*/mise.*.toml")
+                if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
+# Modules a machine declares after its set, never in one (home-ops' pods).
+EXTRA_MODULES = {"paseo-overlay"}
+
+
+def module_file(env):
+    folder = COMBINATIONS.get(env, env)
+    return f"conf.d/{folder}/mise.{env}.toml"
+
+
+def leaf_keys(table, prefix=()):
+    for key, value in table.items():
+        if isinstance(value, dict):
+            yield from leaf_keys(value, prefix + (key,))
+        else:
+            yield prefix + (key,)
 
 
 class SetupTests(unittest.TestCase):
@@ -84,8 +100,8 @@ self-update) exit "${TEST_UPDATE_EXIT:-0}" ;;
 bootstrap) exit "${TEST_BOOTSTRAP_EXIT:-0}" ;;
 config)
   case "${MISE_ENV:-$(cat "$HOME/.dotfiles/miserc.local.toml" 2>/dev/null)}" in
-  *paseo*) echo "$HOME/.dotfiles/conf.d/paseo/mise.paseo.toml" ;;
-  *) echo "$HOME/.dotfiles/config.workstation.toml" ;;
+  *paseo*) echo "$HOME/.dotfiles/config.paseo.toml" ;;
+  *) echo "$HOME/.dotfiles/conf.d/workstation/mise.workstation.toml" ;;
   esac ;;
 which) exit 1 ;;
 exec)
@@ -96,56 +112,75 @@ exec)
 esac
 ''')
 
-    def test_machine_configs_and_tasks(self):
-        for machine, layers in LAYERS.items():
-            with self.subTest(machine=machine):
-                self.select(machine)
-                configs = self.mise("config").stdout
-                for other in LAYERS:
-                    self.assertEqual(f".{other}.toml" in configs, other == machine)
-                for layer in ("workstation", "pod", "fish"):
-                    self.assertEqual(f".{layer}.toml" in configs, layer in layers, layer)
-                for feature in FEATURES:
-                    self.assertEqual(f"conf.d/{feature}/mise.{feature}.toml" in configs,
-                                     feature in layers, feature)
+    def test_each_role_loads_its_file_and_its_modules_only(self):
+        for role, envs in SETS.items():
+            with self.subTest(role=role):
+                self.select(role)
+                configs = {line.split()[0].replace("~/.dotfiles/", "")
+                           for line in self.mise("config").stdout.splitlines()}
+                expected = {"config.toml", f"config.{role}.toml"} | {
+                    module_file(env) for env in envs if env != role}
+                self.assertEqual(configs, expected)
                 self.mise("tasks", "validate", "--errors-only")
                 for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
                     self.mise("tasks", "info", line.split()[0])
 
-    # The envs each machine's (or platform's) own folders may use; `personal`
-    # is the MacBook, `macos` any Mac.
-    MACHINE_ENVS = {"macos": {"macos", "macos-arm64"}, "personal": {"personal"}, "neko": {"neko"},
-                    "cachyos": {"cachyos"}, "paseo": {"paseo", "paseo-overlay"},
-                    "code-server": {"code-server"}}
-
-    def test_conf_d_folder_names_say_where_they_load(self):
-        # A machine's folder is named after it (`neko`, `macos`) and uses only
-        # its envs. A feature's folder is its env (`anki/mise.anki.toml`), listed
-        # in a set, so `mise bootstrap unapply <feature>` removes it alone. Any
-        # other folder loads everywhere (`ai`) or is a layer (`fish`), and
-        # carries no machine's name.
-        self.assertTrue(FEATURES)
-        for folder in sorted(p for p in (ROOT / "conf.d").iterdir() if p.is_dir()):
-            with self.subTest(folder=folder.name):
-                files = [f.name for f in folder.glob("mise*.toml") if not f.name.endswith(".local.toml")]
-                self.assertTrue(files, "not a fragment: no mise.toml or mise.<env>.toml")
-                envs = {name.split(".")[1] if name.count(".") == 2 else "" for name in files}
-                if folder.name in FEATURES:
-                    self.assertEqual(envs, {folder.name}, "a feature loads under its own env only")
-                    # Its own env is for unapply, which removes only these:
-                    # macOS defaults or packages alone stay a platform folder.
-                    config = tomllib.loads((folder / f"mise.{folder.name}.toml").read_text())
-                    removable = set(config.get("bootstrap", {})) & {"files", "directories", "services"}
-                    self.assertTrue(removable or "dotfiles" in config, "nothing for unapply to remove")
-                    continue
-                owners = [m for m, own in self.MACHINE_ENVS.items() if envs <= own]
-                named = [m for m in self.MACHINE_ENVS
-                         if folder.name == m or folder.name.startswith(m + "-")]
-                self.assertEqual(owners, named, f"loads for {sorted(envs)}")
-                self.assertFalse(envs & FEATURES, "a feature's env outside its folder")
-        # Machines are folders, so the root holds only the shared layers.
+    def test_roles_and_modules_are_the_only_kinds(self):
+        # The root holds the base and one file per role; conf.d holds modules,
+        # each its own env (`mise.<module>.toml`) plus its combinations. No
+        # folder loads without a selection: no mise.toml, no platform file.
         self.assertEqual({p.name for p in ROOT.glob("config*.toml")} - {"config.local.toml"},
-                         {"config.toml", "config.workstation.toml"})
+                         {"config.toml"} | {f"config.{role}.toml" for role in ROLES})
+        self.assertFalse(ROLES & MODULES, "a role and a module never share a name")
+        for folder in sorted(ROOT / "conf.d" / name for name in MODULES):
+            with self.subTest(module=folder.name):
+                files = {f.name for f in folder.glob("mise*.toml") if not f.name.endswith(".local.toml")}
+                self.assertIn(f"mise.{folder.name}.toml", files)
+                for name in files - {f"mise.{folder.name}.toml"}:
+                    self.assertTrue(name.startswith(f"mise.{folder.name}-"), name)
+                listed = any(folder.name in envs for envs in SETS.values())
+                self.assertTrue(listed or folder.name in EXTRA_MODULES, "in no set")
+        for role, envs in SETS.items():
+            with self.subTest(set=role):
+                self.assertEqual(envs[0], role, "a set starts with its role")
+                self.assertEqual(len(envs), len(set(envs)))
+                for env in envs[1:]:
+                    self.assertTrue(env in MODULES or env in COMBINATIONS, env)
+                    if env in COMBINATIONS:
+                        self.assertIn(COMBINATIONS[env], envs[:envs.index(env)], f"{env} before its module")
+
+    def test_no_two_envs_of_a_set_set_the_same_key(self):
+        # So the order in a set cannot change the result. Hooks and login items
+        # accumulate, and a combination overrides its own module on purpose.
+        def keys(env):
+            path = f"config.{env}.toml" if env in ROLES else module_file(env)
+            table = tomllib.loads((ROOT / path).read_text())
+            table.get("bootstrap", {}).pop("hooks", None)
+            # Login items add up across files too.
+            table.get("bootstrap", {}).get("settings", {}).get("macos", {}).pop("login_items", None)
+            return set(leaf_keys(table))
+        for role, envs in SETS.items():
+            seen = {}
+            for env in envs:
+                for key in keys(env):
+                    if key[0] == "dotfiles" and key[1].endswith("/*"):
+                        continue  # glob targets from different folders add up (skills)
+                    other = seen.setdefault(key, env)
+                    if other != env and COMBINATIONS.get(env) != other:
+                        self.fail(f"{role}: {'.'.join(key)} in both {other} and {env}")
+
+    def test_no_private_address_is_committed(self):
+        # The repo is public (AGENTS.md): a home range once sat in the firewall
+        # rule, now in config.local.toml. Tests use made-up values.
+        import re
+        private = re.compile(r"\b(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)")
+        skip = {".git", "vendor", "locks", "tests", "__pycache__"}
+        for path in ROOT.rglob("*"):
+            rel = path.relative_to(ROOT)
+            if not path.is_file() or skip & set(rel.parts) or path.suffix == ".lock" or ".local." in path.name:
+                continue
+            with self.subTest(file=str(rel)):
+                self.assertIsNone(private.search(path.read_text(errors="ignore")))
 
     def test_lockfiles_and_sidecars(self):
         self.mise("install", "--locked", "--dry-run", "npm:chrome-devtools-mcp")
@@ -179,7 +214,7 @@ esac
         checks = self.doctor()
         for check in ("wiring", "config-keys", "file-modes", "tasks"):
             self.assertEqual(checks[check], "pass", checks)
-        bad = self.repo / "conf.d/paseo/mise.inactive.toml"
+        bad = self.repo / "conf.d/bash/mise.inactive.toml"
         for content in ('[broken', '[settings]\nnot_a_mise_setting = true\n'):
             bad.write_text(content)
             self.assertEqual(self.doctor()["config-keys"], "fail")
@@ -198,7 +233,7 @@ esac
         self.fake("fnox", 'printf "%s\\n" "$*" > "$HOME/fnox.calls"')
         minimal = self.home / "minimal"
         minimal.mkdir()
-        source = (self.repo / "config.workstation.toml").read_text()
+        source = (self.repo / "conf.d/workstation/mise.workstation.toml").read_text()
         (minimal / "config.toml").write_text(
             '[vars]\nrepo = ' + json.dumps(str(self.repo)) + '\n' +
             source[source.index("[tasks.apply]"):])
@@ -208,8 +243,7 @@ esac
         self.assertIn("bootstrap --dry-run --upgrade", (self.home / "fnox.calls").read_text())
 
     RESOLVER = "/etc/resolver/k8s-gateway"
-    MACBOOK = "conf.d/personal/mise.personal.toml"
-    DNS_SECTION = "# ── Cluster DNS "
+    K8S_DNS = "conf.d/k8s-dns/mise.k8s-dns.toml"
     DNS_SECRETS = {"SECRET_DOMAIN": "example.test", "K8S_GATEWAY_IP": "10.1.1.1"}
 
     def sandbox_resolver(self):
@@ -217,7 +251,7 @@ esac
         # make sure no declared file is left that an apply would write for real.
         self.select("personal")
         out = self.home / "resolver"
-        config = self.repo / self.MACBOOK
+        config = self.repo / self.K8S_DNS
         text = config.read_text()
         self.assertEqual(text.count(f'[bootstrap.files."{self.RESOLVER}"]'), 1)
         config.write_text(text.replace(f'[bootstrap.files."{self.RESOLVER}"]', f'[bootstrap.files."{out}"]')
@@ -229,18 +263,15 @@ esac
         return out
 
     def drop_resolver(self):
-        # Cut the Cluster DNS section, the file's last, so an apply cannot
-        # write the real /etc/resolver entry.
-        config = self.repo / self.MACBOOK
-        text = config.read_text()
-        self.assertEqual(text.count(self.DNS_SECTION), 1)
-        config.write_text(text[:text.index(self.DNS_SECTION)])
-        self.assertNotIn(self.RESOLVER, config.read_text())
+        # Drop the k8s-dns module, so an apply cannot write the real
+        # /etc/resolver entry.
+        (self.repo / self.K8S_DNS).unlink()
+        self.assertNotIn(self.RESOLVER, self.mise("bootstrap", "files", "status", "--json").stdout)
 
     def test_k8s_dns_resolver_takes_zone_and_nameserver_from_secrets(self):
         # The zone is never committed: the file carries it as `domain`, and is
         # not named after it.
-        config = tomllib.loads((ROOT / self.MACBOOK).read_text())
+        config = tomllib.loads((ROOT / self.K8S_DNS).read_text())
         self.assertEqual(list(config["bootstrap"]["files"]), [self.RESOLVER])
         self.assertEqual(config["bootstrap"]["secrets"],
                          {"k8s_dns_zone": "SECRET_DOMAIN", "k8s_gateway_ip": "K8S_GATEWAY_IP"})
@@ -462,8 +493,8 @@ echo 'collector ran'
         self.assertEqual("", head[0], path)
         return dict(line.split(": ", 1) for line in head[1].splitlines())
 
-    TAKES = {"conf.d/ai/mise.toml": "core",  # every machine and pod
-             "conf.d/paseo/mise.paseo.toml": "workshop"}  # the pods also
+    TAKES = {"conf.d/ai/mise.ai.toml": "core",  # every machine and pod
+             "config.paseo.toml": "workshop"}  # the pods also
 
     def group(self, name, root=None):
         return sorted(p.name for p in ((root or self.repo) / "vendor/skills/groups" / name).iterdir())
@@ -476,7 +507,8 @@ echo 'collector ran'
             entries = {target: entry for target, entry in
                        tomllib.loads((ROOT / config).read_text())["dotfiles"].items()
                        if "/skills" in target}
-            expected = {f"~/{folder}/*": {"source": f"../../vendor/skills/groups/{group}/*",
+            up = "../../" if config.startswith("conf.d/") else ""
+            expected = {f"~/{folder}/*": {"source": f"{up}vendor/skills/groups/{group}/*",
                                           "mode": "symlink"}
                         for folder in self.SKILL_DIRS}
             self.assertEqual(expected, entries, config)
@@ -517,7 +549,7 @@ echo 'collector ran'
 
     def test_paseo_skills_reach_the_pods_only(self):
         core, workshop = (self.group(g) for g in self.TAKES.values())
-        (self.repo / "miserc.local.toml").write_text('env = ["workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
         self.apply_ai()
         self.assert_skills(core, absent=workshop)
         self.select("paseo")
@@ -578,7 +610,7 @@ echo 'collector ran'
 
     def test_ai_workstation_configs_reference_the_key_by_name(self):
         # `workstation` without a class.
-        (self.repo / "miserc.local.toml").write_text('env = ["workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
         target = self.home / ".claude/.claude.json"
         target.parent.mkdir()
         before = {"oauthAccount": {"email": "x@y.z"},
@@ -623,22 +655,25 @@ echo 'collector ran'
             "api_key_header": "x-api-key", "api_key_format": "{token}"})
         self.assertFalse((self.home / ".claude.json").exists())
 
-    def test_tn1_ssh_uses_proton_pass_agent_on_macos_only(self):
-        self.select("personal" if sys.platform == "darwin" else "workstation")
-        target = self.home / ".ssh/config"
-        self.mise("bootstrap", "dotfiles", "apply", "--yes", str(target), env={
-            **self.env, "SSH_TRUENAS_HOST": "tn.example", "SSH_TRUENAS_USER": "someone",
-        })
-        env = {**self.env, "SSH_AUTH_SOCK": str(self.home / "other-agent.sock")}
-        result = self.run_cmd("ssh", "-G", "-F", str(target), "TN1", env=env)
-        config = dict(line.split(" ", 1) for line in result.stdout.splitlines())
-        self.assertEqual(config["hostname"], "tn.example")
-        self.assertEqual(config["user"], "someone")
-        if sys.platform == "darwin":
-            self.assertEqual(os.path.expanduser(config["identityagent"]),
-                             str(Path.home() / ".ssh/proton-pass-agent.sock"))
-        else:
-            self.assertNotIn("identityagent", config)
+    def test_tn1_ssh_uses_proton_pass_agent_with_the_ssh_agent_module(self):
+        # IdentityAgent follows the ssh-agent module (the MacBook), not the OS.
+        for role, agent in (("personal", True), ("neko", False)):
+            with self.subTest(role=role):
+                self.select(role)
+                target = self.home / ".ssh/config"
+                self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force", str(target), env={
+                    **self.env, "SSH_TRUENAS_HOST": "tn.example", "SSH_TRUENAS_USER": "someone",
+                })
+                env = {**self.env, "SSH_AUTH_SOCK": str(self.home / "other-agent.sock")}
+                result = self.run_cmd("ssh", "-G", "-F", str(target), "TN1", env=env)
+                config = dict(line.split(" ", 1) for line in result.stdout.splitlines())
+                self.assertEqual(config["hostname"], "tn.example")
+                self.assertEqual(config["user"], "someone")
+                if agent:
+                    self.assertEqual(os.path.expanduser(config["identityagent"]),
+                                     str(Path.home() / ".ssh/proton-pass-agent.sock"))
+                else:
+                    self.assertNotIn("identityagent", config)
 
     def test_macos_doctor_checks_proton_pass_ssh_agent(self):
         check = "proton-pass-ssh-agent"
@@ -652,7 +687,7 @@ exit "$TEST_SSH_ADD_EXIT"
 ''')
         for status, expected in ((0, "pass"), (1, "fail"), (2, "fail")):
             with self.subTest(status=status):
-                result = self.mise("-E", "macos", "doctor", "project", "--json", ok=False, env={
+                result = self.mise("-E", "ssh-agent", "doctor", "project", "--json", ok=False, env={
                     **self.env, "SSH_AUTH_SOCK": str(self.home / "other-agent.sock"),
                     "TEST_SSH_ADD_EXIT": str(status),
                 })
@@ -664,7 +699,7 @@ exit "$TEST_SSH_ADD_EXIT"
                 self.assertNotIn("example-agent-message", result.stdout + result.stderr)
 
     def test_workstation_opencode_litellm_profile(self):
-        (self.repo / "miserc.local.toml").write_text('env = ["workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
         profile = self.home / ".config/opencode/opencode.json"
         profile.parent.mkdir(parents=True)
         existing = {"providers": {"anthropic": {"settings": {"timeout": 60000}}}}
@@ -688,7 +723,7 @@ exit "$TEST_SSH_ADD_EXIT"
         # Pass during `apply`. Any render without it leaves the gateway and memini
         # servers out, and the merge keeps what the last apply wrote.
         self.assertIn("SECRET_DOMAIN", tomllib.loads((self.repo / "fnox.toml").read_text())["secrets"])
-        (self.repo / "miserc.local.toml").write_text('env = ["workstation"]\n')
+        (self.repo / "miserc.local.toml").write_text('env = ["ai", "ai-workstation"]\n')
         self.apply_ai()
         self.assertEqual({}, json.loads((self.home / ".claude/.claude.json").read_text()).get("mcpServers", {}))
         for path in (".codex/config.toml", ".vibe/config.toml"):
@@ -703,11 +738,11 @@ exit "$TEST_SSH_ADD_EXIT"
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
         # Each wrapper's fnox profile is its agent's scope var.
-        expected = {"conf.d/ai/mise.workstation.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
+        expected = {"conf.d/ai/mise.ai-workstation.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
         opencode = None
         for path, agents in expected.items():
             wrappers = tomllib.loads((self.repo / path).read_text())["wrappers"]
-            if path.endswith("mise.workstation.toml"):
+            if path.endswith("mise.ai-workstation.toml"):
                 opencode = wrappers.pop("opencode")
             self.assertEqual(set(wrappers), set(agents))
             for name, wrapper in wrappers.items():
@@ -722,7 +757,7 @@ exit "$TEST_SSH_ADD_EXIT"
             "--no-defaults", "--if-missing", "error", "--non-interactive", "exec", "--", "opencode",
         ]})
         # Pods take the key from their env: no wrapper outside workstations.
-        self.assertNotIn("wrappers", (self.repo / "conf.d/ai/mise.paseo.toml").read_text())
+        self.assertNotIn("wrappers", (self.repo / "conf.d/ai/mise.ai-paseo.toml").read_text())
 
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
         agents = tomllib.loads((self.repo / "conf.d/ai/fnox.toml").read_text())
@@ -742,7 +777,7 @@ exit "$TEST_SSH_ADD_EXIT"
             self.assertEqual(set(p["secrets"]), names, name)
         # Every scope an agent defaults to has a profile to run under.
         scopes = {v for k, v in tomllib.loads(
-            (self.repo / "conf.d/ai/mise.toml").read_text())["vars"].items() if k.endswith("_scope")}
+            (self.repo / "conf.d/ai/mise.ai.toml").read_text())["vars"].items() if k.endswith("_scope")}
         self.assertEqual(scopes, set(profiles) - {"opencode"})
         repo = tomllib.loads((self.repo / "fnox.toml").read_text())
         self.assertNotIn("MCP_API_KEY", repo["secrets"])
@@ -936,7 +971,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         self.assertNotIn("paseo-overlay", self.mise("config").stdout)
         (self.repo / "miserc.local.toml").write_text(
             'env = ["paseo", "paseo-overlay"]\n')
-        self.assertIn("conf.d/paseo/mise.paseo-overlay.toml", self.mise("config").stdout)
+        self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", self.mise("config").stdout)
 
     def test_a_feature_unapplies_alone(self):
         # `mise bootstrap unapply` plans from the config with and without the
@@ -960,29 +995,32 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         for path in others:
             self.assertTrue(path.is_symlink() or path.exists(), path)
 
-    def test_a_machine_needs_none_of_its_features(self):
-        # A machine's tasks never name a feature's: dropping a feature from its
-        # set leaves a config that validates, and the feature runs its own setup.
-        for machine in ("neko", "personal"):
-            with self.subTest(machine=machine):
-                kept = [name for name in LAYERS[machine] if name not in FEATURES]
-                self.assertNotEqual(kept, LAYERS[machine])
-                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps(kept) + "\n")
+    def test_a_role_needs_none_of_its_modules(self):
+        # A role's tasks never name a module's: each role alone validates, and a
+        # module with setup runs it from its own final hook.
+        for role in SETS:
+            with self.subTest(role=role):
+                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps([role]) + "\n")
                 self.mise("tasks", "validate", "--errors-only")
-                for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
-                    self.mise("tasks", "info", line.split()[0])
+        for module in sorted(MODULES):
+            config = tomllib.loads((ROOT / module_file(module)).read_text())
+            hook = config.get("bootstrap", {}).get("hooks", {}).get("final")
+            if hook is None:
+                continue
+            with self.subTest(module=module):
+                task = hook["run"].rsplit(" run ", 1)[1]
+                self.assertIn(task, config.get("tasks", {}))
         self.select("neko")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        self.assertIn("run anki:setup", hooks)
+        for task in ("anki:setup", "xfce:settings", "git-fnox:gh"):
+            self.assertIn(f"run {task}", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
         # Nothing is detected: a machine that declares nothing gets config.toml
-        # and the shared folders, whatever its paths, and the doctor says why.
+        # alone, whatever its platform or paths, and the doctor says why.
         (self.repo / "miserc.local.toml").unlink()
-        configs = self.mise("config").stdout
-        self.assertNotIn("config.workstation.toml", configs)
-        for layer in {name for layers in LAYERS.values() for name in layers} | set(LAYERS):
-            self.assertNotIn(f".{layer}.toml", configs, layer)
+        configs = [line.split()[0] for line in self.mise("config").stdout.splitlines()]
+        self.assertEqual(configs, ["~/.dotfiles/config.toml"])
         self.assertNotIn("is exists", (self.repo / "miserc.toml").read_text())
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
         report = self.mise("doctor", "project", "--json", ok=False).stdout
@@ -998,12 +1036,12 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         (self.repo / "config.local.toml").write_text(
             '[bootstrap.repos]\n"~/nowhere" = { url = "file:///does/not/exist.git" }\n')
         result = self.mise("bootstrap", "--save-env", "--yes", "--only", "repos", ok=False,
-                           env={**self.env, "MISE_ENV": "personal,fish"})
+                           env={**self.env, "MISE_ENV": "paseo,paseo-overlay"})
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(tomllib.loads(local.read_text()), {"env": ["personal", "fish"]})
+        self.assertEqual(tomllib.loads(local.read_text()), {"env": ["paseo", "paseo-overlay"]})
         configs = self.mise("config").stdout
-        self.assertIn("conf.d/personal/mise.personal.toml", configs)
-        self.assertIn("conf.d/fish/mise.fish.toml", configs)
+        self.assertIn("config.paseo.toml", configs)
+        self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", configs)
 
     URL = "https://github.com/h-wb/dotfiles.git"
 
@@ -1230,7 +1268,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
 
     def test_every_machine_gets_the_shared_repos(self):
         shared = {"home-ops", "dotfiles", "handbook", "miroir", "sento", "skills", "dawarich-regression"}
-        for machine in LAYERS:
+        for machine in SETS:
             with self.subTest(machine=machine):
                 self.select(machine)
                 out = self.mise("bootstrap", "--dry-run", "--only", "repos").stdout
@@ -1288,7 +1326,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
     def test_zsh_noninteractive_path(self):
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
-        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/macos/zsh/zshenv")
+        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/zshenv")
         result = self.run_cmd("zsh", "-c", "command -v mise; print -r -- $PATH",
                              env={**self.env, "PATH": "/usr/bin:/bin"})
         self.assertEqual(result.stdout.splitlines()[0], str(self.bin / "mise"))
@@ -1298,7 +1336,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         if not shutil.which("zsh"):
             self.skipTest("zsh is not installed")
         result = self.run_cmd("zsh", "-f", "-c", '''
-fpath=("$HOME/.dotfiles/conf.d/macos/zsh/config/completions" $fpath)
+fpath=("$HOME/.dotfiles/conf.d/zsh/config/completions" $fpath)
 autoload -Uz _mise
 BUFFER='mise ta'
 CURSOR=${#BUFFER}
