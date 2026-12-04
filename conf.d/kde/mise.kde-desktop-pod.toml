@@ -1,12 +1,42 @@
-# Combination `kde-desktop-pod`, after `kde`: the KDE settings only the neko pod
-# needs — its screen is re-encoded as video, so no compositing, no subpixel
-# rendering, never blank, never lock — plus Konsole as the terminal (the image
-# ships it; apt stays out of it because /usr is wiped at every pod roll).
+# Combination `kde-desktop-pod`, after `kde`: what only the neko pod's KDE
+# needs. The dotfiles live under the module's home/, mirroring their target
+# path; the settings are merge edits on Plasma's rc files (the `kde` module
+# documents the convention), so they apply in the dotfiles phase and Plasma
+# reads them at every roll — the pod's ~/.config is on the PVC. What is left
+# as a task is runtime-only: X blanking (xset; the pod's Xvfb has no config to
+# merge into) and one mime key a second merge on the same section cannot add
+# (entries on one target+section override, they do not stack).
 
 [dotfiles]
-"~/.local/share/konsole/Neko.profile"         = { source = "neko.profile", mode = "symlink" }
-"~/.local/share/konsole/DarkPlus.colorscheme" = { source = "DarkPlus.colorscheme", mode = "symlink" }
-"~/.config/fontconfig/fonts.conf"              = { source = "fonts.conf", mode = "symlink" }
+# Konsole as the terminal (the image ships it; apt stays out of it because
+# /usr is wiped at every pod roll) and the video-friendly font rendering: the
+# pod's desktop is re-encoded as video, and subpixel fuzz is what an encoder
+# wastes bitrate on.
+"~/.local/share/konsole/Neko.profile"         = { source = "home/.local/share/konsole/Neko.profile", mode = "symlink" }
+"~/.local/share/konsole/DarkPlus.colorscheme" = { source = "home/.local/share/konsole/DarkPlus.colorscheme", mode = "symlink" }
+"~/.config/fontconfig/fonts.conf"              = { source = "home/.config/fontconfig/fonts.conf", mode = "symlink" }
+
+# Sans 10 / MesloLGS NF 11, as on the other desktops.
+"~/.config/kdeglobals/General" = { source = "home/.config/kdeglobals/General", merge = true, format = "ini" }
+
+# Compositing is pure CPU cost when the "screen" is a gstreamer pipeline
+# (X11 only; a Wayland session ignores the key). One workspace: a pod that
+# rolls constantly should come back to a known desktop.
+"~/.config/kwinrc/Compositing" = { source = "home/.config/kwinrc/Compositing", merge = true, format = "ini" }
+"~/.config/kwinrc/Desktops"    = { source = "home/.config/kwinrc/Desktops", merge = true, format = "ini" }
+
+# Never blank, never lock: nobody sits at this screen; a blanked display just
+# streams black. (The X server's own blanking is the xset in the task below.)
+"~/.config/powerdevilrc/ACDisplay"         = { source = "home/.config/powerdevilrc/ACDisplay", merge = true, format = "ini" }
+"~/.config/powerdevilrc/BatteryDisplay"    = { source = "home/.config/powerdevilrc/BatteryDisplay", merge = true, format = "ini" }
+"~/.config/powerdevilrc/LowBatteryDisplay" = { source = "home/.config/powerdevilrc/LowBatteryDisplay", merge = true, format = "ini" }
+"~/.config/kscreenlockerrc/Daemon"         = { source = "home/.config/kscreenlockerrc/Daemon", merge = true, format = "ini" }
+
+# Keyboard repeat.
+"~/.config/kcminputrc/Keyboard" = { source = "home/.config/kcminputrc/Keyboard", merge = true, format = "ini" }
+
+# Konsole's default profile (the Neko.profile dotfile): fish as the shell.
+"~/.config/konsolerc/DesktopEntry" = { source = "home/.config/konsolerc/DesktopEntry", merge = true, format = "ini" }
 
 # gdbus, which kde:kwin-switcher calls on kglobalaccel — kde-full ships qdbus6
 # but not gdbus. apt, because /usr is wiped at every pod roll and the list is
@@ -14,18 +44,20 @@
 [bootstrap.packages]
 "apt:libglib2.0-bin" = "latest"
 
-# kwriteconfig6 needs no D-Bus (Plasma reads the keys at the next login), so
-# this also runs from a bare `kubectl exec`; only the KWin switcher call in
-# kde:kwin-switcher needs the session.
+# Runtime-only leftovers. No D-Bus, so this also runs from a bare
+# `kubectl exec`; only the KWin switcher call in kde:kwin-switcher needs the
+# session.
 [tasks."kde-desktop-pod:settings"]
-description = "Apply the neko pod's KDE settings (kwriteconfig6)"
+description = "The pod's runtime-only desktop bits (xset, one mime key)"
 hide = true
-skip_if = '! command -v kwriteconfig6 >/dev/null 2>&1'
-run = "sh tasks/kde-desktop-pod.sh"
+run = [
+  'command -v xset >/dev/null 2>&1 && xset s off || echo "[warn] could not disable X blanking"',
+  'command -v kwriteconfig6 >/dev/null 2>&1 && kwriteconfig6 --file mimeapps.list --group "Default Applications" --key text/plain code.desktop || true',
+]
 
 # The last step of `mise bootstrap`, after the role's `bootstrap` task and the
 # `kde` hook: a role never names a module's task. `-E`: the hook's mise does
 # not inherit the run's environment.
 [bootstrap.hooks.final]
-description = "Apply the pod's KDE settings (kde-desktop-pod:settings)"
+description = "Apply the pod's runtime desktop bits (kde-desktop-pod:settings)"
 run = 'mise -E {{ mise_env | join(sep=",") | quote }} run kde-desktop-pod:settings'

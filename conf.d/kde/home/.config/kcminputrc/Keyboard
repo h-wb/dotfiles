@@ -1,0 +1,4 @@
+[Keyboard]
+KeyRepeat=repeat
+RepeatDelay=200
+RepeatRate=40
