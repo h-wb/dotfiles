@@ -28,8 +28,8 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
-| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `macos-defaults`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [personal](docs/roles/personal.md) |
-| `neko` | an XFCE desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-neko`, plus `workstation`, `pod`, `fish`, `xfce`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
+| `personal` | the MacBook | `DOTFILES_ENV=personal install.sh`, once | the shared ones, `workstation`, `macos`, `zsh`, `ssh-agent`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [personal](docs/roles/personal.md) |
+| `neko` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones with `git-neko`, plus `workstation`, `pod`, `fish`, `kde` with `kde-neko`, `electron`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-neko` combination | [neko](docs/roles/neko.md) |
 | `cachyos` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=cachyos install.sh`, once | the shared ones, `workstation`, `fish`, `kde`, `xremap`, `gaming`, `projector`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/cachyos.md) |
 | `paseo` | the headless coding-agent pods | home-ops, `mise -E paseo,paseo-overlay bootstrap` | the shared ones, `ai-paseo`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/paseo.md) |
 | `code-server` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `workstation`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/code-server.md) |
@@ -59,8 +59,8 @@ conf.d/<module>/         a module: mise.<module>.toml and its files
   git/ ssh/ proton-pass/ ai/            every role
   workstation/ pod/ fish/               shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
-  macos/ macos-defaults/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
-  xfce/ electron/
+  macos/ zsh/ ssh-agent/ wireguard/ k8s-dns/ miroir-collector/
+  electron/
   kde/ xremap/ gaming/ projector/ sshd/
   bash/ paseo-overlay/ code-server-editor/
 docs/roles/              one page per role

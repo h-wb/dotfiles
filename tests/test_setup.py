@@ -1029,7 +1029,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
                 self.assertIn(task, config.get("tasks", {}))
         self.select("neko")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        for task in ("anki:setup", "xfce:settings"):
+        for task in ("anki:setup", "kde:setup", "kde-neko:settings"):
             self.assertIn(f"run {task}", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
