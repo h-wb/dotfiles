@@ -1,0 +1,25 @@
+# Module `projector`: Big Picture on the projector. Pin the session to HDMI-A-1
+# and force SDR Rec.709/D65 (its EDID claims HDR the 2080 Ti can't drive at
+# 4K60, and a bogus white point). Write-up: ~/gamescope-projector-setup.md on
+# the box.
+
+[dotfiles]
+"~/.config/systemd/user/gamescope-session.service.d/projector.conf" = { source = "gamescope-projector.conf", mode = "symlink" }
+"~/.config/gamescope/scripts/benq-projector.lua"                     = { source = "benq-projector.lua", mode = "symlink" }
+
+# systemd only notices a new or changed drop-in after a reload.
+[bootstrap.hooks.post-dotfiles]
+description = "Reload the systemd user manager"
+run = '''
+command -v systemctl >/dev/null 2>&1 || exit 0
+systemctl --user daemon-reload 2>/dev/null || true
+'''
+
+[doctor.checks.gamescope-projector]
+description = "the gamescope session still reads OUTPUT_CONNECTOR"
+hint = "a gamescope-session-cachyos update renamed it — grep /usr/lib/steamos/gamescope-session and update conf.d/projector/gamescope-projector.conf"
+run = '''
+f=/usr/lib/steamos/gamescope-session
+[ -f "$f" ] || { echo "$f missing — is gamescope-session-cachyos installed?"; exit 1; }
+grep -q OUTPUT_CONNECTOR "$f" || { echo "$f no longer mentions OUTPUT_CONNECTOR"; exit 1; }
+'''

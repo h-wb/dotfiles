@@ -1,0 +1,6 @@
+# Role `code-server`: the code-server pod (docs/roles/code-server.md). Only what
+# is about its image; its editor settings are the `code-server-editor` module.
+
+# The image has no fish, and a system package would not survive a roll.
+[tools]
+"github:fish-shell/fish-shell" = "4.9.3"

@@ -1,0 +1,25 @@
+# Module `kde`: KDE Plasma settings that differ from CachyOS's defaults, and
+# Cmd+Tab / Cmd+` for KWin's window switchers.
+
+[tasks."kde:setup"]
+description = "Apply the KDE settings and the KWin switchers"
+run = [{ task = "kde:settings" }, { task = "kde:kwin-switcher" }]
+
+[tasks."kde:settings"]
+description = "Apply KDE Plasma settings (kwriteconfig6)"
+hide = true
+skip_if = "! command -v kwriteconfig6 >/dev/null 2>&1"
+run = "sh tasks/kde.sh"
+
+[tasks."kde:kwin-switcher"]
+description = "Cmd+Tab / Cmd+` for KWin's window switchers (needs the Plasma session)"
+hide = true
+skip_if = "! command -v gdbus >/dev/null 2>&1"
+run = "sh tasks/kwin-switcher.sh"
+
+# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
+# never names a module's task. `-E`: the hook's mise does not inherit the run's
+# environment.
+[bootstrap.hooks.final]
+description = "Set up KDE (kde:setup)"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run kde:setup'

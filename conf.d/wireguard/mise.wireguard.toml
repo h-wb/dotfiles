@@ -1,0 +1,16 @@
+# Module `wireguard`: the home tunnel's config and the WireGuard app, from the
+# Mac App Store through mas.
+
+[vars]
+wg0_home_conf = "{{ get_env(name='WG0_HOME_CONF', default='') }}"
+
+[env]
+# The apply task passes this PATH to bootstrap so it can find the mas CLI.
+_.path = { path = "/opt/homebrew/bin", position = "append" }
+
+[bootstrap.packages]
+"brew:mas" = "latest"                  # Mac App Store CLI
+"mas:1451685025" = "latest"            # WireGuard
+
+[dotfiles]
+"~/.config/wireguard/wg0.home.conf" = { source = "wg0.home.conf.tmpl", mode = "template", permissions = "0600" }

@@ -1,0 +1,6 @@
+# Module `git`: ~/.config/git/config, every role. The identity vars are the
+# base's (config.toml) so a role can override them; the credential helper
+# follows the modules and roles in mise_env.
+
+[dotfiles]
+"~/.config/git/config" = { source = "config.tmpl", mode = "template" }

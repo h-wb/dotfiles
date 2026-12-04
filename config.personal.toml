@@ -1,0 +1,30 @@
+# Role `personal`: the MacBook. Only its own apps and login items; the rest is
+# the modules its set lists in miserc.toml (docs/roles/personal.md).
+
+[bootstrap.packages]
+"brew-cask:beeper" = "latest"
+"brew-cask:crossover" = "latest"       # Windows apps on macOS
+"brew-cask:iloader" = "latest"         # iOS sideloading
+"brew-cask:lm-studio" = "latest"       # local LLMs
+"brew-cask:nextcloud" = "latest"
+"brew-cask:plex" = "latest"
+"brew-cask:protonvpn" = "latest"
+"brew-cask:screenmemory" = "latest"    # screen activity recorder
+"brew-cask:steam" = "latest"
+"brew-cask:whatsapp" = "latest"
+
+[bootstrap.packages."macos-app:hooklink"]
+version = "4.0"
+url = "https://github.com/dsi-hub/HookLink/releases/download/v{{version}}/HookLink.zip"
+sha256 = "d3202709771f6da143b351d57c944221d49f073a6007432651c54f836b5efd6c"
+artifact = "HookLink.app"
+
+[bootstrap.packages."macos-app:nx2apple"]
+version = "1.5.0"
+url = "https://github.com/LNPANDY/NX2Apple/releases/download/v{{version}}/NX2Apple-macOS-arm64.zip"
+sha256 = "c7158130e434ef2afd3d90b02da1a248cf5d004c320d37b2ca4ec277d899fed1"
+artifact = "NX2Apple.app"
+os = "macos/arm64"
+
+[bootstrap.settings.macos.login_items]
+apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]

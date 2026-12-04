@@ -1,0 +1,19 @@
+# Module `xfce`: the neko desktop's terminal, default apps and XFCE settings.
+
+[dotfiles]
+"~/.config/xfce4/terminal/terminalrc" = { source = "terminalrc", mode = "symlink" }
+"~/.config/mimeapps.list"             = { source = "mimeapps.list", mode = "symlink" }
+
+# xfconfd is a session daemon: this only works from the autostart run, not a
+# bare `kubectl exec`, where it skips.
+[tasks."xfce:settings"]
+description = "Apply XFCE settings (xfconf) inside the neko desktop session"
+skip_if = '! command -v xfconf-query >/dev/null 2>&1 || { [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && ! xfconf-query -l >/dev/null 2>&1; }'
+run = "sh tasks/xfce.sh"
+
+# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
+# never names a module's task. `-E`: the hook's mise does not inherit the run's
+# environment.
+[bootstrap.hooks.final]
+description = "Apply the XFCE settings (xfce:settings)"
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run xfce:settings'

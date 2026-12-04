@@ -1,0 +1,7 @@
+# Module `code-server-editor`: code-server's machine settings, its terminal
+# running fish by its install path.
+
+[dotfiles]
+# Fish by its install path, not the shim: a shim exits 1 in a folder whose mise
+# config errors, leaving no terminal. Machine scope: User is the settings UI's.
+"~/.local/share/code-server/Machine/settings.json" = { source = "settings.json.tmpl", mode = "template" }
