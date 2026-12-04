@@ -30,7 +30,7 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 
 ## Rules that are easy to break
 
-- No custom script where mise has the feature: a tool is a `[tools]` line, a package a `[bootstrap.packages]` entry, a service a launchd or systemd entry, a step a mise task. A body longer than a few lines goes in the module's `tasks/`; `bin/` only holds what belongs in `~/.local/bin`.
+- No custom script where mise has the feature: a tool is a `[tools]` line, a package a `[bootstrap.packages]` entry, a service a launchd or systemd entry, a step a mise task. A task's body is its inline multi-line `run`, so a module stays one file; `tasks/` holds only scripts the tests drive directly (`conf.d/ai/tasks/sync-skills.sh`); `bin/` only holds what belongs in `~/.local/bin`.
 - No per-role apply. `config.toml` holds only what every machine wants; a machine is its role plus the modules its set lists. A role never names a module's task: a module runs its setup from its own `final` hook.
 - Configuration is rendered from templates, defined once. Templates read `{{ vars.x }}` and never name a source; each var defaults to the process environment. Agent configuration is written once in `conf.d/ai/` and rendered per scope. Never edit a rendered file to fix it.
 - Secrets go through fnox and Proton Pass. Every fnox call that provisions is `fnox --if-missing error exec` (a global flag, before the subcommand): with the default `warn`, a dead session renders every secret-gated file empty over the good copy. Never `remove_empty = true` on such a template, and no `[bootstrap.secrets]` for shared templates. Repos log in by extending the `proton-login` template, never with their own script ([proton-pass](conf.d/proton-pass/README.md)).
