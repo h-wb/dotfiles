@@ -5,6 +5,10 @@
 set -u
 k() { kwriteconfig6 "$@" || echo "[warn] kwriteconfig6 $*"; }
 
+# Reap links a removed module left behind (xfce's terminalrc): they point into
+# the mise config dir but no longer exist there, and mise does not remove them.
+find "$HOME/.config" -xtype l -lname "$HOME/.config/mise/*" -delete 2>/dev/null || true
+
 # ── Fonts ──────────────────────────────────────────────────────────────────
 # Sans 10 / MesloLGS NF 11, as on the other desktops. Rendering (slight
 # hinting, no subpixel) comes from the fonts.conf dotfile: the desktop is
@@ -27,8 +31,8 @@ for p in AC Battery LowBattery; do
 done
 k --file kscreenlockerrc --group Daemon --key Autolock false
 k --file kscreenlockerrc --group Daemon --key LockOnResume false
-# xset the X server itself.
-command -v xset >/dev/null 2>&1 && xset s off -dpms || echo "[warn] could not disable X blanking"
+# xset the X server itself (no -dpms: the pod's Xvfb has no DPMS extension).
+command -v xset >/dev/null 2>&1 && xset s off || echo "[warn] could not disable X blanking"
 
 # ── Keyboard ───────────────────────────────────────────────────────────────
 k --file kcminputrc --group Keyboard --key KeyRepeat repeat

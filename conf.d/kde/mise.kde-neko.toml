@@ -8,6 +8,12 @@
 "~/.local/share/konsole/DarkPlus.colorscheme" = { source = "DarkPlus.colorscheme", mode = "symlink" }
 "~/.config/fontconfig/fonts.conf"              = { source = "fonts.conf", mode = "symlink" }
 
+# gdbus, which kde:kwin-switcher calls on kglobalaccel — kde-full ships qdbus6
+# but not gdbus. apt, because /usr is wiped at every pod roll and the list is
+# reinstalled at every start.
+[bootstrap.packages]
+"apt:libglib2.0-bin" = "latest"
+
 # kwriteconfig6 needs no D-Bus (Plasma reads the keys at the next login), so
 # this also runs from a bare `kubectl exec`; only the KWin switcher call in
 # kde:kwin-switcher needs the session.
