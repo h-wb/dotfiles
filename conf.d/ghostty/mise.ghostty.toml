@@ -1,7 +1,9 @@
-# Module `ghostty`: the terminal and its config, on a Mac.
+# Module `ghostty`: the terminal and its config, the same on every role that
+# takes it.
 
 [bootstrap.packages]
-"brew-cask:ghostty" = "latest"
+"brew-cask:ghostty" = { version = "latest", os = "macos" }
+"pacman:ghostty" = { version = "latest", env = "cachyos" }
 
 [dotfiles]
 "~/.config/ghostty/config.ghostty" = { source = "config.ghostty", mode = "symlink" }

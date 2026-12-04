@@ -13,20 +13,23 @@ auto_env = false
 # modules for that machine only (`paseo-overlay`). A set is its role
 # (config.<role>.toml) and the modules it takes (conf.d/<module>/), each its own
 # env, so `mise bootstrap unapply <module>` removes it alone. A set expands one
-# level, so each lists every module. A combination env (`ai-paseo`) follows its
-# module and is the one env allowed to override it.
+# level, so each lists every module. A combination env (`ai-paseo`, `zen-neko`)
+# follows its module: what that module needs for one role and an entry cannot
+# select by `os` or `env`. It is the one env allowed to override its module.
 [env_sets]
 personal = [
   "personal", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation",
   "macos", "macos-defaults", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
+  "zen", "vscode", "obsidian", "anki",
 ]
 neko = [
   "neko", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "pod", "fish",
-  "xfce", "git-fnox", "electron", "vscode", "zen", "anki", "obsidian",
+  "xfce", "git-fnox", "electron",
+  "zen", "zen-neko", "vscode", "vscode-neko", "obsidian", "obsidian-neko", "anki", "anki-neko",
 ]
 cachyos = [
   "cachyos", "git", "ssh", "proton-pass", "ai", "ai-workstation", "workstation", "fish",
-  "kde", "xremap", "gaming", "projector", "sshd",
+  "kde", "xremap", "gaming", "projector", "sshd", "zen", "ghostty",
 ]
 paseo = ["paseo", "git", "ssh", "proton-pass", "ai", "ai-paseo", "bash"]
 code-server = [

@@ -4,6 +4,5 @@
 [env]
 EDITOR = "micro"   # no VS Code here
 
-[bootstrap.packages]
-"pacman:zen-browser-bin" = "latest"              # cachyos repo; default browser (kde:settings)
-"pacman:ghostty" = "latest"
+[vars]
+git_credential_helper = "store"

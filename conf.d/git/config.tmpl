@@ -42,26 +42,16 @@
 	wd = diff --patience --word-diff
 [init]
 	defaultBranch = main
-{#- By the declared environment, never by OS; undefined when none is. #}
-{%- set envs = mise_env | default(value=[]) %}
-{% if 'git-fnox' in envs %}
-# git-fnox: token from Proton Pass on demand (conf.d/git-fnox/bin/git-credential-fnox).
+{#- Set by the role or module that has a helper, never tested here. #}
+{%- if vars.git_github_helper %}
 [credential "https://github.com"]
-	helper = {{ env.HOME }}/.local/bin/git-credential-fnox
-{% elif 'paseo' in envs %}
-# paseo: on the general pod gh reads the bot-tintin token from the read-only
-# hosts.yml home-ops mounts at $GH_CONFIG_DIR (no personal-token fallback).
-[credential "https://github.com"]
-	helper = !gh auth git-credential
-# ~/.dotfiles is an emptyDir, and its mount point belongs to root.
-[safe]
-	directory = {{ env.HOME }}/.dotfiles
-{% elif 'code-server' in envs %}
-# code-server: the owner's own `gh auth login`. By path: the editor's own git
-# runs without the shell's PATH, so `gh` alone is not found there.
-[credential "https://github.com"]
-	helper = !{{ env.HOME }}/.local/share/mise/shims/gh auth git-credential
-{% elif 'cachyos' in envs %}
+	helper = {{ vars.git_github_helper }}
+{% endif %}
+{%- if vars.git_credential_helper %}
 [credential]
-	helper = store
+	helper = {{ vars.git_credential_helper }}
+{% endif %}
+{%- if vars.git_safe_directory %}
+[safe]
+	directory = {{ vars.git_safe_directory }}
 {% endif %}

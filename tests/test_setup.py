@@ -25,6 +25,22 @@ COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").g
                 if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
 # Modules a machine declares after its set, never in one (home-ops' pods).
 EXTRA_MODULES = {"paseo-overlay"}
+# mise has no dependencies between modules, so the ones that exist are here: a
+# set that lists the key lists these too.
+REQUIRES = {"vscode-neko": {"electron"},     # the Electron libraries the image lacks
+            "obsidian-neko": {"electron"},
+            "projector": {"gaming"},          # a drop-in for gaming's gamescope session
+            "pod": {"workstation"}}           # its doctor reads what the apply task writes
+# Modules that are incomplete alone: a set that lists one lists exactly one of
+# its combinations (the agents' URLs and keys come from ai-workstation or ai-paseo).
+NEEDS_ONE_COMBINATION = {"ai"}
+# Apps several roles run: one module each, and no role or other module names
+# their packages. Per role: the package it installs there, or None for a tool.
+APPS = {"zen": {"personal": "brew-cask:zen", "cachyos": "pacman:zen-browser-bin", "neko": None},
+        "vscode": {"personal": "brew-cask:visual-studio-code", "neko": None},
+        "obsidian": {"personal": "brew-cask:obsidian", "neko": None},
+        "anki": {"personal": "brew-cask:anki", "neko": None},
+        "ghostty": {"personal": "brew-cask:ghostty", "cachyos": "pacman:ghostty"}}
 
 
 def module_file(env):
@@ -148,6 +164,51 @@ esac
                     self.assertTrue(env in MODULES or env in COMBINATIONS, env)
                     if env in COMBINATIONS:
                         self.assertIn(COMBINATIONS[env], envs[:envs.index(env)], f"{env} before its module")
+
+    def test_modules_bring_what_they_need(self):
+        for role, envs in SETS.items():
+            for env in envs:
+                with self.subTest(role=role, env=env):
+                    self.assertLessEqual(REQUIRES.get(env, set()), set(envs))
+                    if env in NEEDS_ONE_COMBINATION:
+                        mine = [e for e in envs if COMBINATIONS.get(e) == env]
+                        self.assertEqual(len(mine), 1, f"{env} needs exactly one of its combinations")
+        for key, needs in REQUIRES.items():
+            self.assertTrue(key in MODULES or key in COMBINATIONS, key)
+            self.assertLessEqual(needs, MODULES)
+
+    def test_an_app_is_one_module_on_every_role(self):
+        # Zen was once declared in three places. Each app's packages are in its
+        # own folder only, selected by `os` or `env`; a role takes the module.
+        def packages(path):
+            return tomllib.loads(path.read_text()).get("bootstrap", {}).get("packages", {})
+        for app, roles in APPS.items():
+            with self.subTest(app=app):
+                self.assertEqual({role for role, envs in SETS.items() if app in envs}, set(roles))
+                mine = packages(ROOT / module_file(app))
+                self.assertEqual(set(mine), {name for name in roles.values() if name})
+                for role, name in roles.items():
+                    if name is None:
+                        self.assertIn(f"{app}-{role}", SETS[role])
+                        continue
+                    entry = mine[name] if isinstance(mine[name], dict) else {}
+                    want = {"os": "macos"} if name.startswith("brew-cask:") else {"env": role}
+                    self.assertEqual({k: entry.get(k) for k in ("os", "env")}, {"os": None, "env": None} | want, name)
+                elsewhere = [f for f in [*ROOT.glob("config.*.toml"), *ROOT.glob("conf.d/*/mise.*.toml")]
+                             if f.parent.name != app and not f.name.endswith(".local.toml")]
+                for path in elsewhere:
+                    self.assertFalse(set(packages(path)) & set(mine), path.name)
+        # What mise makes of the selectors: a Mac's casks only on a Mac, CachyOS's
+        # packages only for that role.
+        def listed(role):
+            self.select(role)
+            out = self.mise("bootstrap", "packages", "ls", ok=False, env={**self.env, "USER": "someone"}).stdout
+            return {f"{cols[0]}:{cols[1]}" for cols in (line.split() for line in out.splitlines()) if len(cols) > 1}
+        casks = {name for roles in APPS.values() for name in roles.values() if name and name.startswith("brew-cask:")}
+        self.assertEqual(listed("personal") & casks, casks if sys.platform == "darwin" else set())
+        self.assertLessEqual({"pacman:zen-browser-bin", "pacman:ghostty"}, listed("cachyos"))
+        neko = listed("neko")
+        self.assertFalse({name for name in neko if not name.startswith("apt:")}, neko)
 
     def test_no_two_envs_of_a_set_set_the_same_key(self):
         # So the order in a set cannot change the result. Hooks and login items
@@ -973,9 +1034,10 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
             'env = ["paseo", "paseo-overlay"]\n')
         self.assertIn("conf.d/paseo-overlay/mise.paseo-overlay.toml", self.mise("config").stdout)
 
-    def test_a_feature_unapplies_alone(self):
+    def test_a_module_unapplies_alone(self):
         # `mise bootstrap unapply` plans from the config with and without the
-        # named envs: a feature removes its own files, never its machine's.
+        # named envs: a module and its combination remove their own files,
+        # never the role's or another module's.
         self.select("neko")
         self.mise("bootstrap", "dotfiles", "apply", "--yes")
         mine = [self.home / ".local/bin/anki-session",
@@ -984,12 +1046,12 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
                   self.home / ".local/share/applications/code.desktop"]
         for path in mine + others:
             self.assertTrue(path.is_symlink() or path.exists(), path)
-        plan = self.mise("bootstrap", "unapply", "anki", "--dry-run").stdout
+        plan = self.mise("bootstrap", "unapply", "anki", "anki-neko", "--dry-run").stdout
         for path in mine:
             self.assertIn(path.name, plan)
         for path in others:
             self.assertNotIn(path.name, plan)
-        self.mise("bootstrap", "unapply", "anki", "--yes")
+        self.mise("bootstrap", "unapply", "anki", "anki-neko", "--yes")
         for path in mine:
             self.assertFalse(path.is_symlink() or path.exists(), path)
         for path in others:
@@ -1002,7 +1064,7 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
             with self.subTest(role=role):
                 (self.repo / "miserc.local.toml").write_text("env = " + json.dumps([role]) + "\n")
                 self.mise("tasks", "validate", "--errors-only")
-        for module in sorted(MODULES):
+        for module in sorted(MODULES | set(COMBINATIONS)):
             config = tomllib.loads((ROOT / module_file(module)).read_text())
             hook = config.get("bootstrap", {}).get("hooks", {}).get("final")
             if hook is None:
@@ -1226,9 +1288,13 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.apply("--unattended")
         self.assertTrue((self.home / ".local/state/dotfiles.status").read_text().rstrip().endswith(pinned))
 
-    def test_git_credential_follows_the_class(self):
-        # The class decides, as miserc.toml picks it, so a pinned class renders
-        # its own branch on any machine.
+    def test_git_credential_helper_is_set_by_its_owner(self):
+        # The template reads vars and names no machine: the role or module that
+        # has a helper sets it, so a declared role renders its own on any machine.
+        template = (ROOT / "conf.d/git/config.tmpl").read_text()
+        self.assertNotIn("mise_env", template)
+        for name in ROLES | MODULES:
+            self.assertNotIn(f"'{name}'", template)
         expect = {
             "neko": "helper = %s/.local/bin/git-credential-fnox" % self.home,
             "paseo": "helper = !gh auth git-credential",

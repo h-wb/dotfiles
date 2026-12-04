@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, and the apps `electron`, `vscode`, `zen`, `anki` and `obsidian`. The pod itself is defined in home-ops.
+`ghcr.io/m1k1o/neko/xfce` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `neko` is `config.neko.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: `workstation`, `pod`, `fish`, `xfce`, `git-fnox`, `electron`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-neko` combination. The pod itself is defined in home-ops.
 
 ## What survives
 
@@ -19,7 +19,7 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
-- To add one: a module of its own (`conf.d/vscode/` is the model) with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then its name in the `neko` set. Electron apps also need the `electron` module. `Exec` is the mise shim, stable across bumps.
+- To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-neko.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `neko` set. Electron apps also need the `electron` module (`REQUIRES` in the tests).
 - The login shell and the time zone are image state, so the role's `neko:shell` and `neko:tz` re-apply them at every run. The modules' setup (`xfce:settings`, `git-fnox:gh`, `anki:setup`) runs from their own `final` hooks after it.
 
 ## Provisioning
@@ -46,7 +46,7 @@ flowchart TD
 
 ## Anki
 
-`conf.d/anki/`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. `anki:setup` is `anki:addon` (links both add-ons, writes their `meta.json`) then `anki:start` (`supervisorctl update anki`). The feature's `final` bootstrap hook runs it after neko's `bootstrap` task, which names no task of a feature.
+`conf.d/anki/mise.anki-neko.toml`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. `anki:setup` is `anki:addon` (links both add-ons, writes their `meta.json`) then `anki:start` (`supervisorctl update anki`). The feature's `final` bootstrap hook runs it after neko's `bootstrap` task, which names no task of a feature.
 
 - Bind `0.0.0.0` only with a key: Proton Pass `Machines/anki-connect` and `Machines/anki-mcp`, the second also in the `toolhive` Bitwarden secret as `ANKIMCP_API_KEY`.
 - `update_enabled: false`, or Anki's updater deletes the linked add-on.
@@ -56,4 +56,4 @@ flowchart TD
 
 ## Obsidian
 
-`conf.d/obsidian/`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.
+`conf.d/obsidian/mise.obsidian-neko.toml`. A desktop app, opened from the menu (`obsidian-session` adds `--no-sandbox`: this pod blocks Chromium's sandbox). The vault comes from Obsidian Sync. Workflows write to the [notes vault](https://github.com/h-wb/handbook/blob/main/Systems/Notes%20vault.md) through home-ops' `default/obsidian-vault`, not through this Obsidian.

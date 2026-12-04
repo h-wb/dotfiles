@@ -15,9 +15,10 @@ Role `personal` is `config.personal.toml`, the MacBook's own apps and login item
 
 | Module | Holds |
 | --- | --- |
-| `macos` | the casks every Mac a person works at wants, Switch, their login items, Rosetta on Apple silicon |
+| `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon |
+| `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
 | `macos-defaults` | `defaults write`, declared |
-| `zsh`, `ghostty` | the shell and the terminal |
+| `zsh` | the shell |
 | `ssh-agent` | the Proton Pass ssh agent under launchd; `ssh`'s config points IdentityAgent at it |
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |

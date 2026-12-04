@@ -1,18 +1,14 @@
-# Module `macos`: what every Mac a person works at wants, apps and login items.
-# Preferences are `macos-defaults`; the shell, terminal, ssh agent and tunnel
-# are modules of their own (docs/roles/personal.md).
+# Module `macos`: what only a Mac has, its own utilities and login items. An app
+# other roles run too is a module of its own (zen, vscode, obsidian, anki,
+# ghostty); preferences are `macos-defaults` (docs/roles/personal.md).
 
 [bootstrap.packages]
-"brew-cask:zen" = "latest"
-"brew-cask:anki" = "latest"                # flashcards
 "brew-cask:betterdisplay" = "latest"       # display management
-"brew-cask:obsidian" = "latest"
 "brew-cask:orbstack" = "latest"            # Docker / Linux VMs
 "brew-cask:plexamp" = "latest"
 "brew-cask:proton-pass" = "latest"
 "brew-cask:raycast" = "latest"             # launcher (takes Cmd-Space, see macos-defaults)
 "brew-cask:spotify" = "latest"
-"brew-cask:visual-studio-code" = "latest"
 "brew-cask:deepl" = "latest"
 
 [bootstrap.packages."macos-app:switch"]

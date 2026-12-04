@@ -1,5 +1,8 @@
 # Module `git-fnox`: git and gh get the GitHub token from Proton Pass on demand
-# (bin/git-credential-fnox, named by the `git` module's config), never on disk.
+# (bin/git-credential-fnox), never on disk.
+
+[vars]
+git_github_helper = "{{ env.HOME }}/.local/bin/git-credential-fnox"
 
 [dotfiles]
 # symlink-each: leaves mise's own binary in ~/.local/bin alone.

@@ -4,3 +4,8 @@
 # The image has no fish, and a system package would not survive a roll.
 [tools]
 "github:fish-shell/fish-shell" = "4.9.3"
+
+# The owner's own `gh auth login`. By path: the editor's own git runs without
+# the shell's PATH, so `gh` alone is not found there.
+[vars]
+git_github_helper = "!{{ env.HOME }}/.local/share/mise/shims/gh auth git-credential"
