@@ -1,8 +1,3 @@
-# Module `wake-on-lan`: the PC's wired card stays armed for a magic packet when
-# it shuts down. Home Assistant sends the packet (docs/roles/pc.md).
-
-# NetworkManager's default for every wired profile; it arms the card when it
-# brings the link up, so a first apply takes effect from the next boot.
 [bootstrap.files."/etc/NetworkManager/conf.d/50-wake-on-lan.conf"]
 owner = "root"
 group = "root"
@@ -12,7 +7,7 @@ ethernet.wake-on-lan=magic
 """
 
 [bootstrap.packages]
-"pacman:ethtool" = "latest"   # the check below
+"pacman:ethtool" = "latest"
 
 [doctor.checks.wake-on-lan]
 description = "the connected wired card is armed for Wake-on-LAN"
