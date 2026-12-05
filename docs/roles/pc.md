@@ -9,7 +9,7 @@ created: 2026-11-24T20:55
 
 # The CachyOS desktop
 
-A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
+A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
 
 ## What it holds
 
@@ -39,6 +39,14 @@ The Mac and code-server reach the PC with `ssh pc` and apply it with `pc-apply`:
 - **Firewall**: ufw denies all inbound connections except ssh (TCP 22) from the private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`): committed, and nothing about the home network's own range. mise leaves a managed rule it no longer declares in place, so an older home-network rule still allows its ports until removed by hand (`sudo ufw status numbered`, then `sudo ufw delete <n>`).
 
 Nothing about SSH goes in `config.local.toml`.
+
+## Wake-on-LAN
+
+Home Assistant wakes the PC: its Wake on LAN integration (added in its UI, with the wired card's MAC address) is a button that sends the magic packet on the home network. The phone, the Mac away from home and agents on the gateway all press the same button. The packet is a broadcast, so it does not cross WireGuard or leave the cluster: code-server and a Mac on the VPN can't send it themselves.
+
+- **PC**: the `wake-on-lan` module writes `/etc/NetworkManager/conf.d/50-wake-on-lan.conf`, `ethernet.wake-on-lan=magic`, the default for every wired profile left at `default`. NetworkManager arms the card when it brings the link up, so the first apply takes effect at the next boot. `mise doctor` checks that each connected wired card reports `Wake-on: g`.
+- **BIOS**, once by hand: allow waking from PCI-E (or PME), and turn ErP or deep sleep off, which cuts the card's power when the PC is off.
+- **MAC address**: only in Home Assistant, never committed. `nmcli -g GENERAL.DEVICE,GENERAL.HWADDR device show` prints it (drop the backslashes).
 
 ## KDE
 
