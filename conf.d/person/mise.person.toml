@@ -56,6 +56,22 @@ run = [
   "mise run apply",
 ]
 
+[doctor.checks.checkout]
+description = "~/.dotfiles is master as it is on GitHub, with no local change"
+hint = "behind master: `mise run sync`; a local change stops it: make it in ~/Repositories/dotfiles, then drop it from ~/.dotfiles"
+depends = ["wiring"]
+timeout = "20s"
+# Offline it checks only the local changes: a dead network is not the checkout's fault.
+run = '''
+cd "{{ vars.repo }}" || exit 1
+changes="$(git status --porcelain)" || exit 1
+[ -z "$changes" ] || { echo "local changes, which the next sync stops on:"; echo "$changes"; exit 1; }
+remote="$(git ls-remote origin refs/heads/master 2>/dev/null | cut -f1)"
+[ -n "$remote" ] || { echo "origin unreachable: not compared with master"; exit 0; }
+head="$(git rev-parse HEAD)" || exit 1
+[ "$head" = "$remote" ] || { echo "at $(git rev-parse --short HEAD), master is at $(printf %.7s "$remote")"; exit 1; }
+'''
+
 [tasks.upgrade]
 description = "Upgrade the system's packages, then sync the dotfiles"
 run = ["mise bootstrap packages upgrade --yes", { task = "sync" }]

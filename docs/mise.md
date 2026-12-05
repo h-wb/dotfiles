@@ -86,7 +86,7 @@ A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expa
 
 ## Every machine follows master
 
-On every machine `~/.dotfiles` runs `master` and applies locked; it is a deploy checkout, and the repo is edited in `~/Repositories/dotfiles`. A pod takes `master` at its start (home-ops). A person machine takes it with `mise run sync` (module `person`), which is the same two steps: `mise bootstrap --from …?ref=master --update`, which fast-forwards the checkout and stops on a local change, then `mise run apply` with `MISE_LOCKED=1`, so it never rewrites lockfiles. On a pod it saves a restart; from the Mac or code-server, `pc-apply` runs it on the PC.
+On every machine `~/.dotfiles` runs `master` and applies locked; it is a deploy checkout, and the repo is edited in `~/Repositories/dotfiles`. A pod takes `master` at its start (home-ops). A person machine takes it with `mise run sync` (module `person`), which is the same two steps: `mise bootstrap --from …?ref=master --update`, which fast-forwards the checkout and stops on a local change, then `mise run apply` with `MISE_LOCKED=1`, so it never rewrites lockfiles. `mise doctor project` says when a person machine's checkout is behind `master` on GitHub or has a local change (check `checkout`; offline it checks only the local change). On a pod it saves a restart; from the Mac or code-server, `pc-apply` runs it on the PC.
 
 `mise run upgrade` upgrades the system's packages first, then syncs: `mise bootstrap packages upgrade` everywhere but the PC, where `person-pc` makes it `cachy-update`, a full Arch system update.
 
