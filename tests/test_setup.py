@@ -923,46 +923,18 @@ esac
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(session.exists())
 
-    REPO_LOGIN = """
-[env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/{{ vars.pass_session | default(value='obsidian-workspace') }}"
-[tasks."pass:login"]
-depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(value='obsidian-workspace') }}"], optional = true }]
-"""
-
-    def test_repo_login_uses_the_machines_session_or_its_own(self):
-        self.mock_proton()
+    def test_a_repo_reads_the_machines_session(self):
         project = self.home / "project"
         project.mkdir()
-        state = self.home / ".local/state/pass-cli"
-        for machine, session in (("pc", "obsidian-workspace"), ("agent-pod", "paseo-general")):
+        session = str(self.home / ".local/state/pass-cli/paseo-general")
+        for machine, expected in (("pc", None), ("agent-pod", session)):
             for monorepo in (False, True):
                 with self.subTest(machine=machine, monorepo=monorepo):
                     self.select(machine)
-                    shutil.rmtree(state, ignore_errors=True)
                     (project / "mise.toml").write_text(
-                        ("monorepo_root = true\n" if monorepo else "") + self.REPO_LOGIN)
-                    env = {**self.env, "PROTON_PASS_TOKEN": "repo-dummy-token"}
-                    result = self.mise("-C", str(project), "run", "--skip-tools", "pass:login",
-                                       ok=False, env=env)
-                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                    self.assertEqual([p.name for p in state.iterdir()], [session])
-                    self.assertEqual((state / session / "authenticated").read_text(), "repo-dummy-token")
-                    out = json.loads(self.mise("-C", str(project), "env", "--json", env=env).stdout)
-                    self.assertEqual(out["PROTON_PASS_SESSION_DIR"], str(state / session))
-
-    def test_a_repo_that_logs_in_loads_without_dotfiles(self):
-        self.mock_proton()
-        project = self.home / "project"
-        project.mkdir()
-        (project / "mise.toml").write_text(self.REPO_LOGIN + '[tasks.hello]\nrun = "echo hello"\n')
-        empty = self.home / "no-dotfiles"
-        empty.mkdir()
-        env = {**self.env, "MISE_CONFIG_DIR": str(empty)}
-        self.assertIn("pass:login", self.mise("-C", str(project), "tasks", "ls", env=env).stdout)
-        for task in ("hello", "pass:login"):
-            self.mise("-C", str(project), "run", "--skip-tools", task, env=env)
-        self.assertFalse((self.home / "pass.calls").exists())
+                        ("monorepo_root = true\n" if monorepo else "") + '[tasks.hello]\nrun = "echo hello"\n')
+                    out = json.loads(self.mise("-C", str(project), "env", "--json").stdout)
+                    self.assertEqual(out.get("PROTON_PASS_SESSION_DIR"), expected)
 
     def test_paseo_login_and_session_dir_share_the_scope_name(self):
         # The pod's bootstrap logs in to the session its tools then read.
@@ -981,13 +953,10 @@ depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(valu
     def test_proton_login_holds_one_lock_per_machine(self):
         # Two agents logging in at once would clear and rebuild a session under
         # each other. The template's lock reaches every task that extends it.
-        project = self.home / "project"
-        project.mkdir()
-        (project / "mise.toml").write_text(self.REPO_LOGIN)
-        self.assertEqual(json.loads(self.mise("tasks", "info", "--json", "proton:login").stdout)["lock"],
-                         ["proton-pass-login"])
-        deps = self.mise("-C", str(project), "tasks", "deps", "pass:login").stdout
-        self.assertIn("proton:login", deps)
+        for task in ("proton:login", "agent-pod:pass-login"):
+            with self.subTest(task=task):
+                self.assertEqual(json.loads(self.mise("tasks", "info", "--json", task).stdout)["lock"],
+                                 ["proton-pass-login"])
 
     def test_proton_login_rejects_session_paths_before_mutation(self):
         self.mock_proton()
@@ -995,7 +964,7 @@ depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(valu
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.home / "pass.calls").exists())
 
-    def test_proton_login_finishes_before_task_secrets_are_resolved(self):
+    def test_a_repo_task_reads_its_secrets_with_the_machines_session(self):
         self.mock_proton()
         self.fake("fnox", '''
 if [ "$1" = --version ]; then echo 'fnox 1.42.1'; exit 0; fi
@@ -1014,19 +983,21 @@ esac
 [settings]
 experimental = true
 [secrets.fnox]
-''' + self.REPO_LOGIN + '''
 [tasks.consume]
-depends = ["pass:login"]
 secrets = ["FIXTURE_SECRET"]
 run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
 ''')
         (project / "fnox.toml").write_text('[secrets.FIXTURE_SECRET]\nvalue = "unused"\n')
+        result = self.mise("run", "--skip-tools", "agent-pod:pass-login", ok=False,
+                           env={**self.env, "PROTON_PASS_TOKEN": "dummy-token"})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         args = ("-C", str(project), "run", "--skip-tools", "consume")
-        result = self.mise(*args, ok=False, env={**self.env, "PROTON_PASS_TOKEN": "dummy-token"})
+        result = self.mise(*args, ok=False)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.home / "consumed").exists())
         calls = (self.home / "fnox.calls").read_text()
         (self.home / "consumed").unlink()
+        shutil.rmtree(self.home / ".local/state/pass-cli/paseo-general")
         result = self.mise(*args, ok=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.home / "consumed").exists())

@@ -2,8 +2,8 @@
 area: "[[Homelab]]"
 categories:
   - "[[Resources]]"
-reviewed: 2026-11-24
-summary: How repos log in to Proton Pass through one shared named-session task, and how the vaults and token grants are laid out.
+reviewed: 2026-12-05
+summary: How a machine logs in to Proton Pass through one shared named-session task, why a repo carries no login, and how the vaults and token grants are laid out.
 topics:
   - "[[Workshop]]"
 created: 2026-11-03T10:57
@@ -11,28 +11,28 @@ created: 2026-11-03T10:57
 
 # Managed Proton Pass sessions
 
-This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every role (the module is in every set). A repository that reads Proton Pass depends on `proton:login` optionally, never extends the template: a template missing from a machine (CI, anyone else's) fails every command in the repo, and an optional dependency is skipped. The session is the machine's when it names one (`vars.pass_session`: a Paseo pod's `paseo-<scope>`), else the repo's own:
+This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every role (the module is in every set). They log the machine in: a pod's bootstrap extends the template (`agent-pod:pass-login`), and `proton:login <session>` logs a named session in by hand.
+
+A repository carries no login and names no session. Its `fnox.toml` holds references, its tasks are granted what they read, and fnox reads Proton Pass with the machine's session: your account's on a workstation, which `mise run apply` logs in (`scripts/pass-preflight`), or a Paseo pod's `paseo-<scope>`, which `config.agent-pod.toml` sets as `PROTON_PASS_SESSION_DIR` for every repo. So no repo depends on a dotfiles task, and each loads where dotfiles is missing (CI, anyone else's machine):
 
 ```toml
-[env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/{{ vars.pass_session | default(value='home-ops') }}"
+[settings]
+experimental = true
 
-[tasks."pass:login"]
-depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(value='home-ops') }}"], optional = true }]
+[secrets.fnox]
 
 [tasks.deploy]
-depends = ["pass:login"]
-# secrets = [...]  # resolved only when deploy starts, after authentication
+secrets = ["DEPLOY_TOKEN"]  # fetched from fnox.toml when deploy starts, redacted from its output
 run = "..."
 ```
 
 Proton Pass holds what lives nowhere else. A secret the cluster already holds is read from the cluster with fnox's `kubernetes` provider, never copied into a vault, and needs no login: [decision](https://github.com/h-wb/handbook/blob/main/Decisions/2026-11-30%20A%20secret%20the%20cluster%20holds%20is%20read%20from%20the%20cluster.md).
 
-Run `mise run pass:login` in the repository. To log a named session in from anywhere, `mise -C ~ run proton:login home-ops`.
+To log a named session in by hand, from anywhere: `mise -C ~ run proton:login <session>`.
 
 ```mermaid
 flowchart TD
-  T[pass:login] --> K{token}
+  T["proton:login, agent-pod:pass-login"] --> K{token}
   K -->|macOS| KC["Keychain service pass-cli-&lt;session&gt;"]
   K -->|Linux| ENV[PROTON_PASS_TOKEN]
   KC --> F{fingerprint matches a healthy session?}
@@ -45,13 +45,12 @@ flowchart TD
 
 - The session name selects `$HOME/.local/state/pass-cli/<session>` and, on macOS, the `pass-cli-<session>` Keychain service of the current user. Linux uses `PROTON_PASS_TOKEN` from the pod environment. Tokens are never task arguments, and a failed Keychain lookup never falls back to another environment's token.
 - The task fingerprints the selected token, reuses a matching healthy session, and logs in again on rotation or expiry. Missing or rejected credentials clear that named session and fail the task; other sessions are left alone.
-- Secret-consuming tasks depend on login, so the credential is checked before fnox fetches their secrets.
 - The template holds a machine-wide task lock, `proton-pass-login`, which every task extending it inherits: two agents logging in at once take turns instead of clearing a session under each other.
 - This manages cached authentication only. Token grants define access: separate session directories do not narrow a shared token. Revoke a superseded token in Proton Pass too.
 
 `scripts/pass-preflight` is separate: the workstation's interactive account login before `mise run apply`. It tries the stored session, then `PASS_CLI_PAT` (no terminal needed), then `pass-cli login` unless `DOTFILES_NO_LOGIN` is set or there is no terminal. It does not use these named sessions.
 
-Do not add repository-specific login scripts, item grants, share or item ID maps, per-scope fnox profiles for a repo, or another login implementation. A repo's map is its own `fnox.toml`.
+Do not add a login task or session to a repository, repository-specific login scripts, item grants, share or item ID maps, per-scope fnox profiles for a repo, or another login implementation. A repo's map is its own `fnox.toml`.
 
 ## Vaults: named by who reads them
 
