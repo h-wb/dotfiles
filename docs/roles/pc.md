@@ -36,5 +36,5 @@ Declare inbound SSH keys in the same file using the local login account and a pa
 - The keyboard's Ctrl, Win and Alt act as Control, Option and Command. Command sends Ctrl in apps (so Ctrl+C and the like work) and Super in terminals, where it maps to Ctrl+Shift; the physical Control stays a real Ctrl. Steam games (`/^steam_app_/`) are left out.
 - Key names are evdev (`LeftBrace`, `PageUp`, `SysRq` for Print Screen), not X11 keysyms.
 - App names are KWin's resourceClass. To list them, load a throwaway KWin script that `print`s `workspace.windowList()` and read the journal.
-- Device access is a udev `uaccess` rule for that keyboard only, not the `input` group, which would expose every input device.
+- Device access is a udev `uaccess` rule for that keyboard only, not the `input` group, which would expose every input device. udev rules only apply on device add/change, so the rule `notify`s the `xremap-udev` oneshot system unit (`[bootstrap.services]`, `on_change = "restart"`): when mise writes the rule it reloads the rules and re-triggers the input subsystem. No script re-runs it.
 

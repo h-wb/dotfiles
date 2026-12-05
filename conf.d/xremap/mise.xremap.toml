@@ -11,15 +11,45 @@ root = "xremap/home"
 [dotfile_groups.xremap.entries]
 "~/.config/xremap/config.yml" = { mode = "symlink" }
 
+# udev rules only apply on device add/change, so the rule notifies the oneshot
+# unit below: whenever mise (re)writes the rule it reloads the rules and
+# re-triggers the input subsystem, which is what gives the keyboard this
+# user's ACL. At boot the rule applies on its own (systemd-udev-trigger).
 [bootstrap.files."/etc/udev/rules.d/70-xremap-rainy75.rules"]
 content = """SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Telink Wireless Gaming Keyboard", TAG+="uaccess"
 """
 owner = "root"
 group = "root"
 mode = "0644"
+notify = ["xremap-udev"]
+
+[bootstrap.files."/etc/systemd/system/xremap-udev.service"]
+content = """[Unit]
+Description=Re-apply udev rules to input devices (the xremap uaccess rule)
+After=systemd-udevd.service systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/udevadm control --reload-rules
+ExecStart=/usr/bin/udevadm trigger --action=change --subsystem-match=input
+ExecStart=/usr/bin/udevadm settle
+
+[Install]
+WantedBy=multi-user.target
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["xremap-udev"]
+
+[bootstrap.services.xremap-udev]
+state = "running"
+enabled = true
+on_change = "restart"
 
 # Plasma session only, so Big Picture gets a plain keyboard. Fails until the
-# tools phase installs xremap and xremap:acl lands; Restart= retries.
+# tools phase installs xremap; Restart= retries.
 [bootstrap.linux.systemd.units.xremap]
 description = "xremap: macOS modifiers and shortcuts on the Rainy 75"
 exec_start = '%h/.local/share/mise/shims/xremap --watch=device,config --device "Telink Wireless Gaming Keyboard" %h/.config/xremap/config.yml'
@@ -28,18 +58,3 @@ after = ["plasma-workspace.target"]
 wanted_by = ["plasma-workspace.target"]
 restart = "always"
 restart_sec = "3s"
-
-[tasks."xremap:acl"]
-description = "Re-trigger udev so the Rainy 75 gets this user's ACL"
-hide = true
-run = "sh tasks/acl.sh"
-
-# The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
-# never names a module's task. `-E`: the hook's mise does not inherit the run's
-# environment.
-# `--skip-tools`: the task needs none, and `mise run` would otherwise install
-# every tool of the role first. That is what OOM-killed neko's 256 MiB `fetch`
-# init container on a fresh volume, which runs the final hooks too.
-[bootstrap.hooks.final]
-description = "Give the keyboard this user's ACL (xremap:acl)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run --skip-tools xremap:acl'

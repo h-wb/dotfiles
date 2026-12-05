@@ -19,10 +19,10 @@
 # conf.d/cachyos/README.md). Within each section the first matching entry wins, so
 # app-specific entries come before the general ones.
 #
-# Paired with the kde module's kde:settings task, which: drops the old XKB
-# modifier swap (this replaces it), adds Ctrl+Tab / Ctrl+` to KWin's window
-# switchers (a held Cmd+Tab needs a real held modifier, which a remap cannot
-# fake), and stops a lone Super tap from opening the launcher.
+# Paired with the kde module's merge edits, which: drop the old XKB modifier
+# swap (this replaces it), add Ctrl+Tab / Ctrl+` to KWin's window switchers
+# (a held Cmd+Tab needs a real held modifier, which a remap cannot fake), and
+# stop a lone Super tap from opening the launcher.
 
 modmap:
   - name: terminals — Control stays Control, Command is Super
