@@ -48,8 +48,6 @@ description = "Bump every role's locked tools to the newest allowed versions"
 dir = "{{ vars.repo }}"
 run = "mise -E mac,work,desktop-pod,pc,agent-pod,editor-pod lock --global --bump"
 
-# Every person machine follows master: step 1 of every machine (the pods' start
-# included), then a locked apply. It stops on a local change in ~/.dotfiles.
 [tasks.sync]
 description = "Fast-forward ~/.dotfiles to master, then apply it locked"
 dir = "{{ vars.repo }}"
@@ -59,7 +57,6 @@ run = [
   "mise run apply",
 ]
 
-# Tools never move here: `bump` where you commit, then sync.
 [tasks.upgrade]
 description = "Upgrade the system's packages, then sync the dotfiles"
 run = ["mise bootstrap packages upgrade --yes", { task = "sync" }]
