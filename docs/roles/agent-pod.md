@@ -26,14 +26,14 @@ The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md):
 
 ```mermaid
 flowchart LR
-  I["tools init container"] -->|"mise -E agent-pod,paseo-overlay bootstrap --from dotfiles.git?ref=pin --save-env"| D["~/.dotfiles (emptyDir)"]
+  I["tools init container"] -->|"dotfiles-bootstrap fetch-all: mise -E agent-pod,paseo-overlay bootstrap --from dotfiles.git?ref=pin"| D["~/.dotfiles (emptyDir)"]
   D --> R[rendered home]
   E["/etc/paseo/config/paseo.json"] -->|paseo-overlay| P["~/.paseo/config.json"]
   R --> A[app container]
   P --> A
 ```
 
-- home-ops' `tools` init container runs step 1 alone: a full `mise -E agent-pod,paseo-overlay bootstrap --from` at `DOTFILES_REF`, locked and with no script ([its arguments](https://github.com/h-wb/home-ops/blob/main/kubernetes/apps/main/llm/paseo/common/helmrelease.yaml)); a failure logs a line and the pod starts. The pods hold no secrets, so there is no `mise run apply`. `--save-env` writes the declaration into the checkout for the app container. The private pod adds `--skip=repos,task`, so it clones no repos and runs no login.
+- home-ops' `tools` init container runs the hook every pod shares, `dotfiles-bootstrap fetch-all` ([components/dotfiles](https://github.com/h-wb/home-ops/blob/main/kubernetes/components/dotfiles/README.md)): step 1 alone, a full locked `mise -E agent-pod,paseo-overlay bootstrap --from` at `DOTFILES_REF`; a failure logs a line and the pod starts. The pods hold no secrets, so there is no `mise run apply`. `--save-env` writes the declaration into the checkout for the app container, and mise's output goes to `~/.local/state/dotfiles.log`. The private pod adds `--skip=repos,task`, so it clones no repos and runs no login.
 - The tools phase fetches the pinned skills from GitHub. The `agents` module syncs both agent folders in its `post-tools` hook. This also runs on the private pod, which skips `repos` and `task`.
 - `~/.dotfiles` is an `emptyDir`, cloned fresh at `DOTFILES_REF` at every start and read-only in the app container, because `--update` only fast-forwards: an agent's commit there once blocked the pod. Edit dotfiles in `~/Repositories/dotfiles`, in a Paseo worktree.
 - Shims link to the mise that made them, so mise is the jdx/mise image mounted at `/opt/mise` in every container, first on `PATH`. The image tag is the mise version: keep it at or above `min_version`.
