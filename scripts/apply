@@ -2,13 +2,12 @@
 # `mise run apply`; see docs/mise.md, "One bootstrap, two steps".
 set -u
 
-dry= upgrade= unattended=
+dry= unattended=
 for arg; do
 	case "$arg" in
 	--dry-run) dry=1 ;;
-	--upgrade) upgrade=1 ;;
 	--unattended) unattended=1 ;;
-	*) echo "usage: apply [--dry-run] [--upgrade] [--unattended]" >&2; exit 2 ;;
+	*) echo "usage: apply [--dry-run] [--unattended]" >&2; exit 2 ;;
 	esac
 done
 
@@ -21,10 +20,6 @@ status() {
 	[ -z "$dry" ] || return 0
 	mkdir -p "${STATUS%/*}" && echo "$1 ${MODE} $(date -Iseconds) ${COMMIT}" >"$STATUS"
 }
-
-if [ -n "$upgrade" ] && [ -z "$dry" ]; then
-	mise self-update --yes || echo "[warn] mise self-update failed; continuing"
-fi
 
 [ -z "$unattended" ] || export DOTFILES_NO_LOGIN=1 PASS_CLI_PAT="${PASS_CLI_PAT:-${PROTON_PASS_TOKEN:-}}"
 if ./scripts/pass-preflight; then
@@ -41,7 +36,6 @@ fi
 echo "[info] mode: ${MODE}"
 
 if [ -n "$dry" ]; then set -- --dry-run; else set -- --yes; fi
-[ -z "$upgrade" ] || set -- "$@" --upgrade
 [ -z "$unattended" ] || set -- "$@" --skip-dirty --locked
 force= # Linux distros and images write their own config.fish first.
 [ "$(uname -s)" != Linux ] || force=--force-dotfiles
