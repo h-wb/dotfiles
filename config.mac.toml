@@ -1,5 +1,4 @@
 [bootstrap.packages]
-"brew:fish" = "latest"
 "brew-cask:beeper" = "latest"
 "brew-cask:crossover" = "latest"
 "brew-cask:deepl" = "latest"
@@ -34,6 +33,3 @@ apps = [
   "/Applications/ScreenMemory.app",
   "/Applications/LM Studio.app",
 ]
-
-[bootstrap.user]
-login_shell = "/opt/homebrew/bin/fish"

@@ -1,4 +1,4 @@
-# Stacked on the mac set: DOTFILES_ENV=mac,work. Values come from the environment
+# A work Mac: DOTFILES_ENV=work. Values come from the environment
 # or config.local.toml, never from this public file.
 
 [vars]

@@ -3,11 +3,15 @@
 homebrew_metadata = true
 
 [bootstrap.packages]
+"brew:fish" = "latest"
 "brew-cask:betterdisplay" = "latest"
 "brew-cask:orbstack" = "latest"
 "brew-cask:proton-pass" = "latest"
 "brew-cask:raycast" = "latest"
 "brew-cask:Sanyam-G/switch/switch" = { version = "latest", adopt = true }
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
 
 [bootstrap.settings.macos.login_items]
 apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]

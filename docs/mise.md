@@ -57,7 +57,7 @@ The machine's role is declared, never detected. The caller names it and mise's o
 - `install.sh` from `DOTFILES_ENV` (the Mac, CachyOS): required on the first run, kept after.
 - home-ops from each pod's `DOTFILES_ENV` (neko, code-server, `agent-pod,paseo-overlay`).
 
-A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expands it into its role and the modules that role takes — a work Mac takes two (`mac,work`) — then any modules for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E desktop-pod` selects a machine for one command. A machine that declares nothing gets `config.toml` alone, and doctor `wiring` fails; the templates read vars with empty defaults, so they still render.
+A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expands it into its role and the modules that role takes, then any modules for that machine only (`paseo-overlay`). mise saves any name, so `install.sh` checks that the first one is a set, and it unsets an inherited `MISE_ENV` so an activated shell's never wins. CI declares each matrix job the same way, and `mise -E desktop-pod` selects a machine for one command. A machine that declares nothing gets `config.toml` alone, and doctor `wiring` fails; the templates read vars with empty defaults, so they still render.
 
 | File | Loads |
 | --- | --- |
