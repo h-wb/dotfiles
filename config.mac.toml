@@ -37,10 +37,3 @@ apps = [
 
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"
-
-# The zsh module is gone: its links would dangle. Drop once every Mac has applied this.
-[dotfiles]
-"~/.zshrc" = { mode = "absent" }
-"~/.zshenv" = { mode = "absent" }
-"~/.p10k.zsh" = { mode = "absent" }
-"~/.config/zsh" = { mode = "absent" }
