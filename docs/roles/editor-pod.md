@@ -32,7 +32,7 @@ To take a newer `master` without a restart: `mise run sync`. Pods do not restart
 
 ## What it relies on
 
-- Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN` (what repos' `pass:login` reads); `apply --unattended` logs the default session in with it. Never the Paseo pod's token. The `person-pod` combination keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
+- Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN`; `apply --unattended` logs the default session in with it, and every repo reads that session. Never the Paseo pod's token. The `person-pod` combination keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
 - Shell: fish from the `fish` module, with `editor-pod.fish` linked only for this role. The image has none, so the binary is fish's own static build (`github:fish-shell/fish-shell`, pinned) in the home volume. The image's login shell is bash and `/etc` does not survive a roll, so the editor's terminal starts fish by its install path, set in the Machine `settings.json`; the User one stays the settings UI's. Not the shim: a shim exits 1 in a folder whose mise config errors, leaving no terminal to fix it from.
 - GitHub: git uses `gh auth git-credential`, with `gh` by its shim path because the editor's own git has no mise on `PATH`. The helper is the role's `git_github_helper` var in `config.editor-pod.toml`.
 - Credentials live on the volume and in its backups: rotate them rather than rely on deletion.
