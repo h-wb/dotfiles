@@ -21,7 +21,7 @@ The tool and memory servers every agent connects to and its keys, defined once f
 ```text
 mise.agents.toml            all machines: the scopes, Claude Code, Codex and Vibe (merged), the skills every machine takes
 mise.agents-person.toml     workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, the pods' own skills
+mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, Vibe's models, the pods' own skills
 fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's
 config/                     the agents' config templates
 tasks/sync-skills.sh        the post-tools hook's body: links the skills into the agent folders
@@ -68,7 +68,7 @@ No rendered file holds a key. Off the cluster, every agent reads its gateway key
 - Every profile defines every variable, so one the parent shell exports is always replaced; a variable a profile must not pass is `env = false`.
 - The scopes' keys are the cluster's Kubernetes Secrets, read through fnox's `kubernetes` provider (`k8s`), so no vault keeps a copy: the `workstation` key of `mcp-general-api-keys`, `mcp-private-api-keys`, `memini-code-secret` and `memini-secret` in `llm`, which home-ops fills from Bitwarden. fnox uses the `KUBECONFIG` the `person` module sets, which a wrapper gets from the global `[env]` even when launchd starts it. OpenCode's LiteLLM key is in no Secret, so it stays in Proton Pass.
 - For the scoped agents an unreachable API server or a missing key fails only that server (`--if-missing warn`). OpenCode's profile uses `--if-missing error`, as without its key it has no model.
-- Pods: no gateway key. They call the gateways' in-cluster services (`mcp_auth = "network"`), and home-ops admits only that scope's pod. `MEMINI_API_KEY` comes from the pod env. The addresses default to today's services and the pod env can set them (`TOOLHIVE_URL`, `MEMINI_BASE_URL`, `CHROME_CDP_URL`), so renaming a service needs no change here.
+- Pods: no gateway key. They call the gateways' in-cluster services (`mcp_auth = "network"`), and home-ops admits only that scope's pod. `MEMINI_API_KEY` comes from the pod env. Vibe, which Paseo runs over ACP (`vibe-acp`, registered in home-ops' `paseo.json`), has no Mistral key there: its only provider is the model gateway in the cluster, with the pod's `LITELLM_API_KEY` (`config/vibe-litellm.toml`; `LITELLM_BASE_URL` overrides the address). The addresses default to today's services and the pod env can set them (`TOOLHIVE_URL`, `MEMINI_BASE_URL`, `CHROME_CDP_URL`), so renaming a service needs no change here.
 - Not covered: a client that runs its own bundled copy of an agent instead of the one on PATH.
 
 Ruled out for passing keys: `[shell_alias]` (interactive shells only, not IDEs or launchd), Claude's `headersHelper` (Claude only), `fnox proxy` (starts the program itself; intercepts all agent traffic; refuses the gateway's private address without `allow_private`), `fnox activate` (the keys in every shell's env).

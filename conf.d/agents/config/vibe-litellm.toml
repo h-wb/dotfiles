@@ -1,0 +1,24 @@
+{#- providers and models are arrays, which the merge replaces whole: the model
+    gateway is Vibe's only provider on a pod. -#}
+active_model = "mistral-large-4"
+
+[[providers]]
+name = "litellm"
+api_base = "{{ vars.litellm_url }}/v1"
+api_key_env_var = "LITELLM_API_KEY"
+backend = "generic"
+
+[[models]]
+name = "mistral/mistral-large-4"
+provider = "litellm"
+alias = "mistral-large-4"
+
+[[models]]
+name = "mistral/mistral-medium-latest"
+provider = "litellm"
+alias = "mistral-medium"
+
+[[models]]
+name = "mistral/zai-glm-5-3"
+provider = "litellm"
+alias = "glm-5.3"

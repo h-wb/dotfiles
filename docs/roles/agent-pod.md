@@ -15,7 +15,7 @@ The [workshops](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md):
 
 ## What this role gives them
 
-- The agents' tool and memory servers, from the `agents` module and its `agents-agent-pod` combination, like on every machine: the scope's gateway, its memini and the Chromium sidecar's `chrome-devtools` ([agents](../../conf.d/agents/README.md)).
+- The agents' tool and memory servers, from the `agents` module and its `agents-agent-pod` combination, like on every machine: the scope's gateway, its memini and the Chromium sidecar's `chrome-devtools` ([agents](../../conf.d/agents/README.md)). Vibe's models come through the model gateway, since Paseo runs it over ACP with no Mistral key ([keys](../../conf.d/agents/README.md#keys)).
 - The skills only a pod can use: the `agents-agent-pod` combination declares `orchestrate` and `paseo-workspace-hygiene` from [h-wb/skills](https://github.com/h-wb/skills), beside the three every machine takes, in the same two folders ([agents](../../conf.d/agents/README.md#skills)). The private pod takes them too.
 - CLIs (node 24 from `config.toml`, as 26 needs a library the image lacks), the repos agents work on in `~/Repositories`, `bashrc` (module `bash`) and the starship prompt (module `starship`). `trusted_config_paths` covers `~/Repositories` and `~/.paseo/worktrees`, since an untrusted repo config fails every shim run.
 - `[bootstrap.repos]` with a `ref` are put back on their base branch at every start when clean, as agents work in Paseo worktrees. A `ref` makes the init container fetch, so only public repos have one.

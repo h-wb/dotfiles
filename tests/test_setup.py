@@ -589,6 +589,19 @@ echo 'collector ran'
         self.assertEqual(general["memini"]["url"],
                          "http://memini-general.llm.svc.cluster.local:8080/mcp")
 
+    def test_ai_paseo_vibe_reaches_its_models_through_the_gateway(self):
+        # Paseo runs Vibe over ACP (vibe-acp); a pod has no Mistral key, only the gateway's.
+        self.apply_ai(LITELLM_API_KEY="secret-value")
+        self.assertNotIn("secret-value", (self.home / ".vibe/config.toml").read_text())
+        vibe = self.vibe()
+        self.assertEqual(vibe["providers"], [{
+            "name": "litellm", "api_base": "http://litellm.llm.svc.cluster.local:4000/v1",
+            "api_key_env_var": "LITELLM_API_KEY", "backend": "generic"}])
+        self.assertEqual({m["provider"] for m in vibe["models"]}, {"litellm"})
+        self.assertIn(vibe["active_model"], {m["alias"] for m in vibe["models"]})
+        self.apply_ai(LITELLM_BASE_URL="http://gw.test")
+        self.assertEqual(self.vibe()["providers"][0]["api_base"], "http://gw.test/v1")
+
     SKILL_DIRS = (".agents/skills", ".claude/skills")
     CORE_SKILLS = {"board", "handbook", "tool-gateway"}
     WORKSHOP_SKILLS = {"orchestrate", "paseo-workspace-hygiene"}
@@ -688,6 +701,7 @@ esac
         # Vibe is private: mcp-private and memini-private. Its own keys survive;
         # its server array is ours, whole.
         self.assertEqual(self.vibe()["active_model"], "devstral")
+        self.assertNotIn("providers", self.vibe())  # the gateway provider is the pods' only
         servers = self.vibe_servers()
         self.assertEqual(set(servers), {"toolhive", "memini"})
         self.assertEqual(servers["memini"]["url"], "https://memini-private.example.test/mcp")
