@@ -344,21 +344,6 @@ esac
         link.symlink_to(other)
         self.assertEqual(self.doctor()["wiring"], "fail")
 
-    def test_upgrade_preview_does_not_self_update(self):
-        self.fake_mise()
-        self.fake("pass-cli", "exit 0")
-        self.fake("fnox", 'printf "%s\\n" "$*" > "$HOME/fnox.calls"')
-        minimal = self.home / "minimal"
-        minimal.mkdir()
-        source = (self.repo / "conf.d/person/mise.person.toml").read_text()
-        (minimal / "config.toml").write_text(
-            '[vars]\nrepo = ' + json.dumps(str(self.repo)) + '\n' +
-            source[source.index("[tasks.apply]"):])
-        self.mise("run", "apply", "--dry-run", "--upgrade",
-                  env={**self.env, "MISE_CONFIG_DIR": str(minimal)})
-        self.assertFalse((self.home / "mise.calls").exists())
-        self.assertIn("bootstrap --dry-run --upgrade", (self.home / "fnox.calls").read_text())
-
     RESOLVER = "/etc/resolver/k8s-gateway"
     K8S_DNS = "conf.d/k8s-dns/mise.k8s-dns.toml"
     DNS_SECRETS = {"SECRET_DOMAIN": "example.test", "K8S_GATEWAY_IP": "10.1.1.1"}
@@ -1271,7 +1256,6 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             self.assertEqual(status, ["error", "protect"])
 
     def test_apply_for_a_person(self):
-        # What `mise run apply`, `diff` and `upgrade` always did on the Mac.
         self.fake_mise()
         self.fake("pass-cli", "exit 0")
         self.fake("fnox", 'while [ "$1" != -- ]; do shift; done; shift; exec "$@"')
@@ -1281,23 +1265,30 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         _, status, calls = self.apply("--dry-run", ok=True)
         self.assertEqual(calls, f"bootstrap --dry-run{self.FORCE}\n")
         self.assertIsNone(status)  # a dry run reports nothing
-        _, _, calls = self.apply("--upgrade", ok=True)
-        self.assertEqual(calls, f"self-update --yes\nbootstrap --yes --upgrade{self.FORCE}\n")
-        result, _, _ = self.apply("--pull")
-        self.assertEqual(result.returncode, 2)
+        for flag in ("--pull", "--upgrade"):
+            with self.subTest(flag=flag):
+                result, status, calls = self.apply(flag)
+                self.assertEqual(result.returncode, 2)
+                self.assertIsNone(status)
+                self.assertEqual(calls, "")
 
     def test_apply_task_passes_its_flags(self):
         self.select("editor-pod")
         (self.repo / "scripts/apply").write_text('echo "$*" > "$HOME/apply.args"; pwd >> "$HOME/apply.args"\n')
         # Offline here: a real `mise run` installs the machine's tools first.
         env = {**self.env, "MISE_TASK_RUN_AUTO_INSTALL": "false"}
-        self.mise("run", "apply", "--unattended", "--upgrade", env=env)
-        args, cwd = (self.home / "apply.args").read_text().splitlines()
-        self.assertEqual(args, "--upgrade --unattended")
+        self.mise("run", "apply", "--unattended", env=env)
+        applied = self.home / "apply.args"
+        args, cwd = applied.read_text().splitlines()
+        self.assertEqual(args, "--unattended")
         # macOS reports /private/var for a temp folder under /var.
         self.assertEqual(os.path.realpath(cwd), os.path.realpath(self.repo))
         self.mise("run", "diff", env=env)
-        self.assertEqual((self.home / "apply.args").read_text().splitlines()[0], "--dry-run")
+        self.assertEqual(applied.read_text().splitlines()[0], "--dry-run")
+        applied.unlink()
+        result = self.mise("run", "apply", "--upgrade", env=env, ok=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(applied.exists())
 
     def test_apply_reports_the_commit_and_a_stale_one(self):
         self.fake_mise()
