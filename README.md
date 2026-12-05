@@ -40,7 +40,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A mo
 | Module | Holds |
 | --- | --- |
 | `git` | the shared Git config; each role that signs in to GitHub sets its credential helper |
-| `person` | what assumes a person and a Proton Pass session: credentialed CLIs (aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
+| `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
 | `pod` | a person machine in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
 | `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are its `conf.d/<role>.fish` in the module's `home/`, linked only for that role |
 | `agents` + `agents-person` / `agents-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
