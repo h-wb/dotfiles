@@ -15,6 +15,3 @@ SECRET_DOMAIN = { provider = "protonpass", value = "pass://Machines/kubernetes-g
 KUBECONFIG_MAIN = { provider = "protonpass", value = "pass://Machines/kubeconfig/main" }
 
 GIT_EMAIL = { provider = "protonpass", value = "pass://Machines/github-workstation/email" }
-
-ANKICONNECT_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-connect/password" }  # n8n holds the same value
-ANKIMCP_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-mcp/password" }  # ToolHive holds the same value

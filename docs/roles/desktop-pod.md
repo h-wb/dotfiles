@@ -53,7 +53,7 @@ None on purpose: git work happens in code-server. Public repos clone without cre
 
 `conf.d/anki/mise.anki-desktop-pod.toml`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. No task and no script: each add-on is a dotfile, a real folder in `~/.local/share/Anki2/addons21/` of links to the installed version's files (`symlink-each`, `meta.json` excluded) plus its own `meta.json`, a 0600 template holding its key. The add-ons are installed before they're linked because the apply is `mise run apply`, which installs the role's tools before bootstrap starts; bootstrap's dotfiles step comes before its tools step and fails on a missing source. The `final` hook runs `supervisorctl update anki`, which starts Anki on a rolled pod.
 
-- Bind `0.0.0.0` only with a key: Proton Pass `Machines/anki-connect` and `Machines/anki-mcp`, the second also in the `toolhive` Bitwarden secret as `ANKIMCP_API_KEY`.
+- Bind `0.0.0.0` only with a key: `ANKICONNECT_API_KEY` and `ANKIMCP_API_KEY` in the pod's env, from home-ops' `neko-secret` (Bitwarden items `neko` and `toolhive`, the values n8n and ToolHive send). Without them each add-on stays on localhost.
 - `update_enabled: false`, or Anki's updater deletes the linked add-on.
 - AnkiMCP's `http_allowed_hosts` lists the Service name the gateway dials; any other host gets a 421 (a wrong key is a 403).
 - The `.ankiaddon` tool entry needs `format = "zip"`.

@@ -2,10 +2,6 @@
 type = "kubernetes"
 namespace = "llm"
 
-[providers.protonpass]
-type = "proton-pass"
-vault = "Machines"
-
 [profiles.general.secrets]
 MCP_API_KEY = { provider = "k8s", value = "mcp-general-api-keys/workstation" }
 MEMINI_API_KEY = { provider = "k8s", value = "memini-code-secret/workstation" }
@@ -19,4 +15,4 @@ LITELLM_API_KEY = { env = false }
 [profiles.opencode.secrets]
 MCP_API_KEY = { env = false }
 MEMINI_API_KEY = { env = false }
-LITELLM_API_KEY = { provider = "protonpass", value = "pass://Machines/litellm-workstation/password" }
+LITELLM_API_KEY = { provider = "k8s", value = "litellm-workstation/api-key" }

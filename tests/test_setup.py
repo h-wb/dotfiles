@@ -821,7 +821,7 @@ exit "$TEST_SSH_ADD_EXIT"
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
         agents = tomllib.loads((self.repo / "conf.d/agents/fnox.toml").read_text())
         self.assertNotIn("secrets", agents)  # only named profiles
-        self.assertEqual(set(agents["providers"]), {"k8s", "protonpass"})
+        self.assertEqual(set(agents["providers"]), {"k8s"})
         # The scopes' keys are read from the cluster, with the KUBECONFIG person sets
         # (a wrapper gets the global [env]), as in every repo: no kubeconfig here.
         self.assertEqual(agents["providers"]["k8s"], {"type": "kubernetes", "namespace": "llm"})
@@ -836,7 +836,7 @@ exit "$TEST_SSH_ADD_EXIT"
                                     "private": {"MCP_API_KEY", "MEMINI_API_KEY"},
                                     "opencode": {"LITELLM_API_KEY"}})
         self.assertEqual(agents["profiles"]["opencode"]["secrets"]["LITELLM_API_KEY"], {
-            "provider": "protonpass", "value": "pass://Machines/litellm-workstation/password",
+            "provider": "k8s", "value": "litellm-workstation/api-key",
         })
         # A variable one scope holds is stripped from the others, never inherited.
         names = set().union(*profiles.values())
