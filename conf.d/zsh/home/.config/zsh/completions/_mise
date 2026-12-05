@@ -1,5 +1,0 @@
-#compdef mise
-local mise_completion
-mise_completion="$(command mise completion zsh)" || return
-eval "$mise_completion"
-_mise "$@"

@@ -17,7 +17,7 @@ Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the m
 | --- | --- |
 | `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, the Proton Pass ssh agent under launchd, and the `defaults write` preferences |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
-| `zsh` | the shell |
+| `fish`, `starship` | the shell and its prompt, as on the other machines. `config.mac.toml` installs fish (`brew:fish`) and makes it the login shell (`[bootstrap.user]`); `mac.fish`, linked only here, puts Homebrew first on `PATH` |
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |
 | `miroir-collector` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |

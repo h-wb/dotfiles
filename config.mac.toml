@@ -1,4 +1,5 @@
 [bootstrap.packages]
+"brew:fish" = "latest"
 "brew-cask:beeper" = "latest"
 "brew-cask:crossover" = "latest"
 "brew-cask:deepl" = "latest"
@@ -28,3 +29,13 @@ os = "macos/arm64"
 
 [bootstrap.settings.macos.login_items]
 apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]
+
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/fish"
+
+# The zsh module is gone: its links would dangle. Drop once every Mac has applied this.
+[dotfiles]
+"~/.zshrc" = { mode = "absent" }
+"~/.zshenv" = { mode = "absent" }
+"~/.p10k.zsh" = { mode = "absent" }
+"~/.config/zsh" = { mode = "absent" }

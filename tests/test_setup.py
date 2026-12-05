@@ -1415,30 +1415,6 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         result = self.run_cmd("fish", "-i", "-c", "functions -q __mise_env_eval; and echo activated", env=env)
         self.assertIn("activated", result.stdout)
 
-    def test_zsh_noninteractive_path(self):
-        if not shutil.which("zsh"):
-            self.skipTest("zsh is not installed")
-        (self.home / ".zshenv").symlink_to(self.repo / "conf.d/zsh/home/.zshenv")
-        result = self.run_cmd("zsh", "-c", "command -v mise; print -r -- $PATH",
-                             env={**self.env, "PATH": "/usr/bin:/bin"})
-        self.assertEqual(result.stdout.splitlines()[0], str(self.bin / "mise"))
-        self.assertIn(str(self.home / ".local/share/mise/shims"), result.stdout)
-
-    def test_zsh_completion_autoload(self):
-        if not shutil.which("zsh"):
-            self.skipTest("zsh is not installed")
-        result = self.run_cmd("zsh", "-f", "-c", '''
-fpath=("$HOME/.dotfiles/conf.d/zsh/home/.config/zsh/completions" $fpath)
-autoload -Uz _mise
-BUFFER='mise ta'
-CURSOR=${#BUFFER}
-typeset -A compstate
-compdef() { :; }
-compadd() { print -r -- completed; }
-_mise
-''')
-        self.assertIn("completed", result.stdout)
-
     LAND = ROOT / "scripts" / "land"
     MARKER = "<!-- bot-tintin:land v1 -->"
     GOOD_PATCH = (

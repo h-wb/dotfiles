@@ -8,7 +8,7 @@ auto_env = false
 [env_sets]
 mac = [
   "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
-  "macos", "zsh", "ghostty", "wireguard", "k8s-dns", "miroir-collector",
+  "macos", "fish", "starship", "ghostty", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki", "pc-access",
 ]
 # Stacked on the mac set: env = ["mac", "work"].
