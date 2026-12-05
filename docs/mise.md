@@ -170,6 +170,9 @@ Each of these was checked against mise and has bitten this repo once.
 | `[bootstrap.secrets]` for the shared templates | A missing secret aborts the whole bootstrap, and a fresh neko volume is provisioned without secrets on purpose ([neko](roles/desktop-pod.md)). It is used only where an empty value would break something: the resolver (`k8s-dns`) and the collector's config. |
 | `remove_empty = true` on a secret-gated template | A dead session would delete `~/.ssh/config` instead of blanking it. |
 | `mode = "fnox"` for kubeconfigs and WireGuard | fnox keeps such files in its global config, and none is kept on purpose: it would load under every agent wrapper. |
+| `[bootstrap.user] login_shell` | mise runs a plain `chsh`, which asks for the account's password on Debian. A pod start has no terminal to answer it, so the run fails (`PAM: Authentication failure`). The desktop pod's `desktop-pod:shell` task runs `sudo chsh` instead. |
+| `[bootstrap.settings.git]` | Its values are written as they are, not as templates, so it cannot carry the identity, which is a var and a secret. Declaring only the static keys there would give `~/.config/git/config` two owners: the template rewrites the file, then mise puts its keys back, at every apply. |
+| `[bootstrap.mise_shell_activate]` | It refuses a startup file that is a symlink, and the shells' files are whole-file links to this repo. The activation lines stay in those files. |
 | Task caching | Provisioning depends on machine state that file timestamps cannot vouch for. |
 | Dotfile groups as role selectors | They group files by directory tree, not config by role; modules already do that. Groups are used only inside a module, for its `home/` tree (see above). |
 | `mise bootstrap plan` | Leaves out dotfiles, tools, hooks, repos and defaults, so the full dry run stays. |
