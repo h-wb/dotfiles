@@ -1,7 +1,3 @@
-# Module `person`: machines a person works at (mac, desktop-pod, pc,
-# editor-pod), not the agent pods. Credentialed CLIs, fnox-backed
-# provisioning and kubeconfigs: everything that assumes a Proton Pass session.
-
 [vars]
 kubeconfig_main = "{{ get_env(name='KUBECONFIG_MAIN', default='') }}"
 
@@ -28,7 +24,6 @@ root = "person/home"
 # Permissions-only: fixes the mode if the path exists, never creates it.
 "~/.kube" = { permissions = "0700" }
 
-# ── Tasks ───────────────────────────────────────────────────────────────────
 # home-ops runs `apply --unattended`: keep the name and flags.
 [tasks.apply]
 description = "Provision this machine (packages, dotfiles, tools, settings) with secrets"
@@ -45,24 +40,16 @@ run = "sh scripts/apply{% if usage.dry_run %} --dry-run{% endif %}{% if usage.up
 description = "Preview what apply would change"
 run = "mise run apply --dry-run"
 
-# Every role's locked tools, bumped at once: one `mise lock` with every set
-# loaded writes each lockfile with its own platforms, and minimum_release_age
-# holds back releases younger than 3 days. Run it where you commit (code-server,
-# the Mac), then commit the lockfiles and locks/ sidecars; each machine installs
-# those versions at its next locked apply. The sets are miserc.toml's.
 [tasks.bump]
 description = "Bump every role's locked tools to the newest allowed versions"
 dir = "{{ vars.repo }}"
 run = "mise -E mac,work,desktop-pod,pc,agent-pod,editor-pod lock --global --bump"
 
-# `latest` tools move: commit the lockfile changes afterwards.
 [tasks.upgrade]
 description = "Update mise, then apply with packages and tools upgraded"
 run = "mise run apply --upgrade"
 
-# Pushes as the owner, so it lives in this module on purpose: Paseo pods never
-# load `person`, and scripts/land also refuses to run when /etc/paseo
-# exists.
+# Pushes as the owner, so only in this module, which Paseo pods never load.
 [tasks.land]
 description = "Apply bot-tintin's workflow patch from a PR comment and push it as yourself"
 usage = '''

@@ -1,10 +1,7 @@
-# Module `code-server-editor`: code-server's machine settings, its terminal
-# running fish by its install path.
-
 [dotfile_groups.code-server-editor]
 root = "code-server-editor/home"
 
 [dotfile_groups.code-server-editor.entries]
-# Fish by its install path, not the shim: a shim exits 1 in a folder whose mise
-# config errors, leaving no terminal. Machine scope: User is the settings UI's.
+# Its terminal runs fish by its install path, not the shim: a shim exits 1 in a
+# folder whose mise config errors, leaving no terminal.
 "~/.local/share/code-server/Machine/settings.json" = { mode = "template" }

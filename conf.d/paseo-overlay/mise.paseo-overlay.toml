@@ -1,5 +1,4 @@
-# Module `paseo-overlay`: the scope's Paseo config, merged from where home-ops
-# mounts it. The pods declare it after their set, and no set lists it: a merge
-# with a missing source is an error.
+# Declared by the pods after their set, in no set: a merge with a missing source
+# is an error.
 [dotfiles]
 "~/.paseo/config.json/overlay" = { source = "/etc/paseo/config/paseo.json", merge = true }

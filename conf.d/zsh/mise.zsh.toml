@@ -1,5 +1,3 @@
-# Module `zsh`: the Mac's shell (zshrc, zshenv, p10k and ~/.config/zsh).
-
 [dotfile_groups.zsh]
 root = "zsh/home"
 

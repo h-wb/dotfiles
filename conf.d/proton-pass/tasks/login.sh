@@ -1,5 +1,4 @@
 #!/bin/sh
-# Shared managed-agent login for mise's global proton:login task.
 # Tokens arrive through the Keychain or environment, never command arguments.
 set -eu
 umask 077

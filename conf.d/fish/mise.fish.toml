@@ -1,6 +1,3 @@
-# Module `fish`: config.fish and starship, not the binary. A role's own lines
-# are <role>.fish here, linked only for that role (a profile variant).
-
 [tools]
 starship = "latest"
 

@@ -1,9 +1,6 @@
 #!/bin/sh
-# Exit 0 only with a live Proton Pass session; every bootstrap with secrets
-# runs this first. (A dead session is just a fnox WARN, and the secret-gated
-# dotfiles would render EMPTY over the good copies.)
-# Tries: the stored session, PASS_CLI_PAT (no TTY needed), then an interactive
-# `pass-cli login` unless DOTFILES_NO_LOGIN is set or stdin is not a TTY.
+# Exit 0 only with a live Proton Pass session: a dead one would render the
+# secret-gated dotfiles empty over the good copies.
 set -u
 
 MISE="${MISE:-$(command -v mise 2>/dev/null || echo "$HOME/.local/bin/mise")}"
@@ -27,7 +24,6 @@ session() { PASS_LOG_LEVEL=error pass_cli info >/dev/null 2>&1; }
 
 session && exit 0
 
-# Create one with `pass-cli personal-access-token create` on a logged-in machine.
 if [ -n "${PASS_CLI_PAT:-}" ]; then
 	if PASS_LOG_LEVEL=error pass_cli login --pat "${PASS_CLI_PAT}" >/dev/null 2>&1; then
 		echo "[preflight] logged in with PASS_CLI_PAT." >&2

@@ -1,6 +1,3 @@
-# Module `ghostty`: the Ghostty terminal, as the Mac's cask and CachyOS's
-# package, with one config for both.
-
 [bootstrap.packages]
 "brew-cask:ghostty" = { version = "latest", os = "macos" }
 "pacman:ghostty" = { version = "latest", env = "pc" }

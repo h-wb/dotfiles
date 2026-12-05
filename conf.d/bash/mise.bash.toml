@@ -1,5 +1,3 @@
-# Module `bash`: the Paseo pods' shell, with its own starship prompt.
-
 [tools]
 starship = "latest"
 

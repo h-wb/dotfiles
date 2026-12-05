@@ -1,45 +1,32 @@
-# Module `macos`: what only a Mac has — its casks and login items, Rosetta on
-# Apple silicon, the Proton Pass ssh agent under launchd, and the `defaults write`
-# preferences (docs/roles/mac.md). An app other roles run too is a module of its
-# own (zen, vscode, obsidian, anki, ghostty).
-
-# After mise installs a cask it also writes Homebrew's metadata, so
-# `brew upgrade` and `brew outdated` manage it afterwards. A cask of a
-# third-party tap (switch) stays with mise.
+# mise also writes Homebrew's metadata, so `brew upgrade` manages the casks afterwards.
 [bootstrap.brew]
 homebrew_metadata = true
 
 [bootstrap.packages]
-"brew-cask:betterdisplay" = "latest"       # display management
-"brew-cask:orbstack" = "latest"            # Docker / Linux VMs
+"brew-cask:betterdisplay" = "latest"
+"brew-cask:orbstack" = "latest"
 "brew-cask:proton-pass" = "latest"
-"brew-cask:raycast" = "latest"             # launcher (takes Cmd-Space, see the defaults below)
+"brew-cask:raycast" = "latest"
 "brew-cask:Sanyam-G/switch/switch" = { version = "latest", adopt = true }
-# This Mac's own casks (spotify, deepl, plexamp, …) are in config.mac.toml:
-# this module is what any Mac takes, a work Mac included.
 
 [bootstrap.settings.macos.login_items]
 apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]
 
-# Apple silicon only: the CPU is checked here, since a hook takes no `os`.
+# The CPU is checked in the body: a hook takes no `os`.
 [bootstrap.hooks.pre-packages]
 description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
-# ── Preferences (`defaults write`) ──────────────────────────────────────────
-# By domain; the defaults_entries at the end take typed values, a `path` into
-# a shared dictionary and `host = "current"` (docs/roles/mac.md#defaults).
-
 [bootstrap.settings.macos.defaults."NSGlobalDomain"]
-ApplePressAndHoldEnabled = false            # repeat key instead of accent popup
-KeyRepeat = 2                               # fast key repeat
+ApplePressAndHoldEnabled = false  # repeat key instead of accent popup
+KeyRepeat = 2
 InitialKeyRepeat = 10
 AppleShowAllExtensions = true
-NSNavPanelExpandedStateForSaveMode = true   # expand save panel by default
+NSNavPanelExpandedStateForSaveMode = true
 AppleHighlightColor = "0.698039 0.843137 1.000000"
-CGDisableCursorLocationMagnification = 1    # disable shake-to-locate cursor
-"com.apple.trackpad.scaling" = 1            # trackpad speed (0-3)
-NSAutomaticCapitalizationEnabled = 0        # do not change what I type
+CGDisableCursorLocationMagnification = 1  # no shake-to-locate cursor
+"com.apple.trackpad.scaling" = 1  # trackpad speed (0-3)
+NSAutomaticCapitalizationEnabled = 0
 NSAutomaticDashSubstitutionEnabled = 0
 NSAutomaticPeriodSubstitutionEnabled = 0
 NSAutomaticQuoteSubstitutionEnabled = 0
@@ -47,14 +34,14 @@ NSAutomaticSpellingCorrectionEnabled = 0
 NSInlinePredictionEnabled = 0
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
-workspaces-auto-swoosh = false              # no Spaces auto-switching
-static-only = true                          # show only open apps
+workspaces-auto-swoosh = false  # no Spaces auto-switching
+static-only = true  # show only open apps
 show-recents = false
 tilesize = 50
 autohide = true
 autohide-delay = 0
 autohide-time-modifier = 0
-wvous-tl-corner = 0                          # hot corners: all no-op
+wvous-tl-corner = 0  # hot corners: all no-op
 wvous-tl-modifier = 0
 wvous-tr-corner = 0
 wvous-tr-modifier = 0
@@ -64,19 +51,19 @@ wvous-br-corner = 0
 wvous-br-modifier = 0
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
-CreateDesktop = false                       # hide desktop icons
-NewWindowTarget = "PfHm"                     # new windows open at $HOME
-FXPreferredViewStyle = "clmv"                # column view
+CreateDesktop = false  # hide desktop icons
+NewWindowTarget = "PfHm"  # new windows open at $HOME
+FXPreferredViewStyle = "clmv"  # column view
 ShowPathbar = true
 ShowStatusBar = true
 FXEnableExtensionChangeWarning = false
 FXPreferredGroupBy = "Name"
 FXArrangeGroupViewBy = "Name"
 WarnOnEmptyTrash = false
-FXRemoveOldTrashItems = true                # auto-empty Trash after 30 days
+FXRemoveOldTrashItems = true  # auto-empty Trash after 30 days
 
 [bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
-Clicking = true                             # tap to click
+Clicking = true
 TrackpadThreeFingerDrag = false
 
 [bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
@@ -84,27 +71,27 @@ Clicking = true
 TrackpadThreeFingerDrag = false
 
 [bootstrap.settings.macos.defaults."com.apple.desktopservices"]
-DSDontWriteNetworkStores = true             # no .DS_Store on network/USB
+DSDontWriteNetworkStores = true
 DSDontWriteUSBStores = true
 
 [bootstrap.settings.macos.defaults."com.sanyamgarg.switch"]
-"switch.verticalList" = true                  # list, not grid
-"switch.showThumbnails" = false               # so no Screen Recording grant
+"switch.verticalList" = true
+"switch.showThumbnails" = false  # so no Screen Recording grant
 "switch.showTitleFirst" = true
 "switch.moveCursorToWindow" = true
 "switch.shiftTapReverses" = true
 
 [bootstrap.settings.macos.defaults."com.apple.screencapture"]
 name = "Screenshot"
-show-thumbnail = false                       # no floating thumbnail
+show-thumbnail = false
 type = "png"
 
 [bootstrap.settings.macos.defaults."com.apple.controlcenter"]
-"NSStatusItem Visible Bluetooth" = true      # (battery % is ByHost, see the bottom)
+"NSStatusItem Visible Bluetooth" = true  # battery % is ByHost, at the end
 
 [bootstrap.settings.macos.defaults."com.raycast.macos"]
 onboardingCompleted = true
-raycastGlobalHotkey = "Command-49"           # Cmd-Space
+raycastGlobalHotkey = "Command-49"  # Cmd-Space
 "NSStatusItem Visible raycastIcon" = false
 
 [[bootstrap.settings.macos.defaults_entries]]
@@ -136,7 +123,6 @@ key = "BatteryShowPercentage"
 value = true
 host = "current"
 
-# The ssh module's config points IdentityAgent at the Proton Pass agent's socket.
 [env]
 SSH_AUTH_SOCK = "{{ env.HOME }}/.ssh/proton-pass-agent.sock"
 

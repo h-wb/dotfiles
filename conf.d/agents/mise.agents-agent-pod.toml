@@ -1,6 +1,3 @@
-# Combination `agents-agent-pod`, after `agents`: in-cluster URLs, which the pod env can
-# override; no gateway key. Adds the workshop skills.
-
 [skills]
 orchestrate = { source = "github:h-wb/skills", ref = "main" }
 paseo-workspace-hygiene = { source = "github:h-wb/skills", ref = "main" }

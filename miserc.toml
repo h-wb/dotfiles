@@ -1,27 +1,17 @@
-# Early init: decides which config files load.
-
 env_conf_d = true
 
-# No platform environments: a file loads only when the machine selects its
-# env, so `macos` is a module like any other and nothing escapes `unapply`.
-# Differences by OS live inside a module (`os =` on an entry, `os()` in a
-# template). Explicit, so mise 2027.6.0's new default changes nothing.
+# Nothing loads by platform. Explicit: mise 2027.6.0 changes the default.
 auto_env = false
 
-# Roles and modules (docs/mise.md). Declared by the caller in miserc.local.toml
-# (`mise bootstrap --save-env`), never detected: one set below, then any module
-# for that machine only (`paseo-overlay`). A set is its role
-# (config.<role>.toml) and the modules it takes (conf.d/<module>/), each its own
-# env, so `mise bootstrap unapply <module>` removes it alone. A set expands one
-# level, so each lists every module. A combination (`zen-desktop-pod`) follows
-# its module and is the one env allowed to override it.
+# A set is its role and every module it takes (sets expand one level). A
+# combination (`zen-desktop-pod`) follows its module.
 [env_sets]
 mac = [
   "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
   "macos", "zsh", "ghostty", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki", "pc-access",
 ]
-# A work Mac stacks this role on the mac set: env = ["mac", "work"].
+# Stacked on the mac set: env = ["mac", "work"].
 work = ["work"]
 desktop-pod = [
   "desktop-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person",

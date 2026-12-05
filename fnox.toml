@@ -1,5 +1,3 @@
-# Proton Pass references only (no values), injected by `mise run apply`.
-
 [providers.protonpass]
 type = "proton-pass"
 vault = "Machines"
@@ -7,26 +5,16 @@ vault = "Machines"
 [secrets]
 SSH_TRUENAS_HOST = { provider = "protonpass", value = "pass://Machines/truenas-ssh/host" }
 SSH_TRUENAS_USER = { provider = "protonpass", value = "pass://Machines/truenas-ssh/username" }
-# The PC, for `ssh pc` from the machines that take the pc-access module.
 SSH_PC_HOST = { provider = "protonpass", value = "pass://Machines/pc-ssh/host" }
 SSH_PC_USER = { provider = "protonpass", value = "pass://Machines/pc-ssh/username" }
 WG0_HOME_CONF = { provider = "protonpass", value = "pass://Machines/wireguard-home-split/note" }
-# An internal address in a public repo; the resolver (conf.d/k8s-dns)
-# reads it as a bootstrap secret.
 K8S_GATEWAY_IP = { provider = "protonpass", value = "pass://Machines/kubernetes-gateway/ip address" }
 
-# The cluster's domain (home-ops' SECRET_DOMAIN), never committed: conf.d/agents
-# renders the agents' gateway and memini URLs from it, conf.d/k8s-dns the
-# MacBook resolver's zone.
 SECRET_DOMAIN = { provider = "protonpass", value = "pass://Machines/kubernetes-gateway/domain" }
 
-# The main cluster's kubeconfig, a custom field on the item.
 KUBECONFIG_MAIN = { provider = "protonpass", value = "pass://Machines/kubeconfig/main" }
 
 GIT_EMAIL = { provider = "protonpass", value = "pass://Machines/github-workstation/email" }
 
-# AnkiConnect's apiKey (conf.d/anki); n8n holds the same value.
-ANKICONNECT_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-connect/password" }
-# AnkiMCP's bearer key (conf.d/anki); ToolHive holds the same value (BWS `toolhive`).
-ANKIMCP_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-mcp/password" }
-
+ANKICONNECT_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-connect/password" }  # n8n holds the same value
+ANKIMCP_API_KEY = { provider = "protonpass", value = "pass://Machines/anki-mcp/password" }  # ToolHive holds the same value

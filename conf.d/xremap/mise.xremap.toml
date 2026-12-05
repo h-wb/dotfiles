@@ -1,6 +1,3 @@
-# Module `xremap`: macOS modifiers and shortcuts on the Rainy 75 keyboard, in
-# the Plasma session.
-
 # The KDE build can see the focused window on Wayland.
 [tools]
 "github:xremap/xremap" = { version = "latest", asset_pattern = "xremap-linux-x86_64-kde.zip", bin = "xremap", os = "linux" }
@@ -12,9 +9,7 @@ root = "xremap/home"
 "~/.config/xremap/config.yml" = { mode = "symlink" }
 
 # udev rules only apply on device add/change, so the rule notifies the oneshot
-# unit below: whenever mise (re)writes the rule it reloads the rules and
-# re-triggers the input subsystem, which is what gives the keyboard this
-# user's ACL. At boot the rule applies on its own (systemd-udev-trigger).
+# unit below, which re-triggers the input subsystem.
 [bootstrap.files."/etc/udev/rules.d/70-xremap-rainy75.rules"]
 content = """SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Telink Wireless Gaming Keyboard", TAG+="uaccess"
 """
@@ -48,8 +43,8 @@ state = "running"
 enabled = true
 on_change = "restart"
 
-# Plasma session only, so Big Picture gets a plain keyboard. Fails until the
-# tools phase installs xremap; Restart= retries.
+# Plasma session only, so Big Picture gets a plain keyboard. Fails until the tools
+# phase installs xremap; Restart= retries.
 [bootstrap.linux.systemd.units.xremap]
 description = "xremap: macOS modifiers and shortcuts on the Rainy 75"
 exec_start = '%h/.local/share/mise/shims/xremap --watch=device,config --device "Telink Wireless Gaming Keyboard" %h/.config/xremap/config.yml'

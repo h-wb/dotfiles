@@ -1,12 +1,5 @@
-# Combination `person-pc`, after `person`: the PC is managed like a pod. Its
-# ~/.dotfiles always runs master, fast-forwarded by the bootstrap's own
-# `--from … --update` (step 1 of every machine, the pods' start included), and
-# it applies locked, so it never rewrites lockfiles. Tool versions change on
-# master (`mise run bump` where you commit), never on the PC itself.
+# The PC is managed like a pod: master, applied locked (docs/mise.md).
 
-# `mise run sync` at the PC, or `pc-apply` from the Mac or code-server. Step 1
-# stops on a local change it would overwrite; the PC's edits belong in a clone
-# of the repo, not in ~/.dotfiles.
 [tasks.sync]
 description = "Fast-forward ~/.dotfiles to master, then apply it locked"
 dir = "{{ vars.repo }}"
@@ -16,13 +9,8 @@ run = [
   "mise run apply",
 ]
 
-# A full system update, then sync. mise's own pacman upgrade is `pacman -Sy`
-# plus the declared packages, a partial upgrade Arch does not support (mise's
-# docs say so). cachy-update, CachyOS's updater, does the whole system: pacman,
-# the AUR through paru, and Flatpak, then offers to remove orphans and stale
-# cache and flags a pending reboot or service restarts. It asks before each
-# step, so run it in a terminal (`pc-upgrade` is `ssh -t`). After it, apply's
-# own package step has nothing left to do.
+# Not mise's pacman upgrade: `pacman -Sy` plus the declared packages is a partial
+# upgrade. cachy-update asks before each step, so run it in a terminal.
 [tasks.upgrade]
 description = "Update the whole system (cachy-update), then sync the dotfiles"
 run = [
