@@ -2,7 +2,7 @@
 # this file is on the PVC.
 [Appearance]
 ColorScheme=DarkPlus
-Font=MesloLGS NF,11
+Font=MesloLGS Nerd Font Mono,11
 [General]
 Command=/usr/bin/fish -l
 Name=Neko

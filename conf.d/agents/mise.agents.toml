@@ -23,6 +23,8 @@ memini_general_ro_url = ""
 
 [env]
 CLAUDE_CONFIG_DIR = "{{ env.HOME }}/.claude"
+# mise upgrades claude; its own updater would install a second copy that shadows it.
+DISABLE_AUTOUPDATER = "1"
 
 [dotfiles]
 "~/.claude/.claude.json/mcp" = { source = "config/claude.json", merge = true, template = "tera" }

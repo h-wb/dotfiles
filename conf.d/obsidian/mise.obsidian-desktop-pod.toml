@@ -3,8 +3,8 @@ os = "linux"
 version = "1.13.7"
 strip_components = 1
 [tools."http:obsidian".platforms]
-linux-x64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7.tar.gz" }
-linux-arm64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7-arm64.tar.gz" }
+linux-x64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ version }}/obsidian-{{ version }}.tar.gz" }
+linux-arm64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ version }}/obsidian-{{ version }}-arm64.tar.gz" }
 
 [dotfile_groups.obsidian]
 root = "obsidian/home"

@@ -14,12 +14,10 @@ TZ = "America/New_York"
 
 # /etc is image state: the shell and time zone are re-applied after every roll.
 [tasks.bootstrap]
-run = [
-  { task = "desktop-pod:shell" },
-  { task = "desktop-pod:tz" },
-  { task = "desktop-pod:fonts" },
-]
+run = [{ task = "desktop-pod:shell" }, { task = "desktop-pod:tz" }]
 
+# Not [bootstrap.user] login_shell: mise runs chsh without sudo, and Debian's
+# PAM asks for a password the pod user does not have.
 [tasks."desktop-pod:shell"]
 description = "Make fish the login shell (for kubectl exec)"
 hide = true
@@ -31,18 +29,3 @@ description = "Link /etc/localtime to $TZ (the image is UTC)"
 hide = true
 skip_if = '[ ! -f "/usr/share/zoneinfo/$TZ" ] || [ "$(readlink /etc/localtime)" = "/usr/share/zoneinfo/$TZ" ]'
 run = 'sudo ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime'
-
-[tasks."desktop-pod:fonts"]
-description = "MesloLGS NF for the starship prompt (on the PVC: a one-time download)"
-hide = true
-skip_if = 'for s in Regular Bold Italic "Bold Italic"; do [ -f "$HOME/.local/share/fonts/MesloLGS NF $s.ttf" ] || exit 1; done'
-run = '''
-dir="$HOME/.local/share/fonts"
-mkdir -p "$dir"
-for s in Regular Bold Italic "Bold Italic"; do
-	f="$dir/MesloLGS NF $s.ttf"
-	[ -f "$f" ] && continue
-	curl -fsSL "https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20$(echo "$s" | sed 's/ /%20/g').ttf" -o "$f" || rm -f "$f"
-done
-fc-cache -f "$dir" >/dev/null 2>&1 || true
-'''

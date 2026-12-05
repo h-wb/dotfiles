@@ -6,5 +6,6 @@ __pycache__/
 # Stray mise state; the lock sidecars are committed, in locks/.
 .mise/
 
-# Keep the old catalogue on existing machines until their skill links migrate.
+# The old skills catalogue, still on disk on machines set up before [skills]:
+# untracked, it would stop their next sync.
 /vendor/skills/

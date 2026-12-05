@@ -620,7 +620,7 @@ echo 'collector ran'
                 expected = self.CORE_SKILLS | (self.WORKSHOP_SKILLS if role == "agent-pod" else set())
                 self.assertEqual(skill_names, expected)
 
-    def test_skill_migration_only_removes_legacy_links_after_fetch(self):
+    def test_skill_sync_waits_for_the_fetch(self):
         self.fake("skill-mise", '''
 case "$*" in
   *"skills ls --json")
@@ -631,21 +631,10 @@ case "$*" in
   *) exit 1 ;;
 esac
 ''')
-        legacy = []
         unrelated = []
         for folder in self.SKILL_DIRS:
             directory = self.home / folder
             directory.mkdir(parents=True)
-            # Every shape a machine still has: through the module's folder under
-            # each of its names, through ~/.config/mise, and from the repo root.
-            for name, source in (
-                    ("board", f"{self.home}/.config/mise/conf.d/ai/../../vendor/skills/groups/core/board"),
-                    ("handbook", f"{self.repo}/conf.d/agents/../../vendor/skills/groups/core/handbook"),
-                    ("tool-gateway", f"{self.repo}/conf.d/paseo/../../vendor/skills/groups/workshop/tool-gateway"),
-                    ("orchestrate", f"{self.repo}/vendor/skills/groups/workshop/orchestrate")):
-                link = directory / name
-                link.symlink_to(source)
-                legacy.append(link)
             custom = directory / "local-link"
             custom.symlink_to(self.home / "unrelated")
             unrelated.append(custom)
@@ -655,12 +644,10 @@ esac
                    str(self.bin / "skill-mise"), "agent-pod")
         failed = self.run_cmd(*command, ok=False, env={**self.env, "SKILL_MISSING": "1"})
         self.assertNotEqual(failed.returncode, 0)
-        self.assertTrue(all(link.is_symlink() for link in legacy))
         self.assertFalse((self.home / "synced").exists())
 
         for _ in range(2):
             self.run_cmd(*command)
-        self.assertFalse(any(link.is_symlink() for link in legacy))
         self.assertTrue(all(link.is_symlink() for link in unrelated))
         self.assertTrue(all((self.home / folder / "local-skill").is_dir() for folder in self.SKILL_DIRS))
         self.assertEqual((self.home / "synced").read_text().splitlines(), list(self.SKILL_DIRS) * 2)

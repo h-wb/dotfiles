@@ -1,5 +1,5 @@
 # Not brew, apt or flatpak: they install outside the PVC or need a user namespace.
-# `http:` is pinned: bump the version and both URLs, then `mise lock --global`.
+# `http:` is pinned: bump the version, then `mise lock --global`.
 
 [tools."http:vscode"]
 os = "linux"
@@ -7,8 +7,8 @@ version = "1.136.1"
 strip_components = 1
 bin_path = "bin"     # bin/code, next to a bin/ dir of helpers
 [tools."http:vscode".platforms]
-linux-x64 = { url = "https://update.code.visualstudio.com/1.136.1/linux-x64/stable" }
-linux-arm64 = { url = "https://update.code.visualstudio.com/1.136.1/linux-arm64/stable" }
+linux-x64 = { url = "https://update.code.visualstudio.com/{{ version }}/linux-x64/stable" }
+linux-arm64 = { url = "https://update.code.visualstudio.com/{{ version }}/linux-arm64/stable" }
 
 [bootstrap.packages]
 "apt:libsecret-1-0" = "latest" # the keyring
