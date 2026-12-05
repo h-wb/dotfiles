@@ -17,30 +17,45 @@ apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]
 description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
+[bootstrap.settings.macos.keyboard]
+press_and_hold = false  # repeat key instead of accent popup
+key_repeat = 2
+initial_key_repeat = 10
+automatic_capitalization = false
+automatic_spelling_correction = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+three_finger_drag = false
+
+[bootstrap.settings.macos.dock]
+apps = []
+show_recents = false
+tilesize = 50
+autohide = true
+autohide_delay = 0
+autohide_time_modifier = 0
+
+[bootstrap.settings.macos.finder]
+preferred_view_style = "column"
+show_pathbar = true
+show_status_bar = true
+show_extensions_warning = false
+
 [bootstrap.settings.macos.defaults."NSGlobalDomain"]
-ApplePressAndHoldEnabled = false  # repeat key instead of accent popup
-KeyRepeat = 2
-InitialKeyRepeat = 10
 AppleShowAllExtensions = true
 NSNavPanelExpandedStateForSaveMode = true
 AppleHighlightColor = "0.698039 0.843137 1.000000"
 CGDisableCursorLocationMagnification = 1  # no shake-to-locate cursor
 "com.apple.trackpad.scaling" = 1  # trackpad speed (0-3)
-NSAutomaticCapitalizationEnabled = 0
 NSAutomaticDashSubstitutionEnabled = 0
 NSAutomaticPeriodSubstitutionEnabled = 0
 NSAutomaticQuoteSubstitutionEnabled = 0
-NSAutomaticSpellingCorrectionEnabled = 0
 NSInlinePredictionEnabled = 0
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
 workspaces-auto-swoosh = false  # no Spaces auto-switching
 static-only = true  # show only open apps
-show-recents = false
-tilesize = 50
-autohide = true
-autohide-delay = 0
-autohide-time-modifier = 0
 wvous-tl-corner = 0  # hot corners: all no-op
 wvous-tl-modifier = 0
 wvous-tr-corner = 0
@@ -53,22 +68,10 @@ wvous-br-modifier = 0
 [bootstrap.settings.macos.defaults."com.apple.finder"]
 CreateDesktop = false  # hide desktop icons
 NewWindowTarget = "PfHm"  # new windows open at $HOME
-FXPreferredViewStyle = "clmv"  # column view
-ShowPathbar = true
-ShowStatusBar = true
-FXEnableExtensionChangeWarning = false
 FXPreferredGroupBy = "Name"
 FXArrangeGroupViewBy = "Name"
 WarnOnEmptyTrash = false
 FXRemoveOldTrashItems = true  # auto-empty Trash after 30 days
-
-[bootstrap.settings.macos.defaults."com.apple.AppleMultitouchTrackpad"]
-Clicking = true
-TrackpadThreeFingerDrag = false
-
-[bootstrap.settings.macos.defaults."com.apple.driver.AppleBluetoothMultitouch.trackpad"]
-Clicking = true
-TrackpadThreeFingerDrag = false
 
 [bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 DSDontWriteNetworkStores = true
@@ -93,11 +96,6 @@ type = "png"
 onboardingCompleted = true
 raycastGlobalHotkey = "Command-49"  # Cmd-Space
 "NSStatusItem Visible raycastIcon" = false
-
-[[bootstrap.settings.macos.defaults_entries]]
-domain = "com.apple.dock"
-key = "persistent-apps"
-value = []
 
 [[bootstrap.settings.macos.defaults_entries]]
 domain = "com.apple.symbolichotkeys"
