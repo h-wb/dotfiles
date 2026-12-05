@@ -1,5 +1,5 @@
-# Module `sshd`: the ssh server, and a firewall that lets only the home network
-# reach it. The network's own rule is in the untracked config.local.toml
+# Module `sshd`: the ssh server, keys only, and a firewall that lets only the
+# home network reach it. The network's own rule is in the untracked config.local.toml
 # (config.local.toml.example): an address range is never committed, and a
 # firewall rule's `source` takes no template.
 
@@ -7,6 +7,19 @@
 [bootstrap.services.sshd]
 state = "running"
 enabled = true
+
+# Keys only: no passwords, no root login. Arch's sshd_config includes
+# sshd_config.d/*.conf; `notify` reloads sshd when this file changes, in the
+# services step, after the ssh step has written the authorized keys.
+[bootstrap.files."/etc/ssh/sshd_config.d/50-dotfiles.conf"]
+owner = "root"
+group = "root"
+mode = "0644"
+content = """PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+"""
+notify = ["sshd"]
 
 # CachyOS's ufw denies all inbound with no allow rules, so clients time out
 # until config.local.toml adds the home network.

@@ -7,6 +7,9 @@ vault = "Machines"
 [secrets]
 SSH_TRUENAS_HOST = { provider = "protonpass", value = "pass://Machines/truenas-ssh/host" }
 SSH_TRUENAS_USER = { provider = "protonpass", value = "pass://Machines/truenas-ssh/username" }
+# The PC, for `ssh pc` from the machines that take the pc-access module.
+SSH_PC_HOST = { provider = "protonpass", value = "pass://Machines/pc-ssh/host" }
+SSH_PC_USER = { provider = "protonpass", value = "pass://Machines/pc-ssh/username" }
 WG0_HOME_CONF = { provider = "protonpass", value = "pass://Machines/wireguard-home-split/note" }
 # An internal address in a public repo; the resolver (conf.d/k8s-dns)
 # reads it as a bootstrap secret.

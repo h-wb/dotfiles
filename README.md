@@ -28,12 +28,12 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 
 | Role | Machine | Declared by | Modules | Page |
 | --- | --- | --- | --- | --- |
-| `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `person`, `macos`, `zsh`, `wireguard`, `k8s-dns`, `miroir-collector`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
+| `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `person`, `macos`, `zsh`, `wireguard`, `k8s-dns`, `miroir-collector`, `pc-access`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
 | `work` | a work Mac | `DOTFILES_ENV=mac,work install.sh`, once | the `mac` set, plus `work`: the work identity and apps | [mac](docs/roles/mac.md#work) |
 | `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, plus `person`, `pod`, `fish`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
 | `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `agents-agent-pod`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
-| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person`, `pod`, `fish`, `code-server-editor` | [code-server](docs/roles/editor-pod.md) |
+| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person`, `pod`, `fish`, `code-server-editor`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
 
 The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A module several roles take holds what they share, not a copy in each:
 

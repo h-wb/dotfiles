@@ -26,6 +26,10 @@ home-ops' `dotfiles` Component ([README](https://github.com/h-wb/home-ops/blob/m
 
 To take a newer `master` without a restart: `git -C ~/.dotfiles pull --ff-only`, then `mise run apply` in `~/.dotfiles`. Pods do not restart when `master` moves.
 
+## Reaching the PC
+
+`ssh pc` and `pc-apply` come from the `pc-access` module ([pc](pc.md#ssh-access)). code-server needs a key pair of its own: `ssh-keygen -t ed25519` once, in its terminal. The private key stays on its volume, and the public key is committed as `conf.d/ssh/home/.ssh/editor-pod.pub` for the PC to trust.
+
 ## What it relies on
 
 - Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN` (what repos' `pass:login` reads); `apply --unattended` logs the default session in with it. Never the Paseo pod's token. Layer `pod` keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
