@@ -28,7 +28,7 @@ To take a newer `master` without a restart: `git -C ~/.dotfiles pull --ff-only`,
 
 ## Reaching the PC
 
-`ssh pc` and `pc-apply` come from the `pc-access` module ([pc](pc.md#ssh-access)). code-server needs a key pair of its own: `ssh-keygen -t ed25519` once, in its terminal. The private key stays on its volume, and the public key is committed as `conf.d/ssh/home/.ssh/editor-pod.pub` for the PC to trust.
+`ssh pc` and `pc-apply` come from the `pc-access` module ([pc](pc.md#ssh-access)). code-server needs a key pair of its own: `ssh-keygen -t ed25519` once, in its terminal. The private key stays on its volume, and the public key is listed in the `sshd` module's `authorized_keys` (`conf.d/sshd/home/.ssh/authorized_keys`) for the PC to trust.
 
 ## What it relies on
 
