@@ -98,7 +98,7 @@ On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image 
 
 ## The minimum version
 
-`min_version = { hard = "2026.11.16" }` in `config.toml` requires the first release that provisions Ruby for third-party casks such as Switch on a fresh Mac. The repo also relies on `[env_sets]`, introduced in 2026.11.1. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above the minimum. Run `mise self-update` if mise refuses to load the config because its version is too old. Wait at least a day after a release before making it the minimum, since self-update and mise-action both wait a day.
+`min_version = { hard = "2026.12.3" }` in `config.toml` requires the first release that reads the `agents` module's `[skills]` table and its lockfiles, format 6. An older mise fails on them with a parse error (`unknown field … skills`, `unsupported lockfile version 6`), not the clear version message; the PC hit that on 2026.12.2. 2026.11.16 was the first release that provisions Ruby for third-party casks such as Switch on a fresh Mac. The repo also relies on `[env_sets]`, introduced in 2026.11.1. Every pod runs mise from the `ghcr.io/jdx/mise` image, so its tag (Renovate) must stay at or above the minimum. Run `mise self-update` if mise refuses to load the config because its version is too old; a release younger than a day may need its version named (`mise self-update 2026.12.3`). Wait at least a day after a release before making it the minimum, since self-update and mise-action both wait a day.
 
 ## Checks
 

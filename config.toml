@@ -4,8 +4,9 @@
 # symlink to this repo (first [dotfiles] entry), so mise reads these files under
 # their native names.
 
-# The first release that provisions Ruby for third-party casks on a fresh Mac.
-min_version = { hard = "2026.11.16" }
+# The first release that reads the agents module's [skills] table and its
+# lockfiles (format 6). Older ones fail with a parse error, not this message.
+min_version = { hard = "2026.12.3" }
 
 [settings]
 self_update.auto = true
