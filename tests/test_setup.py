@@ -208,6 +208,19 @@ esac
         neko = listed("desktop-pod")
         self.assertFalse({name for name in neko if not name.startswith("apt:")}, neko)
 
+    def test_bump_locks_every_role_and_the_pc_syncs_locked(self):
+        # `bump` loads every set at once, so a role missing from its list would
+        # never get its lockfiles bumped. The PC follows master like a pod: the
+        # bootstrap's own --from … --update, then a locked apply.
+        person = tomllib.loads((ROOT / "conf.d/person/mise.person.toml").read_text())["tasks"]
+        envs = person["bump"]["run"].split(" -E ", 1)[1].split()[0].split(",")
+        self.assertEqual(envs, list(SETS))
+        self.assertIn("lock --global --bump", person["bump"]["run"])
+        pc = tomllib.loads((ROOT / "conf.d/person/mise.person-pc.toml").read_text())["tasks"]
+        self.assertEqual(pc["sync"]["env"], {"MISE_LOCKED": "1"})
+        self.assertIn("?ref=master --update", pc["sync"]["run"][0])
+        self.assertEqual(pc["upgrade"]["run"], ["cachy-update", {"task": "sync"}])
+
     def test_no_two_envs_of_a_set_set_the_same_key(self):
         # So the order in a set cannot change the result. Hooks and login items
         # accumulate, and a combination overrides its own module on purpose.
