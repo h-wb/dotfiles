@@ -9,7 +9,7 @@ created: 2026-11-24T20:55
 
 # The CachyOS desktop
 
-A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
+A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
 
 ## What it holds
 
@@ -39,6 +39,12 @@ The Mac and code-server reach the PC with `ssh pc` and apply it with `pc-apply`:
 - **Firewall**: ufw denies all inbound connections except ssh (TCP 22) from the private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`): committed, and nothing about the home network's own range. mise leaves a managed rule it no longer declares in place, so an older home-network rule still allows its ports until removed by hand (`sudo ufw status numbered`, then `sudo ufw delete <n>`).
 
 Nothing about SSH goes in `config.local.toml`.
+
+## Wake-on-LAN
+
+Home Assistant's Wake on LAN integration wakes the PC: a button, added in its UI with the wired card's MAC address (`nmcli -g GENERAL.HWADDR device show <card>`), which never goes in a repo. The packet is a broadcast on the home network, so the Mac on WireGuard and code-server press that button rather than send it.
+
+The PC has two settings to make it listen: in the BIOS, waking from PCI-E on and ErP off (once, by hand); in Linux, the `wake-on-lan` module's NetworkManager drop-in, so the card is still armed when the PC shuts down. It takes effect from the next boot, and `mise doctor` checks it.
 
 ## KDE
 

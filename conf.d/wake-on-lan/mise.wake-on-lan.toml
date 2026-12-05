@@ -1,0 +1,21 @@
+[bootstrap.files."/etc/NetworkManager/conf.d/50-wake-on-lan.conf"]
+owner = "root"
+group = "root"
+mode = "0644"
+content = """[connection]
+ethernet.wake-on-lan=magic
+"""
+
+[bootstrap.packages]
+"pacman:ethtool" = "latest"
+
+[doctor.checks.wake-on-lan]
+description = "the connected wired card is armed for Wake-on-LAN"
+hint = "reboot once after the first apply; the BIOS must allow waking from PCI-E"
+run = '''
+ifs="$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2 == "ethernet" && $3 == "connected" { print $1 }')"
+[ -n "$ifs" ] || { echo "no wired connection"; exit 1; }
+for i in $ifs; do
+  ethtool "$i" | grep -qE '^\s+Wake-on: .*g' || { echo "$i is not armed for magic packets"; exit 1; }
+done
+'''
