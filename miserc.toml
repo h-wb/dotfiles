@@ -19,7 +19,7 @@ auto_env = false
 [env_sets]
 mac = [
   "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
-  "macos", "zsh", "ghostty", "ssh-agent", "wireguard", "k8s-dns", "miroir-collector",
+  "macos", "zsh", "ghostty", "wireguard", "k8s-dns", "miroir-collector",
   "zen", "vscode", "obsidian", "anki",
 ]
 # A work Mac stacks this role on the mac set: env = ["mac", "work"].
