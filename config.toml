@@ -21,7 +21,7 @@ repo = "{{ mise_config_dir }}"
 git_name = "h-wb"
 git_email = "{{ get_env(name='GIT_EMAIL', default='') }}"
 # git's credential helper: empty here, set by the role or module that has one
-# (agent-pod, editor-pod, pc). The template names none of them.
+# (agent-pod, editor-pod). The template names none of them.
 git_github_helper = ""                                                  # for https://github.com only
 git_credential_helper = ""                                              # for every host
 git_safe_directory = ""
