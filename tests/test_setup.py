@@ -1387,6 +1387,30 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                         (state / "dotfiles.status").write_text(line + "\n")
                         self.assertEqual(self.doctor()["pod-start"], want)
 
+    def test_doctor_flags_a_checkout_behind_master_or_changed(self):
+        self.select("work")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes")
+        git = lambda *a, at=self.repo: self.run_cmd(
+            "git", "-C", str(at), "-c", "user.name=t", "-c", "user.email=t@example.test", *a).stdout.strip()
+        origin = self.home / "origin.git"
+        git("init", "-q", "-b", "master")
+        git("add", ".")
+        git("commit", "-qm", "base")
+        git("init", "-q", "--bare", "-b", "master", str(origin), at=self.home)
+        git("remote", "add", "origin", str(origin))
+        git("push", "-q", "origin", "master")
+        self.assertEqual(self.doctor()["checkout"], "pass")
+        (self.repo / "config.toml").write_text((self.repo / "config.toml").read_text() + "\n")
+        self.assertEqual(self.doctor()["checkout"], "fail")
+        git("checkout", "--", ".")
+        other = self.home / "elsewhere"
+        git("clone", "-q", str(origin), str(other), at=self.home)
+        git("commit", "-q", "--allow-empty", "-m", "ahead", at=other)
+        git("push", "-q", "origin", "master", at=other)
+        self.assertEqual(self.doctor()["checkout"], "fail")
+        git("remote", "set-url", "origin", str(self.home / "gone.git"))
+        self.assertEqual(self.doctor()["checkout"], "pass")
+
     def test_every_machine_gets_the_shared_repos(self):
         # Public repos only (#92): a fresh machine has no credentials yet.
         shared = {"home-ops", "dotfiles", "handbook", "miroir", "sento", "skills"}
