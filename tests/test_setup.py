@@ -38,7 +38,6 @@ def role_envs(role):
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
 REQUIRES = {
-            "pod": {"person"},           # its doctor reads what the apply task writes
             "bash": {"starship"}}        # .bashrc runs `starship init`
 # Modules that are incomplete alone: a set that lists one lists exactly one of
 # its combinations (the agents' URLs and keys come from agents-person or agents-agent-pod).

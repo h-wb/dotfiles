@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules, `person`, `pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
+`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules, `person` with `person-pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
 
 ## What survives
 
@@ -42,7 +42,7 @@ flowchart TD
 - `~/.dotfiles` is moved to `DOTFILES_REF` at every start; a local change stops the move, and the pod runs the previous commit (`stale`). Edit this repo in `~/Repositories/dotfiles`, which every machine clones (`config.toml`).
 - `fresh` is what gives a new volume its shell config. That is why the shared templates take no `[bootstrap.secrets]`: one missing secret would abort the whole run.
 - The KDE merge edits apply in the dotfiles phase and the rest of `kde-desktop-pod:settings` (xset, one mime key) needs no D-Bus either, so both also work from a bare `kubectl exec`.
-- pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. Module `pod` sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
+- pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. The `person-pod` combination sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
 
 ## GitHub

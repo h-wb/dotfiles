@@ -30,10 +30,10 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 | --- | --- | --- | --- | --- |
 | `mac` | a Mac (this one the MacBook) | `DOTFILES_ENV=mac install.sh`, once | the shared ones, `person`, `macos`, `fish`, `starship`, `wireguard`, `k8s-dns`, `miroir-collector`, `pc-access`; apps `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | [mac](docs/roles/mac.md) |
 | `work` | a work Mac | `DOTFILES_ENV=work install.sh`, once | the shared ones, `person`, `macos`, `fish`, `starship`; apps `vscode`, `ghostty`. Nothing personal: no home tunnel, cluster DNS, collector or PC access | [mac](docs/roles/mac.md#work) |
-| `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, plus `person`, `pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
+| `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, plus `person` with `person-pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `person` with `person-pc`, `fish`, `starship`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
 | `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `agents-agent-pod`, `bash`, `starship`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
-| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person`, `pod`, `fish`, `starship`, `code-server`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
+| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person` with `person-pod`, `fish`, `starship`, `code-server`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
 
 The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A module several roles take holds what they share, not a copy in each:
 
@@ -41,7 +41,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A mo
 | --- | --- |
 | `git` | the shared Git config; each role that signs in to GitHub sets its credential helper |
 | `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
-| `pod` | a person machine in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
+| `person-pod` | `person` on a machine in a pod (neko, code-server): pass-cli's key on the volume, doctor `pod-start`. The agent pods take neither |
 | `fish` | the shell of every person machine: one `config.fish`, mise's completions and `ef`; not the fish binary, which each role installs. A role's own lines are its `conf.d/<role>.fish` in the module's `home/`, linked only for that role |
 | `starship` | the prompt: one config for fish and bash |
 | `agents` + `agents-person` / `agents-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
@@ -59,7 +59,7 @@ config.<role>.toml       a role: only what that machine has and no module holds
 miserc.toml              each role's set of modules ([env_sets]); auto_env = false
 conf.d/<module>/         a module: mise.<module>.toml, its files under home/ (a dotfile group), its tasks/
   git/ ssh/ proton-pass/ agents/   every role
-  person/ pod/ fish/ starship/     shared by several roles
+  person/ fish/ starship/          shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
   macos/ wireguard/ k8s-dns/ miroir-collector/
   kde/ xremap/ gaming/ sshd/ wake-on-lan/
