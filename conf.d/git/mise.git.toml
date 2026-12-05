@@ -1,7 +1,3 @@
-# Module `git`: ~/.config/git/config, every role. The identity and credential
-# helper vars are the base's (config.toml), so the role or module that owns a
-# value sets it; the template reads vars and names no machine.
-
 [dotfile_groups.git]
 root = "git/home"
 

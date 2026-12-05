@@ -1,16 +1,6 @@
-# Module `kde`: what the KDE Plasma desktops (CachyOS and the neko pod) share.
-# The dotfiles live in home/, mirroring their target path. The settings are
-# merge edits on Plasma's rc files, applied in the dotfiles phase — not links
-# (Plasma rewrites those files) and not kwriteconfig6/gdbus. A merge entry's
-# subpath is the INI section with spaces removed from its id and its source is
-# the fragment under home/ carrying the full section header, KDE nested groups
-# included. (No dotfile group here: groups are for whole-file entries, and a
-# file holding a group cannot also hold merge edits — the pod's whole files
-# are the combination's entries in mise.kde-desktop-pod.toml.)
-#
-# One timing note: on Plasma 6 Wayland kglobalaccel lives inside KWin, so an
-# edited kglobalshortcutsrc is read at the next login (on the pod's X11 every
-# roll is a fresh session, so it always applies there).
+# Settings are merge edits: Plasma rewrites its rc files, so no links. An entry's
+# subpath is the INI section with spaces removed from its id; its source carries
+# the full section header.
 
 [dotfiles]
 # Mac modifiers come from xremap: drop the old XKB swap so the two don't stack.
@@ -19,14 +9,10 @@
 # A lone Super tap would open the launcher, and Super is what Control sends in apps.
 "~/.config/kwinrc/ModifierOnlyShortcuts" = { source = "home/.config/kwinrc/ModifierOnlyShortcuts", merge = true, format = "ini" }
 
-# Natural scrolling on the Telink keyboard's touchpad (vendor/product id groups).
 "~/.config/kcminputrc/Libinput" = { source = "home/.config/kcminputrc/Libinput", merge = true, format = "ini" }
 
-# Default browser and file manager: the zen.desktop and dolphin.desktop the
-# desktops install (zen-browser-bin on CachyOS, the `zen` tool on neko).
 "~/.config/mimeapps.list/DefaultApplications" = { source = "home/.config/mimeapps.list/DefaultApplications", merge = true, format = "ini" }
 
-# Cmd+Tab / Cmd+` (Command sends Ctrl) for KWin's window switchers. A held
-# modifier can't be a remap — xremap would release it — so the switcher itself
-# listens on Ctrl. Values are kglobalaccel's `default,alternate,display` form.
+# Cmd+Tab on KWin's switchers: a held modifier can't be a remap (xremap would
+# release it), so the switcher itself listens on Ctrl.
 "~/.config/kglobalshortcutsrc/kwin" = { source = "home/.config/kglobalshortcutsrc/kwin", merge = true, format = "ini" }

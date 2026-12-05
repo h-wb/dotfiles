@@ -1,16 +1,11 @@
-# Module `agents`, every role: the MCP servers every agent connects to and the core
-# skills (README.md). Its combination envs follow it in a set and override
-# it: `agents-person` (public URLs, fnox keys), `agents-agent-pod` (in-cluster URLs).
-
 [settings]
-experimental = true # Native [skills] in mise 2026.12.3.
+experimental = true  # native [skills], mise 2026.12.3
 
 [tools]
 claude = "latest"
 codex = "latest"
 "aqua:anomalyco/opencode" = "latest"
-# PyPI only since 3.0 (releases ship just vibe-acp). Its own Python: a project's newer
-# one (home-ops pins 3.15) has no cffi wheels, and installs build nothing.
+# Its own Python: a project's newer one has no cffi wheels.
 "pipx:mistral-vibe" = { version = "latest", python = "3.14" }
 
 [skills]
@@ -23,7 +18,7 @@ claude_scope = "general"
 codex_scope = "general"
 vibe_scope = "private"
 chrome_cdp_url = ""
-# General memory as a second, read-only server; set where a private machine has a key for it.
+# General memory as a second, read-only server, where a private machine has a key for it.
 memini_general_ro_url = ""
 
 [env]

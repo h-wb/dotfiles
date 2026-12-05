@@ -1,7 +1,3 @@
-# The fish module's prompt, the p10k stand-in. starship is a single static
-# binary mise installs into ~/.local/share/mise, so it survives pod rolls.
-# Glyphs need a Nerd Font (MesloLGS NF) in whatever draws the terminal.
-
 format = """$directory$git_branch$git_status$kubernetes$cmd_duration
 $character"""
 
@@ -17,7 +13,6 @@ style = "bold magenta"
 [git_status]
 style = "bold yellow"
 
-# Off by default in starship; this box exists mostly to talk to the cluster.
 [kubernetes]
 disabled = false
 symbol = "󱃾 "

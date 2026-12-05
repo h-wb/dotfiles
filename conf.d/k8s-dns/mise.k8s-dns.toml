@@ -1,8 +1,5 @@
-# Module `k8s-dns`: the cluster's internal zone resolves through its
-# k8s-gateway. Bootstrap secrets: a missing one aborts before anything is
-# written, so the resolver is never rewritten without its zone or its
-# nameserver. On macOS, through /etc/resolver.
-
+# Bootstrap secrets: a missing one aborts before anything is written, so the
+# resolver is never rewritten without its zone or its nameserver.
 [bootstrap.secrets]
 k8s_dns_zone = "SECRET_DOMAIN"
 k8s_gateway_ip = "K8S_GATEWAY_IP"

@@ -1,24 +1,20 @@
 # Per-machine values: copy to config.local.toml (untracked). mise loads it
 # after every other config, so it is the highest-precedence source for [vars].
 #
-# Templates read {{ vars.x }} and never name a source. config.toml defaults each
-# var to the environment — where `fnox exec` puts the Proton Pass secrets — so
-# this file is for a machine that would rather pin a literal. A var in neither
-# place renders empty, and the templates gate their blocks on that, so a partial
-# file is always safe.
-#
-# On the neko container there is a third source that needs no file: a value in
-# the `neko` BWS secret arrives as a real env var via envFrom. Prefer that for
-# anything genuinely secret; this file is plaintext.
+# Each var defaults to the environment, where `fnox exec` puts the Proton Pass
+# secrets and a pod's envFrom its own, so this file is for a machine that would
+# rather pin a literal. It is plaintext: prefer the other two for a secret. A
+# var with no source renders empty and its template skips the block, so a
+# partial file is always safe.
 
 [vars]
 git_email = "you@example.com"
 
-# conf.d/ssh/config.tmpl — the Host block is skipped when unset.
+# The `Host TN1` block of conf.d/ssh/home/.ssh/config, skipped when unset.
 # ssh_truenas_host = "truenas.lan"
 # ssh_truenas_user = "you"
 
-# Whole-file WireGuard config (module wireguard).
+# The whole WireGuard config (module `wireguard`).
 # wg0_home_conf = """
 # [Interface]
 # ...

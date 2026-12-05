@@ -1,14 +1,10 @@
-# Module `proton-pass`, every role: the named-session login task other repos
-# extend (README.md), and the two CLIs every machine needs for it.
-
-# Every machine: the proton-login task template and the repos' fnox configs need them.
 [tools]
 "github:protonpass/pass-cli" = "latest"
 "github:jdx/fnox" = "latest"
 
-# lock: every task extending this template takes it, so two agents never clear
-# and rebuild a session under each other.
 [task_templates.proton-login]
+# Every task extending the template takes it: two agents never rebuild a session
+# under each other.
 lock = "proton-pass-login"
 usage = '''
 arg "[session]" help="Session name; defaults to the task's PROTON_PASS_LOGIN_SESSION"

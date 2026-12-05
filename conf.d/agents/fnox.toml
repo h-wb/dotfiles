@@ -1,5 +1,3 @@
-# The only secrets the agents get, one profile per scope.
-
 [providers.protonpass]
 type = "proton-pass"
 vault = "Machines"

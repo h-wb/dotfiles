@@ -1,8 +1,4 @@
-# The base: what every machine wants, the paseo pods included, before any role
-# or module loads. A role is config.<role>.toml, a module conf.d/<module>/; a
-# machine's set in miserc.toml picks them (docs/mise.md). ~/.config/mise is a
-# symlink to this repo (first [dotfiles] entry), so mise reads these files under
-# their native names.
+# The base: what every machine wants. How roles and modules load: docs/mise.md.
 
 # The first release that provisions Ruby for third-party casks on a fresh Mac.
 min_version = { hard = "2026.11.16" }
@@ -10,22 +6,15 @@ min_version = { hard = "2026.11.16" }
 [settings]
 self_update.auto = true
 self_update.check_duration = "7d"
-# Root for [dotfile_groups] roots: conf.d, so a module's group root is
-# "<module>/home". Absolute, like the ~/.config/mise link's source: a relative
-# one would resolve through the link itself.
+# Absolute, like the ~/.config/mise link's source: a relative one would
+# resolve through the link itself.
 dotfiles.root = "~/.dotfiles/conf.d"
-# mise skips releases younger than 3 days when it resolves `latest` or a
-# prefix (tools, npm/pypi dependencies, self-update). Exact pins and locked
-# installs are unaffected. Limits the blast radius of a compromised release.
 minimum_release_age = "3d"
-# git is this repo's history: mise's own dotfile history stays off, so a
-# rendered secret never lands in it (same reason as the `mode = "track"`
-# rejection in docs/mise.md).
+# Off: a rendered secret would land in mise's own dotfile history.
 history.enabled = false
 
-# Templates read {{ vars.x }}, never a source. Each var defaults to the process
-# env (where `fnox exec` puts secrets); config.local.toml can pin a literal.
-# [vars] and not [env], because mise's [env] does not feed get_env().
+# Templates read vars, never a source. [vars] and not [env]: mise's [env] does
+# not feed get_env().
 [vars]
 repo             = "{{ mise_config_dir }}"
 git_name         = "h-wb"
@@ -37,14 +26,10 @@ git_credential_helper = ""   # for every host
 git_safe_directory    = ""
 ssh_truenas_host = "{{ get_env(name='SSH_TRUENAS_HOST', default='') }}"
 ssh_truenas_user = "{{ get_env(name='SSH_TRUENAS_USER', default='') }}"
-# The PC's address and login: empty here, set by the pc-access module on the
-# machines that may reach it (Proton Pass via fnox).
 ssh_pc_host = ""
 ssh_pc_user = ""
 
-# Public repos only: a clone that needs credentials fails the whole bootstrap,
-# and a fresh machine has none yet (neko's git sign-in is a manual lease, and
-# its git config comes in the later dotfiles step). Clone private repos by hand.
+# Public repos only: a clone that needs credentials fails the whole bootstrap.
 [bootstrap.repos]
 "~/Repositories/home-ops"            = { url = "https://github.com/h-wb/home-ops.git" }
 "~/Repositories/dotfiles"            = { url = "https://github.com/h-wb/dotfiles.git" }
@@ -54,23 +39,19 @@ ssh_pc_user = ""
 "~/Repositories/skills"              = { url = "https://github.com/h-wb/skills.git" }
 
 [tools]
-# The base holds what every machine wants beyond a module: the runtimes and the
-# general CLIs. The agent CLIs are the ai module's, pass-cli and fnox the
-# proton-pass module's — every set lists both modules.
-node = "24" # 26 needs libatomic.so.1, which the Paseo and code-server images lack
-uv = "latest"   # before python: a pip-installed uv in its bin would shadow this one (pipx: locks need >= 0.12.10)
+node = "24"  # 26 needs libatomic.so.1, which the pod images lack
+uv = "latest"  # before python: a pip-installed uv in its bin would shadow this one
 python = "3.14"
 "aqua:kubernetes/kubectl" = "latest"
 k9s = "latest"
 "github:cli/cli" = "latest"
-"github:shoenot/diskard" = "latest"       # TUI disk usage analyzer
+"github:shoenot/diskard" = "latest"
 usage = "latest"
 go = "1.25.14"
 
 [env]
 EDITOR = "code --wait"
-# mise installs and upgrades claude; its own updater would npm-install a second
-# copy into the active node that shadows it.
+# mise upgrades claude; its own updater would install a second copy that shadows it.
 DISABLE_AUTOUPDATER = "1"
 
 [shell_alias]
@@ -81,15 +62,10 @@ g = "git"
 galias = "git config --get-regexp alias"
 df = "mise -C {{ env.HOME }}/.dotfiles"
 
-# ── Dotfiles ────────────────────────────────────────────────────────────────
-# Only the link itself; every other file belongs to a module.
 [dotfiles]
-# Absolute source: a relative one would resolve through the link itself.
 "~/.config/mise" = { source = "~/.dotfiles", mode = "symlink" }
 
-# ── Doctor checks (`mise doctor project`) ───────────────────────────────────
-# Each is an invariant this repo has broken before. Fields are templated, so a
-# literal `{{` needs {% raw %}.
+# Fields are templated: a literal `{{` needs {% raw %}.
 [doctor.checks.wiring]
 description = "~/.config/mise is this repo and the machine's environment is declared"
 hint = "MISE_CONFIG_DIR=~/.dotfiles mise bootstrap --only dotfiles; declare the environment: DOTFILES_ENV=<set> ~/.dotfiles/install.sh"

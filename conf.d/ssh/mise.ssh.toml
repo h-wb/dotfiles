@@ -1,6 +1,3 @@
-# Module `ssh`: ~/.ssh/config, every role. IdentityAgent only with the
-# `macos` module (every Mac takes it).
-
 [dotfile_groups.ssh]
 root = "ssh/home"
 

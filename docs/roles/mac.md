@@ -11,21 +11,21 @@ created: 2026-11-24T20:45
 
 # The Mac
 
-Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the modules its set lists. Nothing loads because the machine is a Mac: another Mac takes the same modules.
-
-## Work
-
-A work Mac declares `env = ["mac", "work"]` (`DOTFILES_ENV=mac,work install.sh`): the `mac` set, then the `work` role, whose `config.work.toml` overrides the identity vars and adds the work casks. The `macos` module's casks stay out of it — they are what any Mac takes; the MacBook's own are in `config.mac.toml`.
+Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the modules its set lists: the shared ones, `person`, and the ones below. Nothing loads because the machine is a Mac: another Mac takes the same modules.
 
 | Module | Holds |
 | --- | --- |
 | `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, the Proton Pass ssh agent under launchd, and the `defaults write` preferences |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
 | `zsh` | the shell |
-
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |
 | `miroir-collector` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
+| `pc-access` | `ssh pc` and `pc-apply` ([pc](pc.md#ssh-access)) |
+
+## Work
+
+A work Mac declares `env = ["mac", "work"]` (`DOTFILES_ENV=mac,work install.sh`): the `mac` set, then the `work` role, whose `config.work.toml` overrides the identity vars and adds the work casks. The `macos` module's casks stay out of it — they are what any Mac takes; the MacBook's own are in `config.mac.toml`.
 
 ## Packages
 
@@ -60,7 +60,6 @@ sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # after the addr
 ```
 
 - `/etc/resolver/k8s-gateway` is a `[bootstrap.files]` template in the `k8s-dns` module over two bootstrap secrets: the zone (`SECRET_DOMAIN`) and the gateway's address (`K8S_GATEWAY_IP`). A missing one aborts the run before anything is written. The file is not named after the zone, because keys are not templated and the domain is never committed: the zone is its `domain` line, which `resolver(5)` reads in place of the name.
-- Doctor `k8s-dns` reads the zone back from the installed file, so it needs no secret; with a live Proton Pass session it also compares the file with the secrets. It fails when a file named after the zone exists, since that one keeps its own nameserver; the `final` hook removes the one an older layout left.
 
 ## The collector
 

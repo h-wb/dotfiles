@@ -1,15 +1,7 @@
-# Module `sshd`: the ssh server, keys only, the keys that may log in, and a
-# firewall that lets ssh in from private networks only. All committed: no
-# address range of the home network, no account name.
-
-# Shipped but not enabled by default.
 [bootstrap.services.sshd]
 state = "running"
 enabled = true
 
-# Keys only: no passwords, no root login. Arch's sshd_config includes
-# sshd_config.d/*.conf; `notify` reloads sshd when this file changes, in the
-# services step, after the ssh step has written the authorized keys.
 [bootstrap.files."/etc/ssh/sshd_config.d/50-dotfiles.conf"]
 owner = "root"
 group = "root"
@@ -20,11 +12,9 @@ PermitRootLogin no
 """
 notify = ["sshd"]
 
-# CachyOS's ufw denies all inbound with no allow rules. ssh is let in from the
-# private ranges (RFC 1918), not the home network's own range, which would be an
-# address in a public repo (and a rule's `source` takes no template). mise
-# leaves a managed rule it no longer declares in place, such as an older
-# home-network rule, so its ports stay open until removed by hand.
+# ssh from the private ranges, not the home network's own, which would be an
+# address in a public repo. mise leaves a managed rule it no longer declares in
+# place: remove it by hand.
 [bootstrap.linux.firewall]
 backend = "ufw"
 state = "enabled"
@@ -52,9 +42,7 @@ port = 22
 protocol = "tcp"
 action = "allow"
 
-# The keys that may log in: the whole file, from home/.ssh/authorized_keys. A
-# dotfile, not [bootstrap.ssh.authorized_keys.<user>], which is keyed by the
-# account's name. A key not listed is removed at the next apply; mise's lockout
-# check does not apply to a dotfile, so keep the key you log in with listed.
 [dotfiles]
+# A dotfile, not [bootstrap.ssh.authorized_keys.<user>], which is keyed by the
+# account's name. mise's lockout check does not apply: keep your own key listed.
 "~/.ssh/authorized_keys" = { source = "home/.ssh/authorized_keys", mode = "template", permissions = "0600" }

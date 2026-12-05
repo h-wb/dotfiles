@@ -1,6 +1,2 @@
-# Module `anki`: Anki, flashcards.
-# One module per app: this file is what every role taking it gets, by `os` or
-# `env`; mise.anki-desktop-pod.toml is neko's, kept running there with its add-ons.
-
 [bootstrap.packages]
 "brew-cask:anki" = { version = "latest", os = "macos" }

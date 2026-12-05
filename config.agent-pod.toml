@@ -1,34 +1,27 @@
-# Role `agent-pod`: the coding-agent pods (docs/roles/agent-pod.md). Their shell is the
-# `bash` module, their agents' config `agents` + `agents-agent-pod`.
-
 [settings]
-# Untrusted repo configs fail every shim run there.
+# An untrusted repo config fails every shim run there.
 trusted_config_paths = ["~/Repositories", "~/.paseo/worktrees"]
 
-# One Proton Pass session per data scope (home-ops sets PASEO_DATA_SCOPE): the
-# session directory, the login task and the agent's stated reason share the name.
 [vars]
 pass_session = "paseo-{{ get_env(name='PASEO_DATA_SCOPE', default='general') }}"
-# The general pod commits as the bot (static identity, no runtime lookup). The
-# private pod shares this role but keeps the owner's identity, so the default
-# is deliberately not "general".
+# The general pod commits as the bot. The private pod shares this role but keeps
+# the owner's identity, so the default is not "general".
 git_name = "{% if get_env(name='PASEO_DATA_SCOPE', default='') == 'general' %}bot-tintin[bot]{% else %}h-wb{% endif %}"
 git_email = "{% if get_env(name='PASEO_DATA_SCOPE', default='') == 'general' %}356770504+bot-tintin[bot]@users.noreply.github.com{% else %}{{ get_env(name='GIT_EMAIL', default='') }}{% endif %}"
-# On the general pod gh reads the bot-tintin token from the read-only hosts.yml
-# home-ops mounts at $GH_CONFIG_DIR (no personal-token fallback).
 git_github_helper = "!gh auth git-credential"
-# ~/.dotfiles is an emptyDir, and its mount point belongs to root.
+# ~/.dotfiles is an emptyDir whose mount point belongs to root.
 git_safe_directory = "{{ env.HOME }}/.dotfiles"
 
 [env]
-LANG = "C.UTF-8" # Debian ships C.UTF-8 without `locales`
+LANG = "C.UTF-8"
 PROTON_PASS_SESSION_DIR = "{{ env.HOME }}/.local/state/pass-cli/{{ vars.pass_session }}"
 PROTON_PASS_AGENT_REASON = "{{ vars.pass_session }} fnox"
-PROTON_PASS_KEY_PROVIDER = "fs" # seccomp blocks the kernel keyring
+PROTON_PASS_KEY_PROVIDER = "fs"  # seccomp blocks the kernel keyring
 
 [tools]
 "npm:chrome-devtools-mcp" = "latest"
 
+# With a ref: put back on its base branch at every start, when clean.
 [bootstrap.repos]
 "~/Repositories/home-ops" = { url = "https://github.com/h-wb/home-ops.git", ref = "main" }
 "~/Repositories/dotfiles" = { url = "https://github.com/h-wb/dotfiles.git", ref = "master" }

@@ -1,5 +1,3 @@
-# Module `pod`: a person machine in a k8s pod (desktop-pod, editor-pod), not the agent pods.
-
 [env]
 # pass-cli keeps its key in the kernel keyring by default; `fs` keeps it on the PVC.
 PROTON_PASS_KEY_PROVIDER = "fs"
@@ -8,7 +6,6 @@ PROTON_PASS_KEY_PROVIDER = "fs"
 # Not ~/.dotfiles: the next pod start moves it back to DOTFILES_REF.
 dotfiles = "code {{ env.HOME }}/Repositories/dotfiles"
 
-# A pod starts even when its apply fails: this is where that shows.
 [doctor.checks.pod-start]
 description = "the last pod start applied DOTFILES_REF with secrets"
 hint = "see ~/.local/state/dotfiles.log; restarting the pod retries"

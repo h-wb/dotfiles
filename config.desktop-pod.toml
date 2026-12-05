@@ -1,12 +1,8 @@
-# Role `desktop-pod`: the neko desktop pod (docs/roles/desktop-pod.md). Only /home/neko
-# survives a pod roll, so apt stays tiny and is reinstalled at every start. Its
-# apps and settings are the modules its set lists in miserc.toml.
-
 [env]
-LANG = "C.UTF-8"                     # Debian ships C.UTF-8 without `locales`
-TZ = "America/New_York"              # also what desktop-pod:tz links /etc/localtime to
+LANG = "C.UTF-8"
+TZ = "America/New_York"
 
-# ── System packages (reinstalled every pod start: keep it short) ────────────
+# Only /home survives a pod roll: apt is reinstalled at every start, so keep it short.
 [bootstrap.packages]
 "apt:git" = "latest"
 "apt:fish" = "latest"
@@ -14,11 +10,9 @@ TZ = "America/New_York"              # also what desktop-pod:tz links /etc/local
 "apt:unzip" = "latest"
 "apt:xz-utils" = "latest"
 "apt:xdg-utils" = "latest"
-"apt:fontconfig" = "latest"  # fc-cache, for desktop-pod:fonts
+"apt:fontconfig" = "latest"
 
-# ── Tasks ───────────────────────────────────────────────────────────────────
-# The last step of `mise bootstrap`, before the modules' hooks. /etc is image
-# state, so the shell and timezone are re-applied after every pod roll.
+# /etc is image state: the shell and time zone are re-applied after every roll.
 [tasks.bootstrap]
 run = [
   { task = "desktop-pod:shell" },

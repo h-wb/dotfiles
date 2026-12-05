@@ -1,17 +1,7 @@
-# Module `pc-access`: `ssh pc` and `pc-apply` from the machines that may reach
-# the PC (the Mac and code-server; their sets list this module). The PC's
-# address and login come from Proton Pass at apply time (fnox.toml,
-# `Machines/pc-ssh`), so neither is committed; the `ssh` module's config renders
-# `Host pc` only where they are set. The PC trusts the clients' keys listed in
-# the sshd module's authorized_keys (docs/roles/pc.md).
-
 [vars]
 ssh_pc_host = "{{ get_env(name='SSH_PC_HOST', default='') }}"
 ssh_pc_user = "{{ get_env(name='SSH_PC_USER', default='') }}"
 
-# The PC applies itself, as it would locally (person-pc's `sync`: master,
-# locked), with its own Proton Pass session and sudo's password over the tty.
 [shell_alias]
 pc-apply = "ssh -t pc 'cd ~/.dotfiles && mise run sync'"
-# The whole system (cachy-update), then sync (person-pc).
 pc-upgrade = "ssh -t pc 'cd ~/.dotfiles && mise run upgrade'"

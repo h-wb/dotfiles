@@ -1,13 +1,6 @@
-# Role `work`: a work Mac, declared on top of the `mac` set:
-# `DOTFILES_ENV=mac,work install.sh` (miserc.local.toml keeps env = ["mac", "work"]).
-# Only what differs from any Mac: the work identity and the work apps. Values come
-# from the environment (fnox puts the secrets there) or from config.local.toml,
-# never from this public file.
+# Stacked on the mac set: DOTFILES_ENV=mac,work. Values come from the environment
+# or config.local.toml, never from this public file.
 
 [vars]
 git_name  = "{{ get_env(name='GIT_NAME_WORK', default='') }}"
 git_email = "{{ get_env(name='GIT_EMAIL_WORK', default='') }}"
-
-# The work apps, as casks — this Mac's own are in config.mac.toml.
-# [bootstrap.packages]
-# "brew-cask:…" = "latest"

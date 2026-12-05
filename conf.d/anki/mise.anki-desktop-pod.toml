@@ -1,45 +1,33 @@
-# Combination `anki-desktop-pod`, after `anki`: Anki kept running on neko for n8n's
-# AnkiConnect calls on :8765 and ToolHive's AnkiMCP calls on :3141 (home-ops
-# has both Services). The AnkiWeb login is the one manual step.
-
 [tools."http:anki"]
 os = "linux"
 version = "26.09.3"
 strip_components = 1
-bin_path = "."                    # else mise shims the tarball's bundled python instead of `anki`
+bin_path = "."  # else mise shims the tarball's bundled python instead of `anki`
 [tools."http:anki".platforms]
 linux-x64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-x86_64.tar.zst" }
 linux-arm64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-aarch64.tar.zst" }
 
-# The add-on (AnkiWeb id 2055492159), linked into Anki below.
 [tools."http:anki-connect"]
 os = "linux"
 version = "25.9.6.0"
 strip_components = 1
 url = "https://git.sr.ht/~foosoft/anki-connect/archive/25.9.6.0.tar.gz"
 
-# The MCP server add-on (AnkiWeb id 124672614), Python deps vendored, linked
-# into Anki below by its version folder: bump that path with the version. Beta:
-# read the release notes before a bump, tools get renamed.
 [tools."http:anki-mcp-server"]
 os = "linux"
 version = "0.40.0"
-format = "zip"                    # a .ankiaddon is a zip; mise keeps it packed otherwise
+format = "zip"  # a .ankiaddon is a zip
 url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.0/anki_mcp_server.ankiaddon"
 
-# The add-ons' keys, from fnox at apply time (fnox.toml). A pod start without a
-# session renders no dotfile, so an empty key never replaces a good meta.json.
 [vars]
 ankiconnect_api_key = "{{ get_env(name='ANKICONNECT_API_KEY', default='') }}"
 ankimcp_api_key = "{{ get_env(name='ANKIMCP_API_KEY', default='') }}"
 
-# A shim applies [env], so supervisord and the menu entry run the shim itself.
-# The Chromium sandbox needs a user namespace, which this pod blocks; LANG is
-# the role's.
 [env]
+# The Chromium sandbox needs a user namespace, which the pod blocks.
 QTWEBENGINE_DISABLE_SANDBOX = "1"
 
-# Qt 6 xcb platform plugin
+# Qt 6's xcb platform plugin.
 [bootstrap.packages]
 "apt:libxcb-cursor0" = "latest"
 "apt:libxcb-icccm4" = "latest"
@@ -47,10 +35,7 @@ QTWEBENGINE_DISABLE_SANDBOX = "1"
 "apt:libxcb-keysyms1" = "latest"
 "apt:libxcb-render-util0" = "latest"
 
-# No systemd here: the image's supervisord keeps Anki up (the final hook loads this),
-# its output in /var/log/neko/anki.log. /etc is image state: after a roll this
-# file, and so Anki, only exist once the bootstrap has installed the packages
-# and tools above, so nothing waits for them.
+# No systemd here: the image's supervisord keeps Anki up.
 [bootstrap.files."/etc/neko/supervisord/anki.conf"]
 owner = "root"
 group = "root"
@@ -69,17 +54,9 @@ stdout_logfile_backups=2
 redirect_stderr=true
 '''
 
-# Each add-on is a real folder in Anki's: links to the files of the installed
-# version (`latest`, so a bump moves them) and its own meta.json, never in mise's
-# install folder. update_enabled false: Anki's updater would delete the links.
-# 0.0.0.0 only with a key; AnkiMCP's Host check allows the name ToolHive dials
-# (home-ops: default/neko-ankimcp). The paths are mise's default data dir, as on
-# neko. AnkiMCP's is its version folder: a symlink-each source that is itself a
-# symlink (`latest`) is linked whole, so its meta.json would land in mise's
-# install folder again. AnkiConnect's `latest/plugin` is a real folder.
-# The add-ons are installed before these are linked: `mise run apply` installs
-# the role's tools before bootstrap starts, whose dotfiles step comes before its
-# tools step and fails on a missing source.
+# AnkiConnect is AnkiWeb add-on 2055492159, AnkiMCP 124672614. AnkiMCP's source is
+# its version folder, not `latest`: a symlink source is linked whole. Bump it with
+# the version.
 [dotfiles]
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 "~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
@@ -87,8 +64,6 @@ redirect_stderr=true
 "~/.local/share/Anki2/addons21/124672614" = { source = "~/.local/share/mise/installs/http-anki-mcp-server/0.40.0", mode = "symlink-each", exclude = ["meta.json"] }
 "~/.local/share/Anki2/addons21/124672614/meta.json" = { source = "addons/anki-mcp.meta.json.tmpl", mode = "template", permissions = "0600" }
 
-# Starts Anki on a rolled pod, once the add-ons are linked; a no-op when
-# anki.conf is unchanged.
 [bootstrap.hooks.final]
 description = "Load anki.conf into supervisord"
 run = '[ -f /etc/neko/supervisord/anki.conf ] || exit 0; sudo supervisorctl -c /etc/neko/supervisord.conf update anki'

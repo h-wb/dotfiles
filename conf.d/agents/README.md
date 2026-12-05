@@ -12,18 +12,19 @@ topics:
 created: 2026-11-08T15:03
 ---
 
-# ai
+# agents
 
 The tool and memory servers every agent connects to and its keys, defined once for every machine, and the skills every machine takes from [h-wb/skills](https://github.com/h-wb/skills). Which scope may reach what, and why, is the handbook's: [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md), [Tool gateway](https://github.com/h-wb/handbook/blob/main/Systems/Tool%20gateway.md), [Agent memory](https://github.com/h-wb/handbook/blob/main/Systems/Agent%20memory.md). This page is how this folder renders it.
 
 `mise.agents.toml` is the module, in every set; a combination env, listed right after it, changes an agent's config where its path or key source differs.
 
 ```text
-mise.agents.toml              all machines: the scopes, Claude Code, Codex and Vibe (merged), the core skills every machine takes
-mise.agents-person.toml  workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.agents-agent-pod.toml        Paseo pods: in-cluster URLs, OpenCode's config
-fnox.toml                 the agents' only secrets, one profile per scope plus OpenCode's
-config/                   the agents' config templates
+mise.agents.toml            all machines: the scopes, Claude Code, Codex and Vibe (merged), the skills every machine takes
+mise.agents-person.toml     workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
+mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, the pods' own skills
+fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's
+config/                     the agents' config templates
+tasks/sync-skills.sh        the post-tools hook's body: links the skills into the agent folders
 ```
 
 ## Scopes
@@ -92,7 +93,7 @@ The skills live in [h-wb/skills](https://github.com/h-wb/skills). Mise 2026.12.3
 
 The tools phase of bootstrap fetches the locked skills. The AI module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The migration also removes links pointing into the old checkout's `vendor/skills` path. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
 
-Update the pins with `mise -E agent-pod skills upgrade` and review the two AI lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E agent-pod lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
+Update the pins with `mise -E agent-pod skills upgrade` and review the two lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E agent-pod lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
 
 ## What home-ops supplies
 
