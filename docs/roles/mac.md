@@ -35,6 +35,10 @@ Switch comes from its upstream cask. On the first apply, mise adopts an identica
 
 Sign in to the App Store before the first apply. The `wireguard` module adds `/opt/homebrew/bin` to the apply task's `PATH` so bootstrap can find `mas` for Mac App Store packages. A direct `mise bootstrap` needs that directory on its inherited `PATH`.
 
+## SSH key
+
+The `macos` module generates `~/.ssh/id_ed25519` on the first apply if missing (a `post-dotfiles` hook). To let the pc log in from here, copy the pubkey into the repo once — `cp ~/.ssh/id_ed25519.pub ~/.dotfiles/conf.d/ssh/home/.ssh/mac.pub` and commit — the `sshd` module's `[bootstrap.ssh.authorized_keys.hugo]` reads it from the clone. `Host pc` in `~/.ssh/config` (vars `ssh_pc_host`/`ssh_pc_user`) then uses this local key.
+
 ## LaunchAgents
 
 - mise names every agent `dev.mise.<key>`, whatever the key says.
