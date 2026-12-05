@@ -1,0 +1,6 @@
+{#- Vibe's own mistral provider and built-in models, on the Vibe plan through the
+    pod's MISTRAL_API_KEY. Empty, because the merge keeps keys it no longer writes:
+    an older overlay left the model gateway here. -#}
+active_model = ""
+providers = []
+models = []

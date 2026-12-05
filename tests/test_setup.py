@@ -586,18 +586,18 @@ echo 'collector ran'
         self.assertEqual(general["memini"]["url"],
                          "http://memini-general.llm.svc.cluster.local:8080/mcp")
 
-    def test_ai_paseo_vibe_reaches_its_models_through_the_gateway(self):
-        # Paseo runs Vibe over ACP (vibe-acp); a pod has no Mistral key, only the gateway's.
-        self.apply_ai(LITELLM_API_KEY="secret-value")
-        self.assertNotIn("secret-value", (self.home / ".vibe/config.toml").read_text())
+    def test_ai_paseo_vibe_runs_on_the_vibe_plan(self):
+        # Vibe's own mistral provider bills the plan; the model gateway would bill the API.
+        # The pods' homes persist, and the merge keeps what an older overlay wrote.
+        vibe_config = self.home / ".vibe/config.toml"
+        vibe_config.parent.mkdir(parents=True, exist_ok=True)
+        vibe_config.write_text('active_model = "mistral-large-4"\nmine = 1\n\n'
+                               '[[providers]]\nname = "litellm"\n\n'
+                               '[[models]]\nname = "mistral/mistral-large-4"\nprovider = "litellm"\n')
+        self.apply_ai()
         vibe = self.vibe()
-        self.assertEqual(vibe["providers"], [{
-            "name": "litellm", "api_base": "http://litellm.llm.svc.cluster.local:4000/v1",
-            "api_key_env_var": "LITELLM_API_KEY", "backend": "generic"}])
-        self.assertEqual({m["provider"] for m in vibe["models"]}, {"litellm"})
-        self.assertIn(vibe["active_model"], {m["alias"] for m in vibe["models"]})
-        self.apply_ai(LITELLM_BASE_URL="http://gw.test")
-        self.assertEqual(self.vibe()["providers"][0]["api_base"], "http://gw.test/v1")
+        self.assertEqual((vibe["active_model"], vibe["providers"], vibe["models"]), ("", [], []))
+        self.assertEqual(vibe["mine"], 1)
 
     SKILL_DIRS = (".agents/skills", ".claude/skills")
     CORE_SKILLS = {"board", "handbook", "tool-gateway"}
@@ -702,7 +702,7 @@ esac
         # Vibe is private: mcp-private and memini-private. Its own keys survive;
         # its server array is ours, whole.
         self.assertEqual(self.vibe()["active_model"], "devstral")
-        self.assertNotIn("providers", self.vibe())  # the gateway provider is the pods' only
+        self.assertNotIn("providers", self.vibe())  # the pods' reset stays on the pods
         servers = self.vibe_servers()
         self.assertEqual(set(servers), {"toolhive", "memini"})
         self.assertEqual(servers["memini"]["url"], "https://memini-private.example.test/mcp")
