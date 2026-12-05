@@ -21,9 +21,10 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 
 ## Gamescope
 
-The `gaming` module installs `90-force-composition.conf` as a drop-in for `gamescope-session.service`. It sets `gamescope_composite_force=true`, the startup equivalent of `gamescopectl composite_force 1`. Forcing Gamescope to composite each frame avoids the broken, stuttering Steam image seen with NVIDIA's display path. It applies only to standalone Gaming Mode and leaves Plasma's display settings alone.
+Forcing Gamescope to composite each frame (`gamescopectl composite_force 1`) avoids the broken, stuttering Steam image seen with NVIDIA's display path. The `gaming` module sets it twice, and only for standalone Gaming Mode; Plasma's display settings are left alone:
 
-After syncing dotfiles, reboot to test the setting. If you installed the temporary `95-force-composition.conf` in the same drop-in directory, remove that copy after syncing so the managed file is the only one setting it.
+- `90-force-composition.conf`, a drop-in for `gamescope-session.service`, sets `gamescope_composite_force=true`, so the first frames composite.
+- `~/.config/gamescope/scripts/force-composition.lua` sets it again after every painted frame. Steam writes `GAMESCOPE_COMPOSITE_FORCE` = 0 on Gamescope's root window once it starts, and Gamescope takes that over the startup value, so the drop-in alone is undone. To check: `journalctl --user -b -u gamescope-session.service | grep force-composition.lua` shows the script loaded, and `xprop -display "$(sed -n 's/^DISPLAY=//p' "$XDG_RUNTIME_DIR/gamescope-environment")" -root GAMESCOPE_COMPOSITE_FORCE` can still read 0: the property is Steam's, the script overrides it.
 
 ## Updates
 
