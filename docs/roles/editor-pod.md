@@ -9,7 +9,7 @@ created: 2026-11-24T21:05
 
 # The code-server pod
 
-The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`, `mise run land <pr>`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person`, `pod`, `fish`, `starship`, `code-server` (the editor's terminal profile) and `pc-access`.
+The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`, `mise run land <pr>`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person` with `person-pod`, `fish`, `starship`, `code-server` (the editor's terminal profile) and `pc-access`.
 
 ## Provisioning
 
@@ -19,7 +19,7 @@ home-ops' `dotfiles` Component ([README](https://github.com/h-wb/home-ops/blob/m
 2. `mise run apply --unattended`. With a live Proton Pass session it applies everything under fnox. Without one it applies what needs no secret: `fresh` on a new volume, or `protect`, without dotfiles, once secrets are on disk.
 
 - mise comes from the `ghcr.io/jdx/mise` image, mounted at `/opt/mise` and first on `PATH` in both containers, because the shims point at it. The editor starts its terminals with a reset `PATH`, so the `fish` module's `editor-pod.fish` adds it back. Its tag must stay at or above `min_version`.
-- The log is `~/.local/state/dotfiles.log`, and the status `~/.local/state/dotfiles.status`, `RESULT MODE DATE COMMIT`: `ok`, `degraded` without secrets, `error`, or `stale`. Doctor `pod-start` (module `pod`) reads it. Only the status line reaches the init container's log, since pod logs are readable by the agents' cluster tools.
+- The log is `~/.local/state/dotfiles.log`, and the status `~/.local/state/dotfiles.status`, `RESULT MODE DATE COMMIT`: `ok`, `degraded` without secrets, `error`, or `stale`. Doctor `pod-start` (`person-pod`) reads it. Only the status line reaches the init container's log, since pod logs are readable by the agents' cluster tools.
 - Edit this repo in `~/Repositories/dotfiles`, which every machine clones (`config.toml`) (the `dotfiles` alias opens it).
 
 `master` runs with the owner's token in the pod from its next start, so it takes a pull request and the owner's approval (ruleset `default-branch`). Rollback is in the Component's README.
@@ -32,7 +32,7 @@ To take a newer `master` without a restart: `git -C ~/.dotfiles pull --ff-only`,
 
 ## What it relies on
 
-- Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN` (what repos' `pass:login` reads); `apply --unattended` logs the default session in with it. Never the Paseo pod's token. Module `pod` keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
+- Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN` (what repos' `pass:login` reads); `apply --unattended` logs the default session in with it. Never the Paseo pod's token. The `person-pod` combination keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
 - Shell: fish from the `fish` module, with `editor-pod.fish` linked only for this role. The image has none, so the binary is fish's own static build (`github:fish-shell/fish-shell`, pinned) in the home volume. The image's login shell is bash and `/etc` does not survive a roll, so the editor's terminal starts fish by its install path, set in the Machine `settings.json`; the User one stays the settings UI's. Not the shim: a shim exits 1 in a folder whose mise config errors, leaving no terminal to fix it from.
 - GitHub: git uses `gh auth git-credential`, with `gh` by its shim path because the editor's own git has no mise on `PATH`. The helper is the role's `git_github_helper` var in `config.editor-pod.toml`.
 - Credentials live on the volume and in its backups: rotate them rather than rely on deletion.
