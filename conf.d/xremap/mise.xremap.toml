@@ -37,6 +37,9 @@ run = "sh tasks/acl.sh"
 # The last step of `mise bootstrap`, after the role's `bootstrap` task: a role
 # never names a module's task. `-E`: the hook's mise does not inherit the run's
 # environment.
+# `--skip-tools`: the task needs none, and `mise run` would otherwise install
+# every tool of the role first. That is what OOM-killed neko's 256 MiB `fetch`
+# init container on a fresh volume, which runs the final hooks too.
 [bootstrap.hooks.final]
 description = "Give the keyboard this user's ACL (xremap:acl)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run xremap:acl'
+run = 'mise -E {{ mise_env | join(sep=",") | quote }} run --skip-tools xremap:acl'
