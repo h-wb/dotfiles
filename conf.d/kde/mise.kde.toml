@@ -1,16 +1,13 @@
 # Module `kde`: what the KDE Plasma desktops (CachyOS and the neko pod) share.
-# The dotfiles live in home/, mirroring their target path. The settings are
-# merge edits on Plasma's rc files, applied in the dotfiles phase — not links
-# (Plasma rewrites those files) and not kwriteconfig6/gdbus. A merge entry's
-# subpath is the INI section with spaces removed from its id and its source is
-# the fragment under home/ carrying the full section header, KDE nested groups
-# included. (No dotfile group here: groups are for whole-file entries, and a
-# file holding a group cannot also hold merge edits — the pod's whole files
-# are the combination's entries in mise.kde-desktop-pod.toml.)
+# Settings are merge edits on Plasma's rc files, applied in the dotfiles phase:
+# not links (Plasma rewrites those files) and not kwriteconfig6. An entry's
+# subpath is the INI section with spaces removed from its id; its source is the
+# fragment under home/ carrying the full section header, KDE nested groups
+# included. No dotfile group: a file holding one cannot also hold merge edits
+# (docs/mise.md).
 #
-# One timing note: on Plasma 6 Wayland kglobalaccel lives inside KWin, so an
-# edited kglobalshortcutsrc is read at the next login (on the pod's X11 every
-# roll is a fresh session, so it always applies there).
+# On Plasma 6 Wayland kglobalaccel lives inside KWin, so kglobalshortcutsrc is
+# read at the next login.
 
 [dotfiles]
 # Mac modifiers come from xremap: drop the old XKB swap so the two don't stack.

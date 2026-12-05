@@ -42,7 +42,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A mo
 | `git` | the shared Git config; each role that signs in to GitHub sets its credential helper |
 | `person` | what assumes a person and a Proton Pass session: credentialed CLIs (aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
 | `pod` | a person machine in a pod: pass-cli's key on the volume, doctor `pod-start`. The Paseo pods do not take it |
-| `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are `conf.d/fish/<role>.fish`, linked only for that role |
+| `fish` | one `config.fish`, the starship prompt and `ef`; not the fish binary. A role's own lines are its `conf.d/<role>.fish` in the module's `home/`, linked only for that role |
 | `agents` + `agents-person` / `agents-agent-pod` | the agents' servers and core skills; the combination env adds a role's URLs and keys |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | one module per app, whatever the role: the Mac's cask (`os = "macos"`), CachyOS's package (`env = "pc"`), and the install in neko's home volume as the `<app>-desktop-pod` combination |
 
@@ -57,7 +57,7 @@ config.toml              the base, every machine: tools, env, vars, shell aliase
 config.<role>.toml       a role: only what that machine has and no module holds
 miserc.toml              each role's set of modules ([env_sets]); auto_env = false
 conf.d/<module>/         a module: mise.<module>.toml, its files under home/ (a dotfile group), its tasks/
-  git/ ssh/ proton-pass/ ai/            every role
+  git/ ssh/ proton-pass/ agents/   every role
   person/ pod/ fish/               shared by several roles
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
   macos/ zsh/ wireguard/ k8s-dns/ miroir-collector/

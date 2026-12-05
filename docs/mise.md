@@ -65,7 +65,7 @@ A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expa
 | `config.<role>.toml` | that role: only what its machine has and no module holds |
 | `conf.d/<module>/mise.<module>.toml` | that module, when a set (or the declaration) lists it |
 | `conf.d/<module>/mise.<module>-<role>.toml` | a combination: what the module needs for one role (`agents-agent-pod`, `zen-desktop-pod`), listed right after the module |
-| `config.local.toml` | always, last: untracked per-machine `[vars]` and the home network's firewall rule |
+| `config.local.toml` | always, last: untracked per-machine `[vars]` |
 | `miserc.toml` | early init: each role's set (`[env_sets]`), `auto_env = false` |
 | `miserc.local.toml` | early init, untracked: the declared role |
 
@@ -81,7 +81,7 @@ A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expa
 - A module keeps its dotfiles in `home/`, mirroring their target path, declared as one `[dotfile_groups.<module>]` with `root = "<module>/home"` (roots resolve under `settings.dotfiles.root`, the absolute `~/.dotfiles/conf.d`). A whole-file entry needs no `source`: it is found under the root at the target's path. Permissions-only entries stay in `[dotfiles]`. Scripts and task files stay at the module root, not under `home/`.
 - A file holding a `[dotfile_groups]` entry cannot also hold merge/block/line edits in `[dotfiles]` (they turn whole-file and refuse to overwrite), and `variants` applies to whole-file entries only. A module whose dotfiles are merge edits — or whose whole files belong to a combination, which cannot declare a second group on the same root — therefore keeps them in `[dotfiles]` with the `source` under `home/` (the `kde` module is the example: fragments in `home/.config/kwinrc/Compositing` and friends).
 - Renaming a module moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.zshrc` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag, or a role: home-ops runs them and declares the role.
-- `[bootstrap.repos]` holds public repos only. A failed clone aborts the whole bootstrap, and on a fresh machine the repos step runs before any credential exists: neko's GitHub lease is authorized by hand, and the git config comes in the later dotfiles step. A wiped neko once stopped there on a private repo. Clone private repos by hand once signed in.
+- `[bootstrap.repos]` holds public repos only. A failed clone aborts the whole bootstrap, and on a fresh machine the repos step runs before any credential exists: the git config comes in the later dotfiles step. A wiped neko once stopped there on a private repo. Clone private repos by hand once signed in.
 
 ## The PC, managed like a pod
 
@@ -98,7 +98,7 @@ Every module is its own environment, so mise removes it alone. `mise bootstrap u
 3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one module. Tools stay installed until `mise prune`.
 4. Delete the folder and its lockfile in a later commit, once every machine that had the module has run step 2.
 
-unapply removes the module's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the role or another module still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A module's LaunchAgent (`ssh-agent`, `miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
+unapply removes the module's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the role or another module still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A module's LaunchAgent (`pass-cli-ssh-agent`, `miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
 
 On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a module or role that stays is not this: give it a `mode = "absent"` entry (see `~/.kube/edge.yaml`).
 
@@ -114,7 +114,7 @@ On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image 
 
 ## Lockfiles
 
-mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.person.lock`, `mise.fish.lock`, `mise.bash.lock`, `mise.proton-pass.lock`, `mise.agent-pod.lock`, `mise.editor-pod.lock`, `mise.vscode-desktop-pod.lock`, `mise.zen-desktop-pod.lock`, `mise.anki-desktop-pod.lock`, `mise.obsidian-desktop-pod.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. The AI module's `mise.agents.lock` and `mise.agents-agent-pod.lock` also hold its declared skills. Those two use version 6, which requires mise 2026.12.3; a new env's lockfile gets version 5. The other files use version 3.
+mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.person.lock`, `mise.fish.lock`, `mise.bash.lock`, `mise.proton-pass.lock`, `mise.agent-pod.lock`, `mise.editor-pod.lock`, `mise.vscode-desktop-pod.lock`, `mise.zen-desktop-pod.lock`, `mise.anki-desktop-pod.lock`, `mise.obsidian-desktop-pod.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. The `agents` module's `mise.agents.lock` and `mise.agents-agent-pod.lock` also hold its declared skills. Those two use version 6, which requires mise 2026.12.3; a new env's lockfile gets version 5. The other files use version 3.
 
 - Each lockfile lists only the platforms its env runs on: `xremap`, `gaming`, `bash` linux-x64; the apps' `-desktop-pod` combinations, `fish` and `editor-pod` linux-x64 and arm64; `person` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
 - A new env's lockfile gets mise's common platform set. When tools move to a new env, move their entries into its lockfile by hand first, so `mise lock --global` keeps their platforms, then check it changes nothing.
@@ -146,7 +146,7 @@ Each of these was checked against mise and has bitten this repo once.
 - `mise env` in a `#!/bin/sh` script needs `--shell bash`: from fish it emits `set -gx`, on which dash exits.
 - A `merge = true` edit deep-merges tables but replaces arrays whole.
 - For `format = "ini"` the subpath is the section with spaces removed from its id (`~/.config/mimeapps.list/DefaultApplications` merges into `[Default Applications]`) and the source carries the full section header, KDE nested groups (`[AC][Display]`) included. One entry per target+section: a second entry on the same pair overrides it, it does not stack. Never merge a whole file (no subpath) or a multi-segment subpath — both misfire.
-- `[wrappers.<bin>]` intercept a binary at PATH level, through its shim and `mise activate`'s wrapper dir, even from a bare launchd environment. `args` are inserted before the caller's, so they end with `--`, `<bin>`. This is how an agent gets fnox secrets everywhere ([ai](../conf.d/agents/README.md#keys)).
+- `[wrappers.<bin>]` intercept a binary at PATH level, through its shim and `mise activate`'s wrapper dir, even from a bare launchd environment. `args` are inserted before the caller's, so they end with `--`, `<bin>`. This is how an agent gets fnox secrets everywhere ([agents](../conf.d/agents/README.md#keys)).
 - `[shell_alias]` is set by `mise activate` (zsh, bash, fish), templated without `vars`, and absent from tasks and `mise exec`.
 - Bare `mise bootstrap` applies. Use `--dry-run` to look; a dry run does not render dotfile templates.
 

@@ -43,8 +43,8 @@ ssh_pc_host = ""
 ssh_pc_user = ""
 
 # Public repos only: a clone that needs credentials fails the whole bootstrap,
-# and a fresh machine has none yet (neko's git sign-in is a manual lease, and
-# its git config comes in the later dotfiles step). Clone private repos by hand.
+# and the repos step runs before a fresh machine has any. Clone private repos
+# by hand.
 [bootstrap.repos]
 "~/Repositories/home-ops"            = { url = "https://github.com/h-wb/home-ops.git" }
 "~/Repositories/dotfiles"            = { url = "https://github.com/h-wb/dotfiles.git" }
@@ -54,9 +54,9 @@ ssh_pc_user = ""
 "~/Repositories/skills"              = { url = "https://github.com/h-wb/skills.git" }
 
 [tools]
-# The base holds what every machine wants beyond a module: the runtimes and the
-# general CLIs. The agent CLIs are the ai module's, pass-cli and fnox the
-# proton-pass module's — every set lists both modules.
+# What every machine wants beyond a module: the runtimes and the general CLIs.
+# The agent CLIs are the `agents` module's, pass-cli and fnox the `proton-pass`
+# module's; every set lists both.
 node = "24" # 26 needs libatomic.so.1, which the Paseo and code-server images lack
 uv = "latest"   # before python: a pip-installed uv in its bin would shadow this one (pipx: locks need >= 0.12.10)
 python = "3.14"

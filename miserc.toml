@@ -9,13 +9,12 @@ env_conf_d = true
 auto_env = false
 
 # Roles and modules (docs/mise.md). Declared by the caller in miserc.local.toml
-# (`mise bootstrap --save-env`), never detected: one set below, then any extra
-# modules for that machine only (`paseo-overlay`). A set is its role
+# (`mise bootstrap --save-env`), never detected: one set below, then any module
+# for that machine only (`paseo-overlay`). A set is its role
 # (config.<role>.toml) and the modules it takes (conf.d/<module>/), each its own
 # env, so `mise bootstrap unapply <module>` removes it alone. A set expands one
-# level, so each lists every module. A combination env (`agents-agent-pod`, `zen-desktop-pod`)
-# follows its module: what that module needs for one role and an entry cannot
-# select by `os` or `env`. It is the one env allowed to override its module.
+# level, so each lists every module. A combination (`zen-desktop-pod`) follows
+# its module and is the one env allowed to override it.
 [env_sets]
 mac = [
   "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",

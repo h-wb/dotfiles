@@ -1,7 +1,6 @@
 # Module `proton-pass`, every role: the named-session login task other repos
-# extend (README.md), and the two CLIs every machine needs for it.
+# extend (README.md), and the two CLIs it and the repos' fnox configs need.
 
-# Every machine: the proton-login task template and the repos' fnox configs need them.
 [tools]
 "github:protonpass/pass-cli" = "latest"
 "github:jdx/fnox" = "latest"

@@ -5,8 +5,7 @@
 
 # After mise installs a cask it also writes Homebrew's metadata, so
 # `brew upgrade` and `brew outdated` manage it afterwards. A cask of a
-# third-party tap (switch) stays with mise. Needs the first mise release
-# after 2026.10.19; the hard min_version covers it.
+# third-party tap (switch) stays with mise.
 [bootstrap.brew]
 homebrew_metadata = true
 
@@ -28,11 +27,8 @@ description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
 # ── Preferences (`defaults write`) ──────────────────────────────────────────
-# Declared by domain under [bootstrap.settings.macos.defaults]. The
-# [[bootstrap.settings.macos.defaults_entries]] entries take typed TOML
-# values, use `path` to address literal keys inside a shared dictionary, and
-# `host = "current"` for -currentHost. Raycast and Switch pick up changes on
-# their next launch.
+# By domain; the defaults_entries at the end take typed values, a `path` into
+# a shared dictionary and `host = "current"` (docs/roles/mac.md#defaults).
 
 [bootstrap.settings.macos.defaults."NSGlobalDomain"]
 ApplePressAndHoldEnabled = false            # repeat key instead of accent popup

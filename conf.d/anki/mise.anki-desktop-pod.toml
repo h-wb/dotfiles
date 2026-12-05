@@ -69,17 +69,10 @@ stdout_logfile_backups=2
 redirect_stderr=true
 '''
 
-# Each add-on is a real folder in Anki's: links to the files of the installed
-# version (`latest`, so a bump moves them) and its own meta.json, never in mise's
-# install folder. update_enabled false: Anki's updater would delete the links.
-# 0.0.0.0 only with a key; AnkiMCP's Host check allows the name ToolHive dials
-# (home-ops: default/neko-ankimcp). The paths are mise's default data dir, as on
-# neko. AnkiMCP's is its version folder: a symlink-each source that is itself a
-# symlink (`latest`) is linked whole, so its meta.json would land in mise's
-# install folder again. AnkiConnect's `latest/plugin` is a real folder.
-# The add-ons are installed before these are linked: `mise run apply` installs
-# the role's tools before bootstrap starts, whose dotfiles step comes before its
-# tools step and fails on a missing source.
+# Each add-on is a real folder in Anki's: links to the installed version's
+# files and its own meta.json, never in mise's install folder. AnkiMCP's source
+# is its version folder, not `latest`: a symlink source is linked whole. The
+# rest (keys, hosts, why the tools are there first): docs/roles/desktop-pod.md.
 [dotfiles]
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 "~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }

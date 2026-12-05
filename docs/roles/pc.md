@@ -31,7 +31,7 @@ The PC is managed like a pod ([docs/mise.md](../mise.md#the-pc-managed-like-a-po
 
 ## SSH access
 
-The Mac and code-server reach the PC with `ssh pc` and apply it with `pc-apply`: `ssh -t pc`, then `mise run apply` on the PC. The PC applies itself as it would locally, with its own clone, its own Proton Pass session, and sudo's password over the tty. Update its clone with git first (`ssh pc git -C .dotfiles pull --ff-only`); nothing pulls.
+The Mac and code-server reach the PC with `ssh pc` and apply it with `pc-apply`: `ssh -t pc`, then `mise run sync` on the PC ([Updates](#updates)). The PC applies itself as it would locally, with its own Proton Pass session and sudo's password over the tty.
 
 - **Clients** take the `pc-access` module. It reads the PC's address and login from Proton Pass at apply time (`Machines/pc-ssh`, fields `host` and `username`, in `fnox.toml`), and the `ssh` module's config renders `Host pc` only where they're set. Neither value is committed.
 - **Keys**: the `sshd` module renders `~/.ssh/authorized_keys` from `conf.d/sshd/home/.ssh/authorized_keys`, which is the whole list: the Mac's key for the PC (the Proton Pass item `Machines/pc-ssh`, which also holds the PC's `host` and `username`, offered by the Mac's Proton Pass ssh agent) and code-server's own key pair (made with `ssh-keygen -t ed25519` there; its private key stays on code-server's volume). A key not listed is removed at the next apply. It's a dotfile rather than `[bootstrap.ssh.authorized_keys.<user>]` because that table is keyed by the account's name, and the trade-off is that mise's lockout check doesn't apply, so keep the key you log in with in the list.
@@ -53,7 +53,7 @@ The PC has two settings to make it listen: in the BIOS, waking from PCI-E on and
 
 ## A Mac keyboard: xremap
 
-`xremap/config.yml`, the KDE build from mise, run by the `dev.mise.xremap` user unit bound to the Plasma session, so the gamescope session gets a plain keyboard.
+The `xremap` module's `config.yml`, the KDE build from mise, run by the `dev.mise.xremap` user unit bound to the Plasma session, so the gamescope session gets a plain keyboard.
 
 - The keyboard's Ctrl, Win and Alt act as Control, Option and Command. Command sends Ctrl in apps (so Ctrl+C and the like work) and Super in terminals, where it maps to Ctrl+Shift; the physical Control stays a real Ctrl. Steam games (`/^steam_app_/`) are left out.
 - Key names are evdev (`LeftBrace`, `PageUp`, `SysRq` for Print Screen), not X11 keysyms.

@@ -1,3 +1,6 @@
+# Module `miroir-collector`: the device collector, its config and its hourly
+# LaunchAgent (docs/roles/mac.md#the-collector).
+
 [tools]
 "pipx:git+https://github.com/h-wb/miroir#subdirectory=collector" = "collector-v0.5.0"
 

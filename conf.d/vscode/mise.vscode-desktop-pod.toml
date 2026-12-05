@@ -1,6 +1,5 @@
 # Combination `vscode-desktop-pod`, after `vscode`: VS Code as a desktop app on the
-# desktop pod. The Electron libraries ship in the intel-kde image (kde-full), so
-# the old `electron` module is gone; if a future image drops one, apt it here.
+# desktop pod. The Electron libraries ship in the intel-kde image (kde-full).
 # Not brew, apt or flatpak: they install outside the PVC, or (flatpak) need a
 # user namespace. os = "linux" so a stray selection on a Mac fails clean. Exec
 # in the .desktop is the shim, stable across bumps; template: .desktop files

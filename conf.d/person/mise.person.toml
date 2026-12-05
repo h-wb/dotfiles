@@ -18,8 +18,6 @@ KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml"
 [shell_alias]
 dfa = "mise run apply"
 
-# The module's dotfiles live in home/, mirroring their target path, and are
-# declared as one dotfile group (root resolves under settings.dotfiles.root).
 [dotfile_groups.person]
 root = "person/home"
 

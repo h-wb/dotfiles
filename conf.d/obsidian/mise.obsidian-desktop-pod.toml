@@ -1,3 +1,6 @@
+# Combination `obsidian-desktop-pod`, after `obsidian`: Obsidian as a desktop
+# app on neko (docs/roles/desktop-pod.md#obsidian). `http:` is pinned: bump the
+# version and both URLs, then `mise lock --global`.
 [tools."http:obsidian"]
 os = "linux"
 version = "1.13.7"
