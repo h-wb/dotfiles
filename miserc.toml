@@ -23,6 +23,7 @@ mac = [
   "miroir-collector",
   "zen",
   "vscode",
+  "vscode-macos",
   "obsidian",
   "anki",
   "pc-access",
@@ -41,6 +42,7 @@ work = [
   "starship",
   "ghostty",
   "vscode",
+  "vscode-macos",
 ]
 desktop-pod = [
   "desktop-pod",

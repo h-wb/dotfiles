@@ -1,0 +1,2 @@
+[dotfiles]
+"~/Library/Application Support/Code/User/settings.json/terminal" = { source = "home/Library/Application Support/Code/User/settings.json", merge = true, format = "jsonc" }
