@@ -592,7 +592,6 @@ echo 'collector ran'
     def test_skill_migration_only_removes_legacy_links_after_fetch(self):
         self.fake("skill-mise", '''
 case "$*" in
-  "skills upgrade --help") [ "${SKILL_MISE_OLD:-}" != 1 ] ;;
   *"skills ls --json")
     if [ "${SKILL_MISSING:-}" = 1 ]; then
       echo "mise WARN skill handbook from github:h-wb/skills@main is not installed: fetch failed" >&2
@@ -606,11 +605,15 @@ esac
         for folder in self.SKILL_DIRS:
             directory = self.home / folder
             directory.mkdir(parents=True)
-            # Core was linked from conf.d/agents, workshop from the repo root.
-            for name, source in (("handbook", "conf.d/agents/../../vendor/skills/groups/core/handbook"),
-                                 ("orchestrate", "vendor/skills/groups/workshop/orchestrate")):
+            # Every shape a machine still has: through the module's folder under
+            # each of its names, through ~/.config/mise, and from the repo root.
+            for name, source in (
+                    ("board", f"{self.home}/.config/mise/conf.d/ai/../../vendor/skills/groups/core/board"),
+                    ("handbook", f"{self.repo}/conf.d/agents/../../vendor/skills/groups/core/handbook"),
+                    ("tool-gateway", f"{self.repo}/conf.d/paseo/../../vendor/skills/groups/workshop/tool-gateway"),
+                    ("orchestrate", f"{self.repo}/vendor/skills/groups/workshop/orchestrate")):
                 link = directory / name
-                link.symlink_to(f"{self.repo}/{source}")
+                link.symlink_to(source)
                 legacy.append(link)
             custom = directory / "local-link"
             custom.symlink_to(self.home / "unrelated")
@@ -618,11 +621,7 @@ esac
             (directory / "local-skill").mkdir()
 
         command = ("sh", str(self.repo / "conf.d/agents/tasks/sync-skills.sh"),
-                   str(self.bin / "skill-mise"), str(self.repo), "agent-pod")
-        self.run_cmd(*command, env={**self.env, "SKILL_MISE_OLD": "1"})
-        self.assertTrue(all(link.is_symlink() for link in legacy))
-        self.assertFalse((self.home / "synced").exists())
-
+                   str(self.bin / "skill-mise"), "agent-pod")
         failed = self.run_cmd(*command, ok=False, env={**self.env, "SKILL_MISSING": "1"})
         self.assertNotEqual(failed.returncode, 0)
         self.assertTrue(all(link.is_symlink() for link in legacy))
