@@ -27,7 +27,7 @@ Declare inbound SSH keys in the same file using the local login account and a pa
 ## KDE
 
 - Settings are `[dotfiles]` merge edits (`format = "ini"`) in the `kde` module, not links and not `kwriteconfig6`: Plasma and other apps rewrite those rc files and `mimeapps.list` themselves, so the keys are deep-merged in at every apply and read at the next login.
-- Global shortcuts go through kglobalaccel's D-Bus, not `kglobalshortcutsrc`: kglobalaccel runs inside KWin on Plasma 6 Wayland, so an edited file is invisible until the next login. `kde:kwin-switcher` adds Ctrl+Tab and Ctrl+\` (Cmd+Tab and Cmd+\`) to KWin's switchers with `setForeignShortcutKeys`, which applies live and persists. A held Cmd+Tab cannot be a remap (xremap would release the modifier), which is why the switcher itself listens on Ctrl.
+- Global shortcuts are a merge edit on `kglobalshortcutsrc`'s `[kwin]` section in the `kde` module: Ctrl+Tab and Ctrl+\` (Cmd+Tab and Cmd+\`, Command sends Ctrl) on KWin's window switchers. A held Cmd+Tab cannot be a remap (xremap would release the modifier), which is why the switcher itself listens on Ctrl. On Plasma 6 Wayland kglobalaccel lives inside KWin, so the file is read at the next login — on neko's X11 every roll is a fresh session, so it always applies there.
 
 ## A Mac keyboard: xremap
 

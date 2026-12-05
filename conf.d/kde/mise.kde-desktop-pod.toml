@@ -38,15 +38,7 @@
 # Konsole's default profile (the Neko.profile dotfile): fish as the shell.
 "~/.config/konsolerc/DesktopEntry" = { source = "home/.config/konsolerc/DesktopEntry", merge = true, format = "ini" }
 
-# gdbus, which kde:kwin-switcher calls on kglobalaccel — kde-full ships qdbus6
-# but not gdbus. apt, because /usr is wiped at every pod roll and the list is
-# reinstalled at every start.
-[bootstrap.packages]
-"apt:libglib2.0-bin" = "latest"
-
-# Runtime-only leftovers. No D-Bus, so this also runs from a bare
-# `kubectl exec`; only the KWin switcher call in kde:kwin-switcher needs the
-# session.
+# Runtime-only leftovers. No D-Bus, so this also runs from a bare `kubectl exec`.
 [tasks."kde-desktop-pod:settings"]
 description = "The pod's runtime-only desktop bits (xset, one mime key)"
 hide = true
