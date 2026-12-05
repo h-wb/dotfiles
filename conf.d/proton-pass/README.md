@@ -11,21 +11,22 @@ created: 2026-11-03T10:57
 
 # Managed Proton Pass sessions
 
-This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every role (the module is in every set). Repositories extend the template instead of writing their own login:
+This folder defines the global `proton-login` mise task template and the `proton:login` task, loaded on every role (the module is in every set). A repository that reads Proton Pass depends on `proton:login` optionally, never extends the template: a template missing from a machine (CI, anyone else's) fails every command in the repo, and an optional dependency is skipped. The session is the machine's when it names one (`vars.pass_session`: a Paseo pod's `paseo-<scope>`), else the repo's own:
 
 ```toml
 [env]
-PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/home-ops"
+PROTON_PASS_SESSION_DIR = "{{env.HOME}}/.local/state/pass-cli/{{ vars.pass_session | default(value='home-ops') }}"
 
 [tasks."pass:login"]
-extends = "proton-login"
-env.PROTON_PASS_LOGIN_SESSION = "home-ops"
+depends = [{ task = "proton:login", args = ["{{ vars.pass_session | default(value='home-ops') }}"], optional = true }]
 
 [tasks.deploy]
 depends = ["pass:login"]
 # secrets = [...]  # resolved only when deploy starts, after authentication
 run = "..."
 ```
+
+Proton Pass holds what lives nowhere else. A secret the cluster already holds is read from the cluster with fnox's `kubernetes` provider, never copied into a vault, and needs no login: [decision](https://github.com/h-wb/handbook/blob/main/Decisions/2026-11-30%20A%20secret%20the%20cluster%20holds%20is%20read%20from%20the%20cluster.md).
 
 Run `mise run pass:login` in the repository. To log a named session in from anywhere, `mise -C ~ run proton:login home-ops`.
 
@@ -50,7 +51,7 @@ flowchart TD
 
 `scripts/pass-preflight` is separate: the workstation's interactive account login before `mise run apply`. It tries the stored session, then `PASS_CLI_PAT` (no terminal needed), then `pass-cli login` unless `DOTFILES_NO_LOGIN` is set or there is no terminal. It does not use these named sessions.
 
-Do not add repository-specific login scripts, item grants, share or item ID maps, per-scope fnox profiles for a repo, or another login implementation.
+Do not add repository-specific login scripts, item grants, share or item ID maps, per-scope fnox profiles for a repo, or another login implementation. A repo's map is its own `fnox.toml`.
 
 ## Vaults: named by who reads them
 
