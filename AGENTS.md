@@ -1,6 +1,6 @@
 # dotfiles: instructions for agents
 
-Every machine's setup and every agent's configuration, applied by mise. Start with the [handbook](https://github.com/h-wb/handbook): [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) says how agent configuration fits with home-ops. The pages: [README.md](README.md) (machines, layout, everyday use), [docs/mise.md](docs/mise.md) (how mise is used, and what was rejected), and a `README.md` in `conf.d/agents`, `conf.d/proton-pass` and each machine's folder.
+Every machine's setup and every agent's configuration, applied by mise. Start with the [handbook](https://github.com/h-wb/handbook): [Workshop](https://github.com/h-wb/handbook/blob/main/Systems/Workshop.md) says how agent configuration fits with home-ops. The pages: [README.md](README.md) (machines, layout, everyday use), [docs/mise.md](docs/mise.md) (how mise is used, and what was rejected), a page per role in [docs/roles](docs/roles/), and a `README.md` in `conf.d/agents` and `conf.d/proton-pass`.
 
 ## Private data stays out
 
