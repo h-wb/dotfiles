@@ -59,7 +59,7 @@ KDE Wallet stores the refresh token on the home volume. Create or unlock the wal
 
 ## Anki
 
-`conf.d/anki/mise.anki-desktop-pod.toml`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. No task and no script: each add-on is a dotfile, a real folder in `~/.local/share/Anki2/addons21/` of links to the installed version's files (`symlink-each`, `meta.json` excluded) plus its own `meta.json`, a 0600 template holding its key. A `pre-dotfiles` hook installs the two add-ons first: the dotfiles step fails on a missing source, and it runs before tools install. The `final` hook runs `supervisorctl update anki`, which starts Anki on a rolled pod.
+`conf.d/anki/mise.anki-desktop-pod.toml`. supervisord keeps Anki running so n8n reaches AnkiConnect on `:8765` and the tool gateway reaches the AnkiMCP add-on on `:3141`; home-ops has both Services. No task and no script: each add-on is a dotfile, a real folder in `~/.local/share/Anki2/addons21/` of links to the installed version's files (`symlink-each`, `meta.json` excluded) plus its own `meta.json`, a 0600 template holding its key. The add-ons are installed before they're linked because the apply is `mise run apply`, which installs the role's tools before bootstrap starts; bootstrap's dotfiles step comes before its tools step and fails on a missing source. The `final` hook runs `supervisorctl update anki`, which starts Anki on a rolled pod.
 
 - Bind `0.0.0.0` only with a key: Proton Pass `Machines/anki-connect` and `Machines/anki-mcp`, the second also in the `toolhive` Bitwarden secret as `ANKIMCP_API_KEY`.
 - `update_enabled: false`, or Anki's updater deletes the linked add-on.
