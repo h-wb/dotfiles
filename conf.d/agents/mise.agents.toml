@@ -33,4 +33,16 @@ DISABLE_AUTOUPDATER = "1"
 
 [bootstrap.hooks.post-tools]
 description = "Link the declared skills into the agent folders"
-run = 'sh {{ config_root | quote }}/tasks/sync-skills.sh {{ mise_bin | quote }} {{ mise_env | join(sep=",") | quote }}'
+run = '''
+set -eu
+mise={{ mise_bin | quote }}
+envs={{ mise_env | join(sep=",") | quote }}
+# A fetch can warn and continue even in locked mode: sync only once every declared skill is there.
+status=$("$mise" -C "$HOME" -E "$envs" skills ls --json 2>&1 >/dev/null)
+case $status in
+*'from github:h-wb/skills@'*' is not installed:'*) printf '%s\n' "$status" >&2; exit 1 ;;
+esac
+for dir in .agents/skills .claude/skills; do
+  MISE_SKILLS_DIR="$dir" "$mise" -E "$envs" skills sync --global --prune
+done
+'''

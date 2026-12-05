@@ -24,7 +24,6 @@ mise.agents-person.toml     workstations: public URLs, the agent wrappers, OpenC
 mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, Vibe's models, the pods' own skills
 fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's
 config/                     the agents' config templates
-tasks/sync-skills.sh        the post-tools hook's body: links the skills into the agent folders
 ```
 
 ## Scopes

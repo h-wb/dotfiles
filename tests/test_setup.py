@@ -653,8 +653,12 @@ esac
             unrelated.append(custom)
             (directory / "local-skill").mkdir()
 
-        command = ("sh", str(self.repo / "conf.d/agents/tasks/sync-skills.sh"),
-                   str(self.bin / "skill-mise"), "agent-pod")
+        # The post-tools hook as mise renders it, run with the fake for mise_bin.
+        self.select("agent-pod")
+        hook = self.mise("bootstrap", "--dry-run", "--only", "tools").stdout.strip()
+        self.assertTrue(hook.startswith("sh "), hook)
+        self.assertEqual(hook.count(f"'{MISE}'"), 1)
+        command = ("sh", "-c", hook.replace(f"'{MISE}'", f"'{self.bin / 'skill-mise'}'"))
         failed = self.run_cmd(*command, ok=False, env={**self.env, "SKILL_MISSING": "1"})
         self.assertNotEqual(failed.returncode, 0)
         self.assertFalse((self.home / "synced").exists())
