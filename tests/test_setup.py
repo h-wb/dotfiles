@@ -39,7 +39,7 @@ def role_envs(role):
 # set that lists the key lists these too.
 REQUIRES = {
             "bash": {"starship"},        # .bashrc runs `starship init`
-            "agents-person": {"person"}}  # the agents' keys are read with person's kubeconfig
+            "agents-person": {"person"}}  # the agents' keys are read with person's KUBECONFIG
 # Modules that are incomplete alone: a set that lists one lists exactly one of
 # its combinations (the agents' URLs and keys come from agents-person or agents-agent-pod).
 NEEDS_ONE_COMBINATION = {"agents"}
@@ -819,16 +819,15 @@ exit "$TEST_SSH_ADD_EXIT"
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
         agents = tomllib.loads((self.repo / "conf.d/agents/fnox.toml").read_text())
         self.assertNotIn("secrets", agents)  # only named profiles
-        self.assertEqual(set(agents["providers"]), {"protonpass", "cluster"})
-        # The scopes' keys are the cluster's own copies, read with the kubeconfig
-        # person renders: without it fnox falls back to the service account.
-        cluster = agents["providers"]["cluster"]
+        self.assertEqual(set(agents["providers"]), {"k8s", "protonpass"})
+        # The scopes' keys are read from the cluster, with the KUBECONFIG person sets
+        # (a wrapper gets the global [env]), as in every repo: no kubeconfig here.
+        self.assertEqual(agents["providers"]["k8s"], {"type": "kubernetes", "namespace": "llm"})
         person = tomllib.loads((self.repo / "conf.d/person/mise.person.toml").read_text())
-        self.assertEqual(cluster["type"], "kubernetes")
-        self.assertEqual(person["env"]["KUBECONFIG"], cluster["kubeconfig"].replace("~", "{{ env.HOME }}", 1))
+        self.assertIn("KUBECONFIG", person["env"])
         for scope in ("general", "private"):
             for key in ("MCP_API_KEY", "MEMINI_API_KEY"):
-                self.assertEqual(agents["profiles"][scope]["secrets"][key]["provider"], "cluster")
+                self.assertEqual(agents["profiles"][scope]["secrets"][key]["provider"], "k8s")
         profiles = {name: {k for k, v in p["secrets"].items() if v.get("env", True)}
                     for name, p in agents["profiles"].items()}
         self.assertEqual(profiles, {"general": {"MCP_API_KEY", "MEMINI_API_KEY"},

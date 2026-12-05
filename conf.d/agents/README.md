@@ -22,7 +22,7 @@ The tool and memory servers every agent connects to and its keys, defined once f
 mise.agents.toml            all machines: the scopes, Claude Code, Codex and Vibe (merged), the skills every machine takes
 mise.agents-person.toml     workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
 mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, the pods' own skills
-fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's: the cluster's Secrets, Proton Pass for OpenCode
+fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's
 config/                     the agents' config templates
 tasks/sync-skills.sh        the post-tools hook's body: links the skills into the agent folders
 ```
@@ -66,7 +66,7 @@ No rendered file holds a key. Off the cluster, every agent reads its gateway key
 - Workstations: mise `[wrappers]` for `claude`, `codex`, `vibe` and `opencode` run them under `fnox -c conf.d/agents/fnox.toml -P <profile> exec`, so changing a scope moves servers and keys together. The wrappers intercept at PATH level, so a launch from a shell, a script, an IDE or launchd is covered alike ([docs/mise.md](../../docs/mise.md#behaviour-worth-knowing)).
 - The explicit `-c` turns off fnox's directory search, so neither the repo's `fnox.toml` nor a project's reaches an agent. A global `~/.config/fnox/config.toml` would still load, so none is kept.
 - Every profile defines every variable, so one the parent shell exports is always replaced; a variable a profile must not pass is `env = false`.
-- The scopes' keys are read from the cluster, not copied into Proton Pass: fnox's `kubernetes` provider gets the `workstation` field of each scope's Secret in `llm` (`mcp-general-api-keys`, `mcp-private-api-keys`, `memini-code-secret`, `memini-secret`), which home-ops fills from Bitwarden. A rotation there reaches every workstation at its next launch. The provider names `~/.kube/main.yaml`, the `person` module's kubeconfig: without it fnox would fall back to the service account. OpenCode's LiteLLM key is not in any Secret, so it stays in Proton Pass.
+- The scopes' keys are the cluster's Kubernetes Secrets, read through fnox's `kubernetes` provider (`k8s`), so no vault keeps a copy: the `workstation` key of `mcp-general-api-keys`, `mcp-private-api-keys`, `memini-code-secret` and `memini-secret` in `llm`, which home-ops fills from Bitwarden. fnox uses the `KUBECONFIG` the `person` module sets, which a wrapper gets from the global `[env]` even when launchd starts it. OpenCode's LiteLLM key is in no Secret, so it stays in Proton Pass.
 - For the scoped agents an unreachable API server or a missing key fails only that server (`--if-missing warn`). OpenCode's profile uses `--if-missing error`, as without its key it has no model.
 - Pods: no gateway key. They call the gateways' in-cluster services (`mcp_auth = "network"`), and home-ops admits only that scope's pod. `MEMINI_API_KEY` comes from the pod env. The addresses default to today's services and the pod env can set them (`TOOLHIVE_URL`, `MEMINI_BASE_URL`, `CHROME_CDP_URL`), so renaming a service needs no change here.
 - Not covered: a client that runs its own bundled copy of an agent instead of the one on PATH.

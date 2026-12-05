@@ -1,20 +1,19 @@
+[providers.k8s]
+type = "kubernetes"
+namespace = "llm"
+
 [providers.protonpass]
 type = "proton-pass"
 vault = "Machines"
 
-[providers.cluster]
-type = "kubernetes"
-kubeconfig = "~/.kube/main.yaml"
-namespace = "llm"
-
 [profiles.general.secrets]
-MCP_API_KEY = { provider = "cluster", value = "mcp-general-api-keys/workstation" }
-MEMINI_API_KEY = { provider = "cluster", value = "memini-code-secret/workstation" }
+MCP_API_KEY = { provider = "k8s", value = "mcp-general-api-keys/workstation" }
+MEMINI_API_KEY = { provider = "k8s", value = "memini-code-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.private.secrets]
-MCP_API_KEY = { provider = "cluster", value = "mcp-private-api-keys/workstation" }
-MEMINI_API_KEY = { provider = "cluster", value = "memini-secret/workstation" }
+MCP_API_KEY = { provider = "k8s", value = "mcp-private-api-keys/workstation" }
+MEMINI_API_KEY = { provider = "k8s", value = "memini-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.opencode.secrets]
