@@ -1,8 +1,0 @@
-[dotfile_groups.zsh]
-root = "zsh/home"
-
-[dotfile_groups.zsh.entries]
-"~/.zshrc" = { mode = "symlink" }
-"~/.zshenv" = { mode = "symlink" }
-"~/.p10k.zsh" = { mode = "symlink" }
-"~/.config/zsh" = { mode = "symlink" }
