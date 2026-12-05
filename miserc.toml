@@ -42,6 +42,7 @@ work = [
   "starship",
   "ghostty",
   "vscode",
+  "vscode-macos",
 ]
 desktop-pod = [
   "desktop-pod",
