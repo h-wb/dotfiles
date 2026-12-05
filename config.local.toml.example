@@ -31,7 +31,9 @@ git_email = "you@example.com"
 # source = "192.0.2.0/24"
 # action = "allow"
 
-# Inbound SSH keys on CachyOS. Use the local login account and a public key file.
+# Inbound SSH keys on CachyOS (the `sshd` module), for ssh from the Mac:
+# the Mac's public key is committed at conf.d/ssh/home/.ssh/mac.pub, so on
+# this machine the key file is the clone's copy. Use the local login account.
 # [bootstrap.ssh.authorized_keys.example-user]
 # mode = "ensure"
-# key_files = ["~/.ssh/example-client.pub"]
+# key_files = ["conf.d/ssh/home/.ssh/mac.pub"]

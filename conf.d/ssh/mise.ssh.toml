@@ -6,6 +6,9 @@ root = "ssh/home"
 
 [dotfile_groups.ssh.entries]
 "~/.ssh/config" = { mode = "template", permissions = "0600" }
+# This machine's public key, for other machines' authorized_keys (a .pub is not
+# a secret). key_files on the server side reads it from the clone.
+"~/.ssh/mac.pub" = { mode = "symlink" }
 
 [dotfiles]
 # Permissions-only: fixes the mode if the path exists, never creates it.

@@ -37,6 +37,9 @@ git_credential_helper = ""   # for every host
 git_safe_directory    = ""
 ssh_truenas_host = "{{ get_env(name='SSH_TRUENAS_HOST', default='') }}"
 ssh_truenas_user = "{{ get_env(name='SSH_TRUENAS_USER', default='') }}"
+# The pc (CachyOS box): ssh pc from the Mac. Set via env or config.local.toml.
+ssh_pc_host = "{{ get_env(name='SSH_PC_HOST', default='') }}"
+ssh_pc_user = "{{ get_env(name='SSH_PC_USER', default='') }}"
 
 [bootstrap.repos]
 "~/Repositories/home-ops"            = { url = "https://github.com/h-wb/home-ops.git" }
