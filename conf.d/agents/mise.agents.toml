@@ -1,5 +1,5 @@
 [settings]
-experimental = true  # native [skills], mise 2026.12.3
+experimental = true # native [skills], mise 2026.12.3
 
 [tools]
 claude = "latest"

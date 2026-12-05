@@ -18,7 +18,7 @@ description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
 [bootstrap.settings.macos.keyboard]
-press_and_hold = false  # repeat key instead of accent popup
+press_and_hold = false                # repeat key instead of accent popup
 key_repeat = 2
 initial_key_repeat = 10
 automatic_capitalization = false
@@ -46,17 +46,17 @@ show_extensions_warning = false
 AppleShowAllExtensions = true
 NSNavPanelExpandedStateForSaveMode = true
 AppleHighlightColor = "0.698039 0.843137 1.000000"
-CGDisableCursorLocationMagnification = 1  # no shake-to-locate cursor
-"com.apple.trackpad.scaling" = 1  # trackpad speed (0-3)
+CGDisableCursorLocationMagnification = 1           # no shake-to-locate cursor
+"com.apple.trackpad.scaling" = 1                   # trackpad speed (0-3)
 NSAutomaticDashSubstitutionEnabled = 0
 NSAutomaticPeriodSubstitutionEnabled = 0
 NSAutomaticQuoteSubstitutionEnabled = 0
 NSInlinePredictionEnabled = 0
 
 [bootstrap.settings.macos.defaults."com.apple.dock"]
-workspaces-auto-swoosh = false  # no Spaces auto-switching
-static-only = true  # show only open apps
-wvous-tl-corner = 0  # hot corners: all no-op
+workspaces-auto-swoosh = false # no Spaces auto-switching
+static-only = true             # show only open apps
+wvous-tl-corner = 0            # hot corners: all no-op
 wvous-tl-modifier = 0
 wvous-tr-corner = 0
 wvous-tr-modifier = 0
@@ -66,8 +66,8 @@ wvous-br-corner = 0
 wvous-br-modifier = 0
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
-CreateDesktop = false  # hide desktop icons
-NewWindowTarget = "PfHm"  # new windows open at $HOME
+CreateDesktop = false         # hide desktop icons
+NewWindowTarget = "PfHm"      # new windows open at $HOME
 FXPreferredGroupBy = "Name"
 FXArrangeGroupViewBy = "Name"
 WarnOnEmptyTrash = false
@@ -79,7 +79,7 @@ DSDontWriteUSBStores = true
 
 [bootstrap.settings.macos.defaults."com.sanyamgarg.switch"]
 "switch.verticalList" = true
-"switch.showThumbnails" = false  # so no Screen Recording grant
+"switch.showThumbnails" = false    # so no Screen Recording grant
 "switch.showTitleFirst" = true
 "switch.moveCursorToWindow" = true
 "switch.shiftTapReverses" = true
@@ -90,11 +90,11 @@ show-thumbnail = false
 type = "png"
 
 [bootstrap.settings.macos.defaults."com.apple.controlcenter"]
-"NSStatusItem Visible Bluetooth" = true  # battery % is ByHost, at the end
+"NSStatusItem Visible Bluetooth" = true # battery % is ByHost, at the end
 
 [bootstrap.settings.macos.defaults."com.raycast.macos"]
 onboardingCompleted = true
-raycastGlobalHotkey = "Command-49"  # Cmd-Space
+raycastGlobalHotkey = "Command-49"         # Cmd-Space
 "NSStatusItem Visible raycastIcon" = false
 
 [[bootstrap.settings.macos.defaults_entries]]

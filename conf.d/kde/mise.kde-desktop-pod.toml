@@ -3,21 +3,21 @@
 "apt:konsole" = "latest"
 
 [dotfiles]
-"~/.local/share/konsole/Neko.profile"         = { source = "home/.local/share/konsole/Neko.profile", mode = "symlink" }
+"~/.local/share/konsole/Neko.profile" = { source = "home/.local/share/konsole/Neko.profile", mode = "symlink" }
 "~/.local/share/konsole/DarkPlus.colorscheme" = { source = "home/.local/share/konsole/DarkPlus.colorscheme", mode = "symlink" }
-"~/.config/fontconfig/fonts.conf"              = { source = "home/.config/fontconfig/fonts.conf", mode = "symlink" }
+"~/.config/fontconfig/fonts.conf" = { source = "home/.config/fontconfig/fonts.conf", mode = "symlink" }
 
 "~/.config/kdeglobals/General" = { source = "home/.config/kdeglobals/General", merge = true, format = "ini" }
 
 # Compositing is pure CPU cost when the screen is a video pipeline.
 "~/.config/kwinrc/Compositing" = { source = "home/.config/kwinrc/Compositing", merge = true, format = "ini" }
-"~/.config/kwinrc/Desktops"    = { source = "home/.config/kwinrc/Desktops", merge = true, format = "ini" }
+"~/.config/kwinrc/Desktops" = { source = "home/.config/kwinrc/Desktops", merge = true, format = "ini" }
 
 # Never blank, never lock: a blanked display just streams black.
-"~/.config/powerdevilrc/ACDisplay"         = { source = "home/.config/powerdevilrc/ACDisplay", merge = true, format = "ini" }
-"~/.config/powerdevilrc/BatteryDisplay"    = { source = "home/.config/powerdevilrc/BatteryDisplay", merge = true, format = "ini" }
+"~/.config/powerdevilrc/ACDisplay" = { source = "home/.config/powerdevilrc/ACDisplay", merge = true, format = "ini" }
+"~/.config/powerdevilrc/BatteryDisplay" = { source = "home/.config/powerdevilrc/BatteryDisplay", merge = true, format = "ini" }
 "~/.config/powerdevilrc/LowBatteryDisplay" = { source = "home/.config/powerdevilrc/LowBatteryDisplay", merge = true, format = "ini" }
-"~/.config/kscreenlockerrc/Daemon"         = { source = "home/.config/kscreenlockerrc/Daemon", merge = true, format = "ini" }
+"~/.config/kscreenlockerrc/Daemon" = { source = "home/.config/kscreenlockerrc/Daemon", merge = true, format = "ini" }
 
 "~/.config/kcminputrc/Keyboard" = { source = "home/.config/kcminputrc/Keyboard", merge = true, format = "ini" }
 
