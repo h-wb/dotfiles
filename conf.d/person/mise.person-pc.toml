@@ -1,0 +1,14 @@
+# Combination `person-pc`, after `person`: on the PC, `upgrade` is a full
+# system update first. mise's own pacman upgrade is `pacman -Sy` plus the
+# declared packages, a partial upgrade Arch does not support (mise's docs say
+# so). cachy-update, CachyOS's updater, does the whole system: pacman, the AUR
+# through paru, and Flatpak, then offers to remove orphans and stale cache and
+# flags a pending reboot or service restarts. It asks before each step, so run
+# it in a terminal (`pc-upgrade` from the Mac or code-server: `ssh -t`). After
+# it, everything is current and apply's own package step has nothing left.
+[tasks.upgrade]
+description = "Update the whole system (cachy-update), then mise and the dotfiles"
+run = [
+  "cachy-update",
+  "mise run apply --upgrade",
+]
