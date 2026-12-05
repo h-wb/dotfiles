@@ -2,6 +2,8 @@
 kubeconfig_main = "{{ get_env(name='KUBECONFIG_MAIN', default='') }}"
 
 [tools]
+"aqua:kubernetes/kubectl" = "latest"
+k9s = "latest"
 aws-cli = "latest"
 bitwarden-secrets-manager = "latest"
 "npm:@metabase/cli" = "latest"
