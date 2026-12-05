@@ -1,15 +1,19 @@
+[providers.k8s]
+type = "kubernetes"
+namespace = "llm"
+
 [providers.protonpass]
 type = "proton-pass"
 vault = "Machines"
 
 [profiles.general.secrets]
-MCP_API_KEY = { provider = "protonpass", value = "pass://Machines/toolhive/general" }
-MEMINI_API_KEY = { provider = "protonpass", value = "pass://Machines/memini/general" }
+MCP_API_KEY = { provider = "k8s", value = "mcp-general-api-keys/workstation" }
+MEMINI_API_KEY = { provider = "k8s", value = "memini-code-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.private.secrets]
-MCP_API_KEY = { provider = "protonpass", value = "pass://Machines/toolhive/private" }
-MEMINI_API_KEY = { provider = "protonpass", value = "pass://Machines/memini/private" }
+MCP_API_KEY = { provider = "k8s", value = "mcp-private-api-keys/workstation" }
+MEMINI_API_KEY = { provider = "k8s", value = "memini-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.opencode.secrets]

@@ -66,5 +66,5 @@ The layout below is kept in Proton Pass itself (not checked from here).
 
 - If an agent may read an item, it lives in `Automation General`. If a machine needs it, `Machines`. Everything else is the owner's. An item two readers need goes in the narrower reader's vault, and the broader token gets a grant on it too. No folders.
 - The private pod needs no secret today, so it has no vault. The day it does, that vault is `Agents Private`.
-- Each token gets a vault grant, so every repo keeps one readable map (`pass://Automation General/talos-cluster/token`). Machine item names are lowercase kebab-case (`github-workstation`, `kubernetes-gateway`); `toolhive` and `memini` keep one field per scope (`general`, `private`; see `conf.d/agents/fnox.toml`).
+- Each token gets a vault grant, so every repo keeps one readable map (`pass://Automation General/talos-cluster/token`). Machine item names are lowercase kebab-case (`github-workstation`, `kubernetes-gateway`); The agents' gateway and memini keys are not here: the wrappers read them from the cluster ([agents](../agents/README.md#keys)).
 - Routine agent tokens are viewer only. Reorganising items takes a short-lived token with write grants, never installed as a workload's runtime token. An agent session cannot manage grants: they are given from the owner's own session.
