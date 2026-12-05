@@ -251,6 +251,19 @@ esac
         self.assertEqual(set(pc), {"upgrade"})
         self.assertEqual(pc["upgrade"]["run"], ["cachy-update", {"task": "sync"}])
 
+    def test_a_dotfile_group_lists_every_file_under_its_root(self):
+        # A group deploys its whole root, listed or not: a merge source kept
+        # there (VS Code's settings for the Mac) was linked into neko's home.
+        for config in sorted((ROOT / "conf.d").glob("*/mise.*.toml")):
+            for name, group in tomllib.loads(config.read_text()).get("dotfile_groups", {}).items():
+                root = ROOT / "conf.d" / group["root"]
+                listed = [target.removeprefix("~/") for target in group.get("entries", {})]
+                for path in root.rglob("*"):
+                    if path.is_file():
+                        rel = str(path.relative_to(root))
+                        with self.subTest(group=name, file=rel):
+                            self.assertTrue(any(rel == entry or rel.startswith(entry + "/") for entry in listed))
+
     def test_no_two_envs_of_a_set_set_the_same_key(self):
         # So the order in a set cannot change the result. Hooks and login items
         # accumulate, and a combination overrides its own module on purpose.
