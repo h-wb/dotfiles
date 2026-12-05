@@ -1320,11 +1320,27 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         # home-ops follows a branch: there is no commit to compare.
         _, status, _ = self.apply("--unattended", DOTFILES_REF="master")
         self.assertEqual(status, ["degraded", "fresh"])
-        # neko's session has no git before its apt step: the commit comes from .git/HEAD.
-        git("checkout", "-q", "--detach")
+        # neko's session has no git before its apt step: the commit comes from .git.
+        dotgit = self.repo / ".git"
+        branch = (dotgit / "HEAD").read_text().split()[1]
         self.fake("git", "exit 127")
-        self.apply("--unattended")
-        self.assertTrue((self.home / ".local/state/dotfiles.status").read_text().rstrip().endswith(pinned))
+        status = self.home / ".local/state/dotfiles.status"
+        for case, head, loose, packed in (
+                ("a branch, its ref loose", f"ref: {branch}", pinned, None),
+                ("a branch, its ref packed", f"ref: {branch}", None, f"# pack-refs\n{'a' * 40} refs/tags/x\n{pinned} {branch}\n"),
+                ("a detached HEAD", pinned, None, None),
+                ("a branch with no ref", f"ref: {branch}", None, None)):
+            with self.subTest(case):
+                (dotgit / "HEAD").write_text(head + "\n")
+                (dotgit / branch).unlink(missing_ok=True)
+                (dotgit / "packed-refs").unlink(missing_ok=True)
+                if loose:
+                    (dotgit / branch).write_text(loose + "\n")
+                if packed:
+                    (dotgit / "packed-refs").write_text(packed)
+                self.apply("--unattended")
+                want = "unknown" if case == "a branch with no ref" else pinned
+                self.assertEqual(status.read_text().split()[-1], want)
 
     def test_git_credential_helper_is_set_by_its_owner(self):
         # The template reads vars and names no machine: the role or module that

@@ -13,9 +13,19 @@ done
 
 STATUS="${HOME}/.local/state/dotfiles.status"
 MODE=none
-# neko's session has no git before its apt step.
+# neko's session has no git before its apt step: read the commit from .git.
 COMMIT="$(git rev-parse HEAD 2>/dev/null)" || COMMIT=
-[ -n "$COMMIT" ] || { read -r COMMIT <.git/HEAD; } 2>/dev/null || COMMIT=unknown
+if [ -z "$COMMIT" ]; then
+	{ read -r COMMIT <.git/HEAD; } 2>/dev/null || COMMIT=
+	case "$COMMIT" in
+	"ref: "*)
+		head_ref=${COMMIT#ref: }
+		{ read -r COMMIT <".git/$head_ref"; } 2>/dev/null ||
+			COMMIT=$(sed -n "s|^\([0-9a-f]*\) $head_ref\$|\1|p" .git/packed-refs 2>/dev/null)
+		;;
+	esac
+	[ -n "$COMMIT" ] || COMMIT=unknown
+fi
 status() {
 	[ -z "$dry" ] || return 0
 	mkdir -p "${STATUS%/*}" && echo "$1 ${MODE} $(date -Iseconds) ${COMMIT}" >"$STATUS"
