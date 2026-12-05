@@ -24,7 +24,7 @@ home-ops' `dotfiles` Component ([README](https://github.com/h-wb/home-ops/blob/m
 
 `master` runs with the owner's token in the pod from its next start, so it takes a pull request and the owner's approval (ruleset `default-branch`). Rollback is in the Component's README.
 
-To take a newer `master` without a restart: `git -C ~/.dotfiles pull --ff-only`, then `mise run apply` in `~/.dotfiles`. Pods do not restart when `master` moves.
+To take a newer `master` without a restart: `mise run sync`. Pods do not restart when `master` moves.
 
 ## Reaching the PC
 

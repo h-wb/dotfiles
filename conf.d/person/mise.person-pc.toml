@@ -1,14 +1,3 @@
-# The PC is managed like a pod: master, applied locked (docs/mise.md).
-
-[tasks.sync]
-description = "Fast-forward ~/.dotfiles to master, then apply it locked"
-dir = "{{ vars.repo }}"
-env = { MISE_LOCKED = "1" }
-run = [
-  "mise bootstrap --from https://github.com/h-wb/dotfiles.git?ref=master --update --from-dir {{ vars.repo | quote }} --config-dir . --yes --only final-hook",
-  "mise run apply",
-]
-
 # Not mise's pacman upgrade: `pacman -Sy` plus the declared packages is a partial
 # upgrade. cachy-update asks before each step, so run it in a terminal.
 [tasks.upgrade]

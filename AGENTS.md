@@ -8,7 +8,7 @@ Private data only reaches models trusted with it; a general agent never reads it
 
 ## Where you work
 
-- On a pod (Paseo, neko, code-server), edit in `~/Repositories/dotfiles`, in a Paseo worktree. `~/.dotfiles` is the pod's live config: home-ops' `DOTFILES_REF` (`master`), checked out again at every start, so an edit there does not last.
+- Edit in `~/Repositories/dotfiles` on every machine (on a pod, in a Paseo worktree). `~/.dotfiles` is the machine's live config, moved to `master` at a pod's start and by `mise run sync`: a local change there stops the next move.
 - Bare `mise bootstrap` applies to the machine you are on. Test in a sandbox `HOME` instead: [docs/mise.md](docs/mise.md#test-a-change-without-touching-the-machine).
 
 ## Layout
@@ -37,7 +37,7 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 - Only real scripts are committed executable (`install.sh`, `scripts/*`, `conf.d/*/bin/*`): a template takes its source's mode. Doctor `file-modes` checks it.
 - Commit `mise*.lock` with the `locks/` sidecars; never lock with `--platform`; read `git diff mise*.lock` after a lock ([lockfiles](docs/mise.md#lockfiles)).
 - One bootstrap, two steps, on every machine: `mise bootstrap --from` for the checkout, then `mise run apply` ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)). Don't add a second way to do either. home-ops runs `mise run apply --unattended`: keep the task's name and flags.
-- Nothing pulls on its own: a person updates a workstation's clone with git, every pod gets the commit home-ops pins, and the PC is managed like a pod: its `sync` task (`person-pc`) fast-forwards it to `master` with the bootstrap's own `--from … --update`, then applies locked, only when run. Don't add another pull, a detection rule or a hold file.
+- Every machine follows `master` the same way, and only when asked: a pod at its start (home-ops' `DOTFILES_REF`), a person machine with `mise run sync` (module `person`), which fast-forwards `~/.dotfiles` with the bootstrap's own `--from … --update`, then applies locked. `~/.dotfiles` is a deploy checkout everywhere: edit in `~/Repositories/dotfiles`. Don't add another pull, a timer, a detection rule or a hold file.
 - A regression caught by hand gets a doctor check or a test.
 
 ## Branch and pull request

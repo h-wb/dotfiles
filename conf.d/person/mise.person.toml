@@ -15,6 +15,7 @@ KUBECONFIG = "{{ env.HOME }}/.kube/main.yaml"
 
 [shell_alias]
 dfa = "mise run apply"
+dfs = "mise run sync"
 
 [dotfile_groups.person]
 root = "person/home"
@@ -47,9 +48,18 @@ description = "Bump every role's locked tools to the newest allowed versions"
 dir = "{{ vars.repo }}"
 run = "mise -E mac,work,desktop-pod,pc,agent-pod,editor-pod lock --global --bump"
 
+[tasks.sync]
+description = "Fast-forward ~/.dotfiles to master, then apply it locked"
+dir = "{{ vars.repo }}"
+env = { MISE_LOCKED = "1" }
+run = [
+  "mise bootstrap --from https://github.com/h-wb/dotfiles.git?ref=master --update --from-dir {{ vars.repo | quote }} --config-dir . --yes --only final-hook",
+  "mise run apply",
+]
+
 [tasks.upgrade]
-description = "Update mise, then apply with packages and tools upgraded"
-run = "mise run apply --upgrade"
+description = "Upgrade the system's packages, then sync the dotfiles"
+run = ["mise bootstrap packages upgrade --yes", { task = "sync" }]
 
 # Pushes as the owner, so only in this module, which Paseo pods never load.
 [tasks.land]
