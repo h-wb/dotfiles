@@ -8,7 +8,7 @@ git_github_helper = '''"!\"{{ env.HOME }}/.local/share/mise/shims/fnox\" -c \"{{
 
 [dotfiles]
 "~/.config/fnox/neko-github.toml" = { source = "neko-github.toml", mode = "symlink" }
-"~/.local/bin/git-credential-fnox" = { mode = "absent" }
+# A guard, not a migration: a plaintext token file never stays.
 "~/.git-credentials" = { mode = "absent" }
 
 [wrappers.gh]

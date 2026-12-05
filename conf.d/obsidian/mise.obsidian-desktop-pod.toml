@@ -7,5 +7,4 @@ linux-x64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/do
 linux-arm64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7-arm64.tar.gz" }
 
 [dotfiles]
-"~/.local/bin/obsidian-session" = { mode = "absent" }
 "~/.local/share/applications/obsidian.desktop" = { source = "obsidian.desktop.tmpl", mode = "template" }
