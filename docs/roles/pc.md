@@ -20,7 +20,7 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 
 ## SSH access
 
-The `sshd` module enables `sshd` behind ufw, which denies inbound connections by default. Use the machine's untracked `config.local.toml` to allow the home network and to declare `[bootstrap.ssh.authorized_keys.<user>]` with `key_files = ["conf.d/ssh/home/.ssh/mac.pub"]` — the Mac's public key, committed in the `ssh` module — so the Mac can `ssh pc`. Add the network range as a literal `source`. A previously applied firewall rule stays in place when its declaration is deleted. [Local config example](../../config.local.toml.example)
+The `sshd` module enables `sshd` behind ufw, which denies inbound connections by default. The module also declares `[bootstrap.ssh.authorized_keys.hugo]` reading the Mac's public key (`conf.d/ssh/home/.ssh/mac.pub`, committed in the `ssh` module) from the clone, so the Mac can `ssh pc`. Only the home network's allow rule stays in the untracked `config.local.toml`. Add the network range as a literal `source`. A previously applied firewall rule stays in place when its declaration is deleted. [Local config example](../../config.local.toml.example)
 
 Declare inbound SSH keys in the same file using the local login account and a path to a public key file on CachyOS. The example uses `mode = "ensure"` to add each declared key and preserve existing access. Check for drift with `mise bootstrap ssh status` or preview the changes with `mise bootstrap ssh apply --dry-run`.
 

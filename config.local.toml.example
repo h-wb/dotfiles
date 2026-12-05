@@ -31,9 +31,5 @@ git_email = "you@example.com"
 # source = "192.0.2.0/24"
 # action = "allow"
 
-# Inbound SSH keys on CachyOS (the `sshd` module), for ssh from the Mac:
-# the Mac's public key is committed at conf.d/ssh/home/.ssh/mac.pub, so on
-# this machine the key file is the clone's copy. Use the local login account.
-# [bootstrap.ssh.authorized_keys.example-user]
-# mode = "ensure"
-# key_files = ["conf.d/ssh/home/.ssh/mac.pub"]
+# Inbound SSH keys are declared in the sshd module (the Mac's key, committed).
+# Only the home network's firewall rule needs this file still (see above).
