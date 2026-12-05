@@ -3,7 +3,7 @@
 "apt:konsole" = "latest"
 
 [dotfiles]
-"~/.local/share/konsole/Neko.profile" = { source = "home/.local/share/konsole/Neko.profile", mode = "symlink" }
+"~/.local/share/konsole/Neko.profile" = { source = "home/.local/share/konsole/Neko.profile", mode = "copy" }
 "~/.local/share/konsole/DarkPlus.colorscheme" = { source = "home/.local/share/konsole/DarkPlus.colorscheme", mode = "symlink" }
 "~/.config/fontconfig/fonts.conf" = { source = "home/.config/fontconfig/fonts.conf", mode = "symlink" }
 
