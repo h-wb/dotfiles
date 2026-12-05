@@ -28,8 +28,21 @@ mac = [
   "anki",
   "pc-access",
 ]
-# Stacked on the mac set: env = ["mac", "work"].
-work = ["work"]
+# No personal module: no home tunnel, cluster DNS, collector or PC access.
+work = [
+  "work",
+  "git",
+  "ssh",
+  "proton-pass",
+  "agents",
+  "agents-person",
+  "person",
+  "macos",
+  "fish",
+  "starship",
+  "ghostty",
+  "vscode",
+]
 desktop-pod = [
   "desktop-pod",
   "git",

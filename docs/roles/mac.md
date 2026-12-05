@@ -17,7 +17,7 @@ Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the m
 | --- | --- |
 | `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, the Proton Pass ssh agent under launchd, and the `defaults write` preferences |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
-| `fish`, `starship` | the shell and its prompt, as on the other machines. `config.mac.toml` installs fish (`brew:fish`) and makes it the login shell (`[bootstrap.user]`); `mac.fish`, linked only here, puts Homebrew first on `PATH` |
+| `fish`, `starship` | the shell and its prompt, as on the other machines. The `macos` module installs fish (`brew:fish`) and makes it the login shell (`[bootstrap.user]`); `macos.fish`, linked wherever that module is, puts Homebrew first on `PATH` |
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |
 | `miroir-collector` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
@@ -26,7 +26,7 @@ Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the m
 
 ## Work
 
-A work Mac declares `env = ["mac", "work"]` (`DOTFILES_ENV=mac,work install.sh`): the `mac` set, then the `work` role, whose `config.work.toml` overrides the identity vars and adds the work casks. The `macos` module's casks stay out of it — they are what any Mac takes; the MacBook's own are in `config.mac.toml`.
+A work Mac is its own role (`DOTFILES_ENV=work install.sh`), not the `mac` set with more on top. Its set lists the shared modules, `person`, `macos`, `fish`, `starship`, `ghostty` and `vscode`; `config.work.toml` sets the work identity and holds the work casks. It takes nothing personal: not the MacBook's casks in `config.mac.toml`, nor `wireguard`, `k8s-dns`, `miroir-collector`, `pc-access` or the personal apps.
 
 ## Packages
 

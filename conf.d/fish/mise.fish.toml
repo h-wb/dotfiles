@@ -7,8 +7,8 @@ root = "fish/home"
 [dotfile_groups.fish.entries]
 "~/.config/fish/config.fish" = { mode = "symlink" }
 "~/.config/fish/completions/mise.fish" = { mode = "symlink" }
-"~/.config/fish/conf.d/mac.fish" = { mode = "symlink", variants = [
-  { profile = "mac" },
+"~/.config/fish/conf.d/macos.fish" = { mode = "symlink", variants = [
+  { profile = "macos" },
 ] }
 "~/.config/fish/conf.d/pc.fish" = { mode = "symlink", variants = [
   { profile = "pc" },

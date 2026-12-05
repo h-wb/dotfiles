@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Mac and CachyOS: DOTFILES_ENV=mac|pc (a work Mac: mac,work), needed the first time.
+# The Mac and CachyOS: DOTFILES_ENV=mac|work|pc, needed the first time.
 set -eu
 
 DOTFILES_DIR="${HOME}/.dotfiles" # fixed: config.toml links ~/.config/mise here
@@ -11,7 +11,7 @@ case "${DOTFILES_ENV:-}" in
 *[!a-z0-9,-]* | ,* | *, | *,,*) echo "Unknown DOTFILES_ENV: $DOTFILES_ENV" >&2; exit 1 ;;
 esac
 if [ -z "${DOTFILES_ENV:-}" ] && [ ! -f "${DOTFILES_DIR}/miserc.local.toml" ]; then
-	echo "Set DOTFILES_ENV to this machine's environment (mac, pc, ...; a work Mac: mac,work)" >&2
+	echo "Set DOTFILES_ENV to this machine's environment (mac, work, pc, ...)" >&2
 	exit 1
 fi
 # mise reuses a checkout only when its origin is exactly --from.

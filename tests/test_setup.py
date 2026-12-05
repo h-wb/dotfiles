@@ -25,13 +25,11 @@ COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").g
                 if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
 # Modules a machine declares after its set, never in one (home-ops' pods).
 EXTRA_MODULES = {"paseo-overlay"}
-# A role a machine stacks on another (README: a work Mac declares ["mac", "work"]).
-STACKED_ON = {"work": "mac"}
 
 
 def declared(role):
     """What a machine of this role writes to miserc.local.toml."""
-    return [STACKED_ON[role], role] if role in STACKED_ON else [role]
+    return [role]
 
 
 def role_envs(role):
@@ -48,10 +46,10 @@ NEEDS_ONE_COMBINATION = {"agents"}
 # Apps several roles run: one module each, and no role or other module names
 # their packages. Per role: the package it installs there, or None for a tool.
 APPS = {"zen": {"mac": "brew-cask:zen", "pc": "pacman:zen-browser-bin", "desktop-pod": None},
-        "vscode": {"mac": "brew-cask:visual-studio-code", "desktop-pod": None},
+        "vscode": {"mac": "brew-cask:visual-studio-code", "work": "brew-cask:visual-studio-code", "desktop-pod": None},
         "obsidian": {"mac": "brew-cask:obsidian", "desktop-pod": None},
         "anki": {"mac": "brew-cask:anki", "desktop-pod": None},
-        "ghostty": {"mac": "brew-cask:ghostty", "pc": "pacman:ghostty"}}
+        "ghostty": {"mac": "brew-cask:ghostty", "work": "brew-cask:ghostty", "pc": "pacman:ghostty"}}
 
 
 def module_file(env):
@@ -97,8 +95,7 @@ class SetupTests(unittest.TestCase):
         self.select("agent-pod")
 
     def select(self, machine):
-        # One role, as a machine declares it (a stacked role on its base);
-        # miserc.toml's [env_sets] expands it.
+        # One role, as a machine declares it; miserc.toml's [env_sets] expands it.
         (self.repo / "miserc.local.toml").write_text(
             "env = " + json.dumps(declared(machine)) + "\n")
         self.stub_installed_sources()
