@@ -15,3 +15,5 @@ ssh_pc_user = "{{ get_env(name='SSH_PC_USER', default='') }}"
 # git first; nothing pulls.
 [shell_alias]
 pc-apply = "ssh -t pc 'cd ~/.dotfiles && mise run apply'"
+# The whole system (cachy-update), then mise and the dotfiles (person-pc).
+pc-upgrade = "ssh -t pc 'cd ~/.dotfiles && mise run upgrade'"

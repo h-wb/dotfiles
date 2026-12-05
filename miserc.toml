@@ -30,7 +30,7 @@ desktop-pod = [
   "zen", "zen-desktop-pod", "vscode", "vscode-desktop-pod", "obsidian", "obsidian-desktop-pod", "anki", "anki-desktop-pod",
 ]
 pc = [
-  "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "fish",
+  "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "person-pc", "fish",
   "kde", "xremap", "gaming", "sshd", "zen", "ghostty",
 ]
 agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]

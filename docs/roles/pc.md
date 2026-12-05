@@ -18,6 +18,15 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
 - Ctrl+Alt+D leaves Big Picture even when the projector is off. CachyOS's `gamescope-xbindkeys.service` reads the binding from `/etc/xbindkeysrc`, which the `gaming` module manages.
 
+## Updates
+
+`mise run upgrade` on the PC (`pc-upgrade` from the Mac or code-server) updates the whole system first, then mise and the dotfiles. The `person-pc` combination overrides `person`'s `upgrade` task: `cachy-update`, then `mise run apply --upgrade`.
+
+- `cachy-update` is CachyOS's updater (a fork of arch-update): pacman, the AUR through `paru`, and Flatpak. Then it offers to remove orphans and stale cache, and flags a pending reboot or services to restart. It asks before each step, so it runs in a terminal (`ssh -t`).
+- Not mise's pacman upgrade alone: that is `pacman -Sy` plus the declared packages, a [partial upgrade](https://wiki.archlinux.org/title/System_maintenance#Partial_upgrades_are_unsupported) Arch does not support. After `cachy-update` everything is current, so apply's own package step has nothing left to do.
+- `cachy-update`'s own timer (`arch-update.timer`) keeps checking daily and its tray icon notifies; the timer only checks, it doesn't update.
+- Firmware is separate: `fwupdmgr refresh && fwupdmgr update`.
+
 ## SSH access
 
 The Mac and code-server reach the PC with `ssh pc` and apply it with `pc-apply`: `ssh -t pc`, then `mise run apply` on the PC. The PC applies itself as it would locally, with its own clone, its own Proton Pass session, and sudo's password over the tty. Update its clone with git first (`ssh pc git -C .dotfiles pull --ff-only`); nothing pulls.
