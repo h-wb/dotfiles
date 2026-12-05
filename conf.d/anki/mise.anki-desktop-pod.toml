@@ -69,15 +69,6 @@ stdout_logfile_backups=2
 redirect_stderr=true
 '''
 
-# The dotfiles step fails on a missing source and runs before tools install:
-# install the add-ons first, so a fresh volume has them to link.
-[bootstrap.hooks.pre-dotfiles]
-description = "Install Anki's add-ons before they are linked"
-run = '''
-e={{ mise_env | join(sep=",") | quote }}
-mise -E "$e" install http:anki-connect http:anki-mcp-server
-'''
-
 # Each add-on is a real folder in Anki's: links to the files of the installed
 # version (`latest`, so a bump moves them) and its own meta.json, never in mise's
 # install folder. update_enabled false: Anki's updater would delete the links.
@@ -86,6 +77,9 @@ mise -E "$e" install http:anki-connect http:anki-mcp-server
 # neko. AnkiMCP's is its version folder: a symlink-each source that is itself a
 # symlink (`latest`) is linked whole, so its meta.json would land in mise's
 # install folder again. AnkiConnect's `latest/plugin` is a real folder.
+# The add-ons are installed before these are linked: `mise run apply` installs
+# the role's tools before bootstrap starts, whose dotfiles step comes before its
+# tools step and fails on a missing source.
 [dotfiles]
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 "~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
