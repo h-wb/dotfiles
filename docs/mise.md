@@ -100,7 +100,7 @@ Every module is its own environment, so mise removes it alone. `mise bootstrap u
 
 unapply removes the module's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the role or another module still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A module's LaunchAgent (`pass-cli-ssh-agent`, `miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
 
-On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a module or role that stays is not this: give it a `mode = "absent"` entry (see `~/.kube/edge.yaml`).
+On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image state, gone at the next roll anyway. A file dropped from a module or role that stays is not this: give it a `mode = "absent"` entry.
 
 ## The minimum version
 

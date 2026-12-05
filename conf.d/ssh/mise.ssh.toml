@@ -10,6 +10,3 @@ root = "ssh/home"
 [dotfiles]
 # Permissions-only: fixes the mode if the path exists, never creates it.
 "~/.ssh" = { permissions = "0700" }
-# The keys moved to the sshd module's authorized_keys. Drop once every machine
-# has applied this.
-"~/.ssh/mac.pub" = { mode = "absent" }

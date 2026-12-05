@@ -14,7 +14,6 @@ root = "gaming/home"
 
 [dotfile_groups.gaming.entries]
 "~/.local/share/applications/ludo.desktop" = { mode = "template" }
-"~/.config/xbindkeys/gamescope" = { mode = "absent" }
 
 [bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]
 template = true
@@ -33,7 +32,3 @@ content = '''
 '''
 owner = "root"
 group = "root"
-
-# Retire the old user unit so only the packaged service grabs the shortcut.
-[bootstrap.linux.systemd.units.gamescope-keys]
-state = "absent"

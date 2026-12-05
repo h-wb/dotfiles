@@ -16,11 +16,6 @@ TZ = "America/New_York"              # also what desktop-pod:tz links /etc/local
 "apt:xdg-utils" = "latest"
 "apt:fontconfig" = "latest"  # fc-cache, for desktop-pod:fonts
 
-# The git-desktop-pod GitHub lease is gone: its config link would dangle. Drop
-# once neko has applied this.
-[dotfiles]
-"~/.config/fnox/neko-github.toml" = { mode = "absent" }
-
 # ── Tasks ───────────────────────────────────────────────────────────────────
 # The last step of `mise bootstrap`, before the modules' hooks. /etc is image
 # state, so the shell and timezone are re-applied after every pod roll.
