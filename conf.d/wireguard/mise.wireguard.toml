@@ -7,7 +7,7 @@ _.path = { path = "/opt/homebrew/bin", position = "append" }
 
 [bootstrap.packages]
 "brew:mas" = "latest"
-"mas:1451685025" = "latest"  # WireGuard
+"mas:1451685025" = "latest" # WireGuard
 
 [dotfile_groups.wireguard]
 root = "wireguard/home"

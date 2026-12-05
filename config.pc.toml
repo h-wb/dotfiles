@@ -2,7 +2,7 @@
 # added after the installer and no module holds.
 
 [env]
-EDITOR = "micro"   # no VS Code here
+EDITOR = "micro" # no VS Code here
 
 [vars]
 git_credential_helper = "store"

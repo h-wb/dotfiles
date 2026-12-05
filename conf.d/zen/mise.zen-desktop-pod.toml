@@ -2,7 +2,7 @@
 "github:zen-browser/desktop" = { version = "latest", os = "linux" }
 
 [bootstrap.packages]
-"apt:libdbus-glib-1-2" = "latest"  # Gecko
+"apt:libdbus-glib-1-2" = "latest" # Gecko
 
 [dotfile_groups.zen]
 root = "zen/home"
