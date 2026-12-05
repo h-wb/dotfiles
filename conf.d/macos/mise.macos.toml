@@ -27,6 +27,12 @@ apps = ["/Applications/Raycast.app", "/Applications/Switch.app"]
 description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
+# After the dotfiles step, so ~/.ssh exists. One-time per machine; the key then
+# lives in ~/.ssh and the pubkey is copied into the repo once (see docs/roles/mac.md).
+[bootstrap.hooks.post-dotfiles]
+description = "Generate the Mac's ssh keypair if missing"
+run = '[ -f "$HOME/.ssh/id_ed25519" ] || ssh-keygen -q -t ed25519 -N "" -C "mac" -f "$HOME/.ssh/id_ed25519"'
+
 # ── Preferences (`defaults write`) ──────────────────────────────────────────
 # Declared by domain under [bootstrap.settings.macos.defaults]. The
 # [[bootstrap.settings.macos.defaults_entries]] entries take typed TOML
