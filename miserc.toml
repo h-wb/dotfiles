@@ -25,7 +25,7 @@ mac = [
 # A work Mac stacks this role on the mac set: env = ["mac", "work"].
 work = ["work"]
 desktop-pod = [
-  "desktop-pod", "git", "git-desktop-pod", "ssh", "proton-pass", "agents", "agents-person", "person",
+  "desktop-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
   "pod", "fish", "kde", "kde-desktop-pod",
   "zen", "zen-desktop-pod", "vscode", "vscode-desktop-pod", "obsidian", "obsidian-desktop-pod", "anki", "anki-desktop-pod",
 ]
