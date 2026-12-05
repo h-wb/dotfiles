@@ -15,8 +15,7 @@ memini_general_url = "{{ get_env(name='MEMINI_BASE_URL', default='http://memini-
 memini_private_url = "{{ get_env(name='MEMINI_BASE_URL', default='http://memini-private.llm.svc.cluster.local:8080') }}"
 memini_general_ro_url = "{{ get_env(name='MEMINI_GENERAL_URL', default='') }}"
 chrome_cdp_url = "{{ get_env(name='CHROME_CDP_URL', default='http://127.0.0.1:9222') }}"
-litellm_url = "{{ get_env(name='LITELLM_BASE_URL', default='http://litellm.llm.svc.cluster.local:4000') }}"
 
 [dotfiles]
 "~/.config/opencode/opencode.json" = { source = "config/opencode.json", mode = "template" }
-"~/.vibe/config.toml/litellm" = { source = "config/vibe-litellm.toml", merge = true, template = "tera" }
+"~/.vibe/config.toml/plan" = { source = "config/vibe-plan.toml", merge = true, template = "tera" }
