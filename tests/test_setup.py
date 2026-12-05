@@ -40,7 +40,8 @@ def role_envs(role):
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
 REQUIRES = {
-            "pod": {"person"}}           # its doctor reads what the apply task writes
+            "pod": {"person"},           # its doctor reads what the apply task writes
+            "bash": {"starship"}}        # .bashrc runs `starship init`
 # Modules that are incomplete alone: a set that lists one lists exactly one of
 # its combinations (the agents' URLs and keys come from agents-person or agents-agent-pod).
 NEEDS_ONE_COMBINATION = {"agents"}
@@ -1379,7 +1380,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         self.assertEqual((self.home / ".config/fish/config.fish").resolve(),
                          (self.repo / "conf.d/fish/home/.config/fish/config.fish").resolve())
         self.assertEqual((self.home / ".config/starship.toml").resolve(),
-                         (self.repo / "conf.d/fish/home/.config/starship.toml").resolve())
+                         (self.repo / "conf.d/starship/home/.config/starship.toml").resolve())
         self.assertIn("/opt/mise/usr/local/bin", (self.home / ".config/fish/conf.d/editor-pod.fish").read_text())
         self.assertFalse((self.home / ".zshrc").exists())
 
@@ -1389,7 +1390,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 self.select(machine)
                 self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
                 for target, source in ((".config/fish/config.fish", "conf.d/fish/home/.config/fish/config.fish"),
-                                       (".config/starship.toml", "conf.d/fish/home/.config/starship.toml")):
+                                       (".config/starship.toml", "conf.d/starship/home/.config/starship.toml")):
                     self.assertEqual((self.home / target).resolve(), (self.repo / source).resolve())
                 self.assertIn("ef", self.mise("shell-alias", "ls").stdout)
         machine_file = self.home / ".config/fish/conf.d/pc.fish"

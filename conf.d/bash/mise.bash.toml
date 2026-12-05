@@ -1,9 +1,5 @@
-[tools]
-starship = "latest"
-
 [dotfile_groups.bash]
 root = "bash/home"
 
 [dotfile_groups.bash.entries]
 "~/.bashrc" = { mode = "symlink" }
-"~/.config/starship.toml" = { mode = "symlink" }
