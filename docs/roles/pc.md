@@ -19,6 +19,12 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
 - Ctrl+Alt+D leaves Big Picture even when the projector is off. CachyOS's `gamescope-xbindkeys.service` reads the binding from `/etc/xbindkeysrc`, which the `gaming` module manages.
 
+## Gamescope
+
+The `gaming` module installs `90-force-composition.conf` as a drop-in for `gamescope-session.service`. It sets `gamescope_composite_force=true`, the startup equivalent of `gamescopectl composite_force 1`. Forcing Gamescope to composite each frame avoids the broken, stuttering Steam image seen with NVIDIA's display path. It applies only to standalone Gaming Mode and leaves Plasma's display settings alone.
+
+After syncing dotfiles, reboot to test the setting. If you installed the temporary `95-force-composition.conf` in the same drop-in directory, remove that copy after syncing so the managed file is the only one setting it.
+
 ## Updates
 
 Like every machine ([docs/mise.md](../mise.md#every-machine-follows-master)), the PC's `~/.dotfiles` runs `master` and applies locked. The tasks are the `person` module's; `person-pc` only changes what `upgrade` runs first:

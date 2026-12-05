@@ -12,6 +12,7 @@ root = "gaming/home"
 
 [dotfile_groups.gaming.entries]
 "~/.local/share/applications/ludo.desktop" = { mode = "template" }
+"~/.config/systemd/user/gamescope-session.service.d/90-force-composition.conf" = { mode = "symlink" }
 
 [bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]
 template = true

@@ -1356,6 +1356,20 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 self.assertEqual(config.count("helper ="), 1, config)
                 self.assertEqual("[safe]" in config, machine == "agent-pod")
 
+    def test_only_pc_deploys_gamescope_composition_drop_in(self):
+        path = ".config/systemd/user/gamescope-session.service.d/90-force-composition.conf"
+        drop_in = self.home / path
+        for role in sorted(ROLES - {"pc"}):
+            with self.subTest(role=role):
+                self.select(role)
+                self.mise("bootstrap", "dotfiles", "apply", "--yes")
+                self.assertFalse(drop_in.exists() or drop_in.is_symlink())
+        self.select("pc")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes")
+        self.assertTrue(drop_in.is_symlink())
+        self.assertEqual(drop_in.resolve(), self.repo / "conf.d/gaming/home" / path)
+        self.assertEqual(drop_in.read_text(), "[Service]\nEnvironment=gamescope_composite_force=true\n")
+
     def test_only_pc_removes_legacy_git_credentials(self):
         legacy = self.home / ".git-credentials"
         for role in ROLES:
