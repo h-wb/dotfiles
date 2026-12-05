@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 
-# A throwaway HOME set up the way install.sh sets up a machine, with the class
-# pinned (a runner's OS is not the machine's). No secrets: templates render
+# A throwaway HOME set up the way install.sh sets up a machine, with the role
+# declared (a runner's OS is not the machine's). No secrets: templates render
 # their empty fallbacks, which is what validates them.
 
 jobs:
@@ -18,15 +18,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        mise: ["2026.11.16", "latest"]
+        mise: ["2026.12.3", "latest"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
-          # The action spells a version into the download URL (`vlatest` is a
-          # 404); empty means its own default, the newest release.
           version: ${{ matrix.mise != 'latest' && matrix.mise || '' }}
+          min_version: '2026.12.3'
+          auto_update: true
+          minimum_release_age: '0s'
           install: false
       - run: python3 tests/test_setup.py -v
 
@@ -35,58 +36,64 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # the machine class: miserc.toml's [env_sets] expands it (a runner
-          # has none of the /etc markers, so auto-detection cannot)
-          - { env: mac, os: macos-latest }
-          - { env: work, os: macos-latest }
-          - { env: desktop-pod, os: ubuntu-latest }
-          - { env: pc, os: ubuntu-latest }
-          - { env: agent-pod, os: ubuntu-latest }
-          - { env: editor-pod, os: ubuntu-latest }
-    name: ${{ matrix.env }}
+          - { role: mac, os: macos-latest }
+          - { role: work, os: macos-latest }
+          - { role: desktop-pod, os: ubuntu-latest }
+          - { role: pc, os: ubuntu-latest }
+          - { role: agent-pod, os: ubuntu-latest }
+          - { role: editor-pod, os: ubuntu-latest }
+    name: ${{ matrix.role }}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
+          min_version: '2026.12.3'
           install: false
 
       - name: Throwaway HOME with the checkout at ~/.dotfiles
         run: |
           home="$(mktemp -d)"
           ln -s "$GITHUB_WORKSPACE" "$home/.dotfiles"
-          printf 'env = ["%s"]\n' '${{ matrix.env }}' > miserc.local.toml
+          printf 'env = ["%s"]\n' '${{ matrix.role }}' > miserc.local.toml
+          # Dotfiles that link into a tool's install folder (Anki's add-ons):
+          # nothing is installed here, so stub each source folder.
+          python3 - "$home" <<'EOF'
+          import pathlib, sys, tomllib
+          home, prefix = pathlib.Path(sys.argv[1]), "~/.local/share/mise/installs/"
+          for path in pathlib.Path("conf.d").glob("*/mise.*.toml"):
+              for entry in tomllib.loads(path.read_text()).get("dotfiles", {}).values():
+                  source = entry.get("source", "") if isinstance(entry, dict) else ""
+                  if source.startswith(prefix):
+                      folder = home / ".local/share/mise/installs" / source[len(prefix):]
+                      folder.mkdir(parents=True, exist_ok=True)
+                      (folder / "__init__.py").touch()
+          EOF
           echo "HOME=$home" >> "$GITHUB_ENV"
           echo "MISE_CONFIG_DIR=$home/.dotfiles" >> "$GITHUB_ENV"
 
-      - name: Config loads for this machine class
+      - name: Config loads for this role
         run: |
-          mise config | tee /tmp/cfg
+          mise config --json > "$HOME/configs.json"
           mise tasks validate --errors-only
-          # every task must template (a bad {{ }}, even in a comment, fails here)
-          for t in $(mise tasks --hidden --no-header | awk '{print $1}'); do mise tasks info "$t" >/dev/null; done
-          case "${{ matrix.env }}" in
-          mac)
-            for f in conf.d/macos/mise.macos.toml conf.d/k8s-dns/mise.k8s-dns.toml; do
-              grep -q "$f" /tmp/cfg || { echo "::error::$f not loaded"; exit 1; }
-            done ;;
-          work)    grep -q config.work.toml /tmp/cfg ;;
-          desktop-pod) grep -q config.desktop-pod.toml /tmp/cfg && grep -q conf.d/anki/mise.anki-desktop-pod.toml /tmp/cfg ;;
-          pc)     grep -q config.pc.toml /tmp/cfg ;;
-          agent-pod) grep -q config.agent-pod.toml /tmp/cfg ;;
-          editor-pod) grep -q config.editor-pod.toml /tmp/cfg ;;
-          esac
-          # the person layer everywhere but paseo
-          case "${{ matrix.env }}" in
-          agent-pod) ! grep -q config.person.toml /tmp/cfg || { echo "::error::person leaked into agent-pod"; exit 1; } ;;
-          *)     grep -q config.person.toml /tmp/cfg || { echo "::error::person layer not loaded"; exit 1; } ;;
-          esac
-          # nothing from another machine class or platform leaks in
-          for other in mac work pc desktop-pod agent-pod editor-pod; do
-            [ "$other" = "${{ matrix.env }}" ] && continue
-            ! grep -qE "(config|mise)\.$other\.toml" /tmp/cfg || { echo "::error::$other config leaked"; exit 1; }
-          done
-          if [ "$RUNNER_OS" = Linux ]; then ! grep -q 'macos.toml' /tmp/cfg; fi
+          tasks=$(mise tasks --hidden --no-header | awk '{print $1}')
+          for task in $tasks; do mise tasks info "$task" >/dev/null; done
+          python3 - '${{ matrix.role }}' "$HOME/configs.json" <<'EOF'
+          import json, pathlib, sys, tomllib
+          role, cfg = sys.argv[1], json.loads(pathlib.Path(sys.argv[2]).read_text())
+          root = pathlib.Path.cwd().resolve()
+          sets = tomllib.loads(pathlib.Path("miserc.toml").read_text())["env_sets"]
+          modules = {p.name.split(".")[1]: str(p) for p in pathlib.Path("conf.d").glob("*/mise.*.toml")}
+          want = {"config.toml"} | {f"config.{env}.toml" if env in sets else modules[env] for env in sets[role]}
+          paths = [pathlib.Path(entry["path"]).resolve() for entry in cfg]
+          got = {str(p.relative_to(root)) for p in paths if p.is_relative_to(root)}
+          if got != want:
+              print(f"::error::missing {sorted(want - got)}, unexpected {sorted(got - want)}")
+              sys.exit(1)
+          EOF
 
       - name: Dotfiles render
         run: |
@@ -94,28 +101,39 @@ jobs:
           test "$(readlink "$HOME/.config/mise")" = "$HOME/.dotfiles"   # the self-managed link
           grep -qx 'HashKnownHosts no' "$HOME/.ssh/config"         # rendered, secret block skipped
           test "$(grep -c '^Host TN1' "$HOME/.ssh/config")" = 0
-          case "${{ matrix.env }}" in
+          role='${{ matrix.role }}'
+          if [[ "$role" == mac || "$role" == work ]]; then
+            test -L "$HOME/.config/fish/config.fish"
+            test -L "$HOME/.config/fish/conf.d/macos.fish"
+            grep -q '"terminal.integrated.defaultProfile.osx": "fish"' "$HOME/Library/Application Support/Code/User/settings.json"
+          fi
+          case "$role" in
           mac)
-            test -L "$HOME/.zshrc" && test -L "$HOME/.config/zsh"
             test -f "$HOME/.config/wireguard/wg0.home.conf" ;;
+          work)
+            test ! -e "$HOME/.config/wireguard"
+            test ! -e "$HOME/.config/miroir-collector" ;;
           desktop-pod)
             test -L "$HOME/.config/fish/config.fish"
-            test -x "$HOME/.local/bin/anki-session"
-            test -x "$HOME/.local/bin/obsidian-session"
-            grep -q "^Exec=$HOME/.local/bin/obsidian-session" "$HOME/.local/share/applications/obsidian.desktop"
-            for app in code zen; do
-              grep -q "^Exec=$HOME/.local/share/mise/shims/$app" "$HOME/.local/share/applications/$app.desktop"
+            test ! -e "$HOME/.local/bin/anki-session"
+            test ! -e "$HOME/.local/bin/obsidian-session"
+            addon="$HOME/.local/share/Anki2/addons21/2055492159"
+            test -d "$addon"
+            test ! -L "$addon"
+            test -f "$addon/meta.json"
+            for app in code zen anki obsidian; do
+              grep -qE "^Exec=\"?$HOME/.local/share/mise/shims/$app" "$HOME/.local/share/applications/$app.desktop"
             done ;;
           pc)
             readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/home/.config/fish/config.fish
             readlink "$HOME/.config/fish/conf.d/pc.fish" | grep -q conf.d/fish/home/.config/fish/conf.d/pc.fish
             grep -q "^Exec=$HOME/.local/share/mise/shims/ludo" "$HOME/.local/share/applications/ludo.desktop" ;;
           agent-pod)
-            test -L "$HOME/.bashrc" && test ! -e "$HOME/.profile"
+            test -L "$HOME/.bashrc"
+            test ! -e "$HOME/.profile"
             test ! -e "$HOME/.kube/main.yaml"   # no kubeconfigs: cluster access goes through ToolHive
-            test -z "$(mise env --shell bash | grep '^export KUBECONFIG=')"
-            # the shared AI-agent layer renders the base config on every machine;
-            # home-ops' scope overlay (kubernetes/apps/main/llm/paseo/<scope>/config) merges on top
+            exports=$(mise env --shell bash)
+            if grep -q '^export KUBECONFIG=' <<< "$exports"; then exit 1; fi
             test -e "$HOME/.config/opencode/opencode.json" ;;
           editor-pod)
             readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/home/.config/fish/config.fish
@@ -123,12 +141,14 @@ jobs:
             grep -q github-fish-shell-fish-shell "$HOME/.local/share/code-server/Machine/settings.json" ;;
           esac
           if [ "$RUNNER_OS" = Linux ]; then
-            for f in .zshrc .config/zsh .config/wireguard Library; do
-              test ! -e "$HOME/$f" || { echo "::error::$f leaked onto linux"; exit 1; }
+            for f in .config/fish/conf.d/macos.fish .config/wireguard Library; do
+              if [[ -e "$HOME/$f" || -L "$HOME/$f" ]]; then
+                echo "::error::$f leaked onto linux"; exit 1
+              fi
             done
           fi
 
-      - name: Same templates, values from the environment (the config.local.toml/BWS path)
+      - name: Same templates, values from the environment
         run: |
           SSH_TRUENAS_HOST=tn.example SSH_TRUENAS_USER=someone mise bootstrap dotfiles apply --yes
           grep -q 'HostName tn.example' "$HOME/.ssh/config"
