@@ -70,15 +70,12 @@ redirect_stderr=true
 '''
 
 # The dotfiles step fails on a missing source and runs before tools install:
-# install the add-ons first, so a fresh volume has them to link. Then, once: the old anki:addon task wrote each meta.json,
-# keys included, into mise's install folder. Drop that line once every desktop
-# pod has applied this.
+# install the add-ons first, so a fresh volume has them to link.
 [bootstrap.hooks.pre-dotfiles]
 description = "Install Anki's add-ons before they are linked"
 run = '''
 e={{ mise_env | join(sep=",") | quote }}
 mise -E "$e" install http:anki-connect http:anki-mcp-server
-rm -f "$(mise -E "$e" where http:anki-connect)/plugin/meta.json" "$(mise -E "$e" where http:anki-mcp-server)/meta.json"
 '''
 
 # Each add-on is a real folder in Anki's: links to the files of the installed
@@ -90,8 +87,6 @@ rm -f "$(mise -E "$e" where http:anki-connect)/plugin/meta.json" "$(mise -E "$e"
 # symlink (`latest`) is linked whole, so its meta.json would land in mise's
 # install folder again. AnkiConnect's `latest/plugin` is a real folder.
 [dotfiles]
-# Replaced by the shim. Drop once every desktop pod has applied this.
-"~/.local/bin/anki-session" = { mode = "absent" }
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 "~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
 "~/.local/share/Anki2/addons21/2055492159/meta.json" = { source = "addons/anki-connect.meta.json.tmpl", mode = "template", permissions = "0600" }
