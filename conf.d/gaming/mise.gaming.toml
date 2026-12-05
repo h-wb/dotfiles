@@ -1,6 +1,4 @@
-# Module `gaming`: the gaming setup — Steam Big Picture, and the projector's
-# gamescope session pinned to HDMI-A-1 with forced SDR Rec.709/D65 (its EDID
-# claims HDR the 2080 Ti can't drive at 4K60). Write-up: ~/gamescope-projector-setup.md.
+# Module `gaming`: the gaming setup — Steam Big Picture on the projector.
 
 [tools]
 "github:rommapp/ludo" = { version = "1.0.0-beta.9", bin = "ludo", os = "linux" }
@@ -17,24 +15,6 @@ root = "gaming/home"
 [dotfile_groups.gaming.entries]
 "~/.local/share/applications/ludo.desktop" = { mode = "template" }
 "~/.config/xbindkeys/gamescope" = { mode = "absent" }
-"~/.config/systemd/user/gamescope-session.service.d/projector.conf" = { mode = "symlink" }
-"~/.config/gamescope/scripts/benq-projector.lua" = { mode = "symlink" }
-
-[bootstrap.hooks.post-dotfiles]
-description = "Reload the systemd user manager (the gamescope drop-in changed)"
-run = '''
-command -v systemctl >/dev/null 2>&1 || exit 0
-systemctl --user daemon-reload 2>/dev/null || true
-'''
-
-[doctor.checks.gamescope-projector]
-description = "the gamescope session still reads OUTPUT_CONNECTOR"
-hint = "a gamescope-session-cachyos update renamed it — grep /usr/lib/steamos/gamescope-session and update conf.d/gaming/home/.config/systemd/user/gamescope-session.service.d/projector.conf"
-run = '''
-f=/usr/lib/steamos/gamescope-session
-[ -f "$f" ] || { echo "$f missing — is gamescope-session-cachyos installed?"; exit 1; }
-grep -q OUTPUT_CONNECTOR "$f" || { echo "$f no longer mentions OUTPUT_CONNECTOR"; exit 1; }
-'''
 
 [bootstrap.files."/etc/plasmalogin.conf.d/50-autologin-user.conf"]
 template = true

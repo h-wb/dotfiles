@@ -3,7 +3,7 @@ area: "[[Homelab]]"
 categories:
   - "[[Resources]]"
 reviewed: 2026-11-25
-summary: What the CachyOS gaming desktop gets from this repo, and the KDE, keyboard and projector fixes that are easy to undo by mistake.
+summary: What the CachyOS gaming desktop gets from this repo, and the KDE and keyboard fixes that are easy to undo by mistake.
 created: 2026-11-24T20:55
 ---
 
@@ -38,6 +38,3 @@ Declare inbound SSH keys in the same file using the local login account and a pa
 - App names are KWin's resourceClass. To list them, load a throwaway KWin script that `print`s `workspace.windowList()` and read the journal.
 - Device access is a udev `uaccess` rule for that keyboard only, not the `input` group, which would expose every input device.
 
-## The projector (the `gaming` module)
-
-A gamescope-session drop-in pins `OUTPUT_CONNECTOR`, and a gamescope Lua display script forces SDR Rec.709/D65: the projector's EDID claims an HDR mode the GPU cannot drive at 4K60, and a wrong white point. Doctor `gamescope-projector` catches a session-script update that renames the variable.

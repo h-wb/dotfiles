@@ -109,7 +109,6 @@ jobs:
           pc)
             readlink "$HOME/.config/fish/config.fish" | grep -q conf.d/fish/home/.config/fish/config.fish
             readlink "$HOME/.config/fish/conf.d/pc.fish" | grep -q conf.d/fish/home/.config/fish/conf.d/pc.fish
-            test -L "$HOME/.config/systemd/user/gamescope-session.service.d/projector.conf"
             grep -q "^Exec=$HOME/.local/share/mise/shims/ludo" "$HOME/.local/share/applications/ludo.desktop" ;;
           agent-pod)
             test -L "$HOME/.bashrc" && test ! -e "$HOME/.profile"
