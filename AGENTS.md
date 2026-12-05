@@ -39,6 +39,8 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 - One bootstrap, two steps, on every machine: `mise bootstrap --from` for the checkout, then `mise run apply` ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)). Don't add a second way to do either. home-ops runs `mise run apply --unattended`: keep the task's name and flags.
 - Every machine follows `master` the same way, and only when asked: a pod at its start (home-ops' `DOTFILES_REF`), a person machine with `mise run sync` (module `person`), which fast-forwards `~/.dotfiles` with the bootstrap's own `--from … --update`, then applies locked. `~/.dotfiles` is a deploy checkout everywhere: edit in `~/Repositories/dotfiles`. Don't add another pull, a timer, a detection rule or a hold file.
 - A regression caught by hand gets a doctor check or a test.
+- A comment stays only if it prevents a mistake: why a value is what it is, never what the next line does. Explanations go in the pages.
+- Run `mise fmt` on the mise configs you changed; every one is already formatted. Never on other TOML: `fnox.toml` and `conf.d/agents/config/` belong to other tools, and `mise fmt` writes TOML 1.1.
 
 ## Branch and pull request
 
