@@ -37,7 +37,7 @@ CI (`.github/workflows/test.yml`) runs the tests on macOS and Linux with the min
 - Only real scripts are committed executable (`install.sh`, `scripts/*`, `conf.d/*/bin/*`): a template takes its source's mode. Doctor `file-modes` checks it.
 - Commit `mise*.lock` with the `locks/` sidecars; never lock with `--platform`; read `git diff mise*.lock` after a lock ([lockfiles](docs/mise.md#lockfiles)).
 - One bootstrap, two steps, on every machine: `mise bootstrap --from` for the checkout, then `mise run apply` ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)). Don't add a second way to do either. home-ops runs `mise run apply --unattended`: keep the task's name and flags.
-- Nothing pulls: a person updates a workstation's clone with git, and every pod gets the commit home-ops pins. Don't add a pull, a detection rule or a hold file.
+- Nothing pulls on its own: a person updates a workstation's clone with git, every pod gets the commit home-ops pins, and the PC is managed like a pod: its `sync` task (`person-pc`) fast-forwards it to `master` with the bootstrap's own `--from … --update`, then applies locked, only when run. Don't add another pull, a detection rule or a hold file.
 - A regression caught by hand gets a doctor check or a test.
 
 ## Branch and pull request

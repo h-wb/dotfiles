@@ -1,14 +1,31 @@
-# Combination `person-pc`, after `person`: on the PC, `upgrade` is a full
-# system update first. mise's own pacman upgrade is `pacman -Sy` plus the
-# declared packages, a partial upgrade Arch does not support (mise's docs say
-# so). cachy-update, CachyOS's updater, does the whole system: pacman, the AUR
-# through paru, and Flatpak, then offers to remove orphans and stale cache and
-# flags a pending reboot or service restarts. It asks before each step, so run
-# it in a terminal (`pc-upgrade` from the Mac or code-server: `ssh -t`). After
-# it, everything is current and apply's own package step has nothing left.
+# Combination `person-pc`, after `person`: the PC is managed like a pod. Its
+# ~/.dotfiles always runs master, fast-forwarded by the bootstrap's own
+# `--from … --update` (step 1 of every machine, the pods' start included), and
+# it applies locked, so it never rewrites lockfiles. Tool versions change on
+# master (`mise run bump` where you commit), never on the PC itself.
+
+# `mise run sync` at the PC, or `pc-apply` from the Mac or code-server. Step 1
+# stops on a local change it would overwrite; the PC's edits belong in a clone
+# of the repo, not in ~/.dotfiles.
+[tasks.sync]
+description = "Fast-forward ~/.dotfiles to master, then apply it locked"
+dir = "{{ vars.repo }}"
+env = { MISE_LOCKED = "1" }
+run = [
+  "mise bootstrap --from https://github.com/h-wb/dotfiles.git?ref=master --update --from-dir {{ vars.repo | quote }} --config-dir . --yes --only final-hook",
+  "mise run apply",
+]
+
+# A full system update, then sync. mise's own pacman upgrade is `pacman -Sy`
+# plus the declared packages, a partial upgrade Arch does not support (mise's
+# docs say so). cachy-update, CachyOS's updater, does the whole system: pacman,
+# the AUR through paru, and Flatpak, then offers to remove orphans and stale
+# cache and flags a pending reboot or service restarts. It asks before each
+# step, so run it in a terminal (`pc-upgrade` is `ssh -t`). After it, apply's
+# own package step has nothing left to do.
 [tasks.upgrade]
-description = "Update the whole system (cachy-update), then mise and the dotfiles"
+description = "Update the whole system (cachy-update), then sync the dotfiles"
 run = [
   "cachy-update",
-  "mise run apply --upgrade",
+  { task = "sync" },
 ]

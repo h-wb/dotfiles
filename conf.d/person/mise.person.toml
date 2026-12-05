@@ -49,6 +49,16 @@ run = "sh scripts/apply{% if usage.dry_run %} --dry-run{% endif %}{% if usage.up
 description = "Preview what apply would change"
 run = "mise run apply --dry-run"
 
+# Every role's locked tools, bumped at once: one `mise lock` with every set
+# loaded writes each lockfile with its own platforms, and minimum_release_age
+# holds back releases younger than 3 days. Run it where you commit (code-server,
+# the Mac), then commit the lockfiles and locks/ sidecars; each machine installs
+# those versions at its next locked apply. The sets are miserc.toml's.
+[tasks.bump]
+description = "Bump every role's locked tools to the newest allowed versions"
+dir = "{{ vars.repo }}"
+run = "mise -E mac,work,desktop-pod,pc,agent-pod,editor-pod lock --global --bump"
+
 # `latest` tools move: commit the lockfile changes afterwards.
 [tasks.upgrade]
 description = "Update mise, then apply with packages and tools upgraded"
