@@ -44,7 +44,7 @@ Nothing about SSH goes in `config.local.toml`.
 
 Home Assistant's Wake on LAN integration wakes the PC: a button, added in its UI with the wired card's MAC address (`nmcli -g GENERAL.HWADDR device show <card>`), which never goes in a repo. The packet is a broadcast on the home network, so the Mac on WireGuard and code-server press that button rather than send it.
 
-The PC has two settings to make it listen: in the BIOS, waking from PCI-E on and ErP off (once, by hand); in Linux, the `wake-on-lan` module's NetworkManager drop-in, so the card is still armed when the PC shuts down. It takes effect from the next boot, and `mise doctor` checks it.
+The PC has two settings to make it listen: in the BIOS, waking from PCI-E on and ErP off (once, by hand); in Linux, the `wake-on-lan` module's NetworkManager drop-in, so the card is still armed when the PC shuts down. Its value is `64`, the magic-packet flag: NetworkManager reads this global default as a number, and ignores a word such as `magic` without an error. It arms the card when the connection comes up, so it takes effect at the next boot or `sudo nmcli general reload conf && sudo nmcli device reapply <card>`. `mise doctor` checks it in sysfs (`/sys/class/net/<card>/device/power/wakeup`), since `ethtool` needs root to read it.
 
 ## KDE
 
