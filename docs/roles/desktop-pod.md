@@ -2,8 +2,8 @@
 area: "[[Homelab]]"
 categories:
   - "[[Resources]]"
-reviewed: 2026-11-25
-summary: How the neko desktop pod is provisioned at every session start, what survives a pod roll, and how its Anki stays reachable.
+reviewed: 2026-12-05
+summary: How the neko desktop pod is provisioned at every pod start, what survives a pod roll, and how its Anki stays reachable.
 topics:
   - "[[Notes vault]]"
 created: 2026-11-24T20:50
@@ -28,8 +28,8 @@ Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll;
 ```mermaid
 flowchart TD
   I["init container: 1. mise bootstrap --from …?ref=DOTFILES_REF"] -->|master| D["~/.dotfiles"]
-  D --> S["Plasma session starts"]
-  S --> A["/etc/xdg/autostart/dotfiles-bootstrap.desktop"]
+  D --> S["app container: neko's supervisord, after X"]
+  S --> A["program dotfiles: dotfiles-bootstrap run"]
   A --> B["2. mise run apply --unattended"]
   B --> M{Proton Pass session?}
   M -->|live| SE[secrets: bootstrap under fnox]
@@ -37,12 +37,12 @@ flowchart TD
   M -->|none, secrets on disk| PR[protect: bootstrap without dotfiles]
 ```
 
-- The two steps every machine runs ([docs/mise.md](../mise.md#one-bootstrap-two-steps)), from home-ops' `components/dotfiles`. Step 1, the checkout of `DOTFILES_REF`, runs in an init container before the desktop starts. Step 2, `mise run apply --unattended`, runs from a system XDG autostart entry inside the session, because apt and the Plasma settings need it (the launchd equivalent; `[bootstrap.linux.systemd.units]` is useless without systemd). The log is `~/.local/state/dotfiles.log`; doctor `pod-start` reports the last start.
+- The two steps every machine runs ([docs/mise.md](../mise.md#one-bootstrap-two-steps)), from home-ops' `components/dotfiles`. Step 1, the checkout of `DOTFILES_REF`, runs in an init container before the desktop starts. Step 2, `mise run apply --unattended`, runs once per pod start from a program in neko's supervisord (home-ops' `neko/app/dotfiles.conf`), after X and before Plasma, because apt, `/etc`, sudo and `xset` need the app container (the launchd equivalent; `[bootstrap.linux.systemd.units]` is useless without systemd). Its status lines reach the pod's log; mise's go to `~/.local/state/dotfiles.log`; doctor `pod-start` reports the last start.
 - mise comes from the `ghcr.io/jdx/mise` image, mounted at `/opt/mise` and first on `PATH`: the shims point at it.
 - `~/.dotfiles` is moved to `DOTFILES_REF` at every start; a local change stops the move, and the pod runs the previous commit (`stale`). Edit this repo in `~/Repositories/dotfiles`, which every machine clones (`config.toml`).
 - `fresh` is what gives a new volume its shell config. That is why the shared templates take no `[bootstrap.secrets]`: one missing secret would abort the whole run.
 - The KDE merge edits apply in the dotfiles phase and the rest of `kde-desktop-pod:settings` (xset, one mime key) needs no D-Bus either, so both also work from a bare `kubectl exec`.
-- pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. The `person-pod` combination sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
+- pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. The `person-pod` combination sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and the run at each pod start logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
 
 ## GitHub
