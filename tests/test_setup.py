@@ -7,6 +7,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import zlib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1377,6 +1378,57 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         script = (self.home / paths[1]).read_text()
         self.assertIn('gamescope.hook("OnPostPaint"', script)
         self.assertIn("gamescope.convars.composite_force.value = true", script)
+
+    def test_only_pc_adds_steam_shortcuts_before_steam_starts(self):
+        drop_in = self.home / ".config/systemd/user/steam-launcher.service.d/90-shortcuts.conf"
+        for role in sorted(ROLES - {"pc"}):
+            with self.subTest(role=role):
+                self.select(role)
+                self.mise("bootstrap", "dotfiles", "apply", "--yes")
+                self.assertFalse(drop_in.exists())
+        self.select("pc")
+        self.mise("bootstrap", "dotfiles", "apply", "--yes")
+        script = self.repo / "conf.d/gaming/tasks/steam-shortcuts.py"
+        self.assertEqual(drop_in.read_text(), f"[Service]\nExecStartPre=-/usr/bin/python3 {script}\n")
+        self.assertTrue(script.is_file())
+
+    def test_steam_shortcuts_merge_into_every_account(self):
+        script = str(ROOT / "conf.d/gaming/tasks/steam-shortcuts.py")
+        run = lambda *a: self.run_cmd(sys.executable, script, *a, ok=False)
+        userdata = self.home / ".local/share/Steam/userdata"
+        string = lambda k, v: b"\x01" + k + b"\0" + v + b"\0"
+        other = (b"\x02appid\0" + (5).to_bytes(4, "little") + string(b"AppName", b"Other")
+                 + string(b"Exe", b'"/usr/bin/other"') + b"\x07x\0" + (7).to_bytes(8, "little")
+                 + b"\x00tags\0" + string(b"0", b"fav") + b"\x08")
+        original = b"\x00shortcuts\0\x000\0" + other + b"\x08\x08\x08"
+        shared = userdata / "111/config/shortcuts.vdf"
+        shared.parent.mkdir(parents=True)
+        shared.write_bytes(original)
+        (userdata / "222").mkdir()
+        (userdata / "0").mkdir()
+        self.assertEqual(run("--check").returncode, 1)
+
+        steam = self.home / "steam"
+        shutil.copy("/bin/sleep", steam)
+        running = subprocess.Popen([str(steam), "30"])
+        self.addCleanup(running.wait)
+        self.addCleanup(running.kill)
+        self.assertIn("Steam is running", run().stdout)
+        self.assertEqual(shared.read_bytes(), original)
+        running.kill()
+        running.wait()
+
+        self.assertEqual(run().returncode, 0)
+        merged = shared.read_bytes()
+        self.assertEqual(merged[:len(original) - 2], original[:-2])
+        exe = f'"{self.home}/.local/share/mise/shims/ludo"'
+        appid = (zlib.crc32((exe + "Ludo").encode()) | 0x80000000).to_bytes(4, "little")
+        self.assertIn(b"\x001\0\x02appid\0" + appid + string(b"AppName", b"Ludo") + string(b"Exe", exe.encode()), merged)
+        self.assertIn(string(b"AppName", b"Ludo"), (userdata / "222/config/shortcuts.vdf").read_bytes())
+        self.assertFalse((userdata / "0/config").exists())
+        self.assertEqual(run().stdout, "")
+        self.assertEqual(shared.read_bytes(), merged)
+        self.assertEqual(run("--check").returncode, 0)
 
     def test_only_pc_removes_legacy_git_credentials(self):
         legacy = self.home / ".git-credentials"

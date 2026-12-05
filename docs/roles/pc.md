@@ -26,6 +26,14 @@ Forcing Gamescope to composite each frame (`gamescopectl composite_force 1`) avo
 - `90-force-composition.conf`, a drop-in for `gamescope-session.service`, sets `gamescope_composite_force=true`, so the first frames composite.
 - `~/.config/gamescope/scripts/force-composition.lua` sets it again after every painted frame. Steam writes `GAMESCOPE_COMPOSITE_FORCE` = 0 on Gamescope's root window once it starts, and Gamescope takes that over the startup value, so the drop-in alone is undone. To check: `journalctl --user -b -u gamescope-session.service | grep force-composition.lua` shows the script loaded, and `xprop -display "$(sed -n 's/^DISPLAY=//p' "$XDG_RUNTIME_DIR/gamescope-environment")" -root GAMESCOPE_COMPOSITE_FORCE` can still read 0: the property is Steam's, the script overrides it.
 
+## Steam shortcuts
+
+Non-Steam apps in the Steam library are declared in `conf.d/gaming/steam-shortcuts.toml`: a name and the program to run (`exe`, optionally `start_dir`). Ludo is the first, through its mise shim so a bump keeps the shortcut.
+
+- Steam keeps them in `~/.local/share/Steam/userdata/<account>/config/shortcuts.vdf`, a binary file it reads when it starts and writes back when it exits. So the `gaming` module doesn't write it at apply: its `steam-launcher.service` drop-in runs `conf.d/gaming/tasks/steam-shortcuts.py` before Steam starts in Gaming Mode. A new shortcut appears at the next start of Gaming Mode.
+- The script adds a missing name to every account that has signed in, and resets the `Exe` and `StartDir` of one it finds by name. It leaves every other shortcut alone, and doesn't remove one dropped from the list. It writes nothing while Steam runs.
+- Doctor `steam-shortcuts` runs it with `--check`.
+
 ## Updates
 
 Like every machine ([docs/mise.md](../mise.md#every-machine-follows-master)), the PC's `~/.dotfiles` runs `master` and applies locked. The tasks are the `person` module's; `person-pc` only changes what `upgrade` runs first:
