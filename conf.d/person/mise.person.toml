@@ -59,13 +59,3 @@ run = [
 [tasks.upgrade]
 description = "Upgrade the system's packages, then sync the dotfiles"
 run = ["mise bootstrap packages upgrade --yes", { task = "sync" }]
-
-# Pushes as the owner, so only in this module, which Paseo pods never load.
-[tasks.land]
-description = "Apply bot-tintin's workflow patch from a PR comment and push it as yourself"
-usage = '''
-arg "<pr>" help="PR number"
-flag "--repo <repo>" help="OWNER/NAME; default: the current directory's repository"
-'''
-# No dir: the cwd is the repository `land` defaults to.
-run = 'exec "{{ vars.repo }}/scripts/land" {{ usage.pr | quote }}{% if usage.repo %} --repo {{ usage.repo | quote }}{% endif %}'

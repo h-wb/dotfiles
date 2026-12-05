@@ -22,7 +22,7 @@ description = "Install Rosetta if missing"
 run = '[ "$(uname -m)" = arm64 ] || exit 0; [ -f /Library/Apple/usr/share/rosetta/rosetta ] || softwareupdate --install-rosetta --agree-to-license'
 
 [bootstrap.settings.macos.keyboard]
-press_and_hold = false                # repeat key instead of accent popup
+press_and_hold = false
 key_repeat = 2
 initial_key_repeat = 10
 automatic_capitalization = false
@@ -50,7 +50,7 @@ show_extensions_warning = false
 AppleShowAllExtensions = true
 NSNavPanelExpandedStateForSaveMode = true
 AppleHighlightColor = "0.698039 0.843137 1.000000"
-CGDisableCursorLocationMagnification = 1           # no shake-to-locate cursor
+CGDisableCursorLocationMagnification = 1
 "com.apple.trackpad.scaling" = 1                   # trackpad speed (0-3)
 NSAutomaticDashSubstitutionEnabled = 0
 NSAutomaticPeriodSubstitutionEnabled = 0
@@ -70,12 +70,12 @@ wvous-br-corner = 0
 wvous-br-modifier = 0
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
-CreateDesktop = false         # hide desktop icons
+CreateDesktop = false
 NewWindowTarget = "PfHm"      # new windows open at $HOME
 FXPreferredGroupBy = "Name"
 FXArrangeGroupViewBy = "Name"
 WarnOnEmptyTrash = false
-FXRemoveOldTrashItems = true  # auto-empty Trash after 30 days
+FXRemoveOldTrashItems = true
 
 [bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 DSDontWriteNetworkStores = true

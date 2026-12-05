@@ -2,10 +2,10 @@
 "github:rommapp/ludo" = { version = "1.0.0-beta.9", bin = "ludo", os = "linux" }
 
 [bootstrap.packages]
-"pacman:cachyos-gaming-meta" = "latest"         # wine/proton deps, lib32 drivers
-"pacman:cachyos-gaming-applications" = "latest" # steam, lutris, heroic, mangohud, gamescope
-"pacman:gamescope-session-cachyos" = "latest"   # the Steam Big Picture login session
-"pacman:xbindkeys" = "latest"                   # Ctrl+Alt+D out of Big Picture
+"pacman:cachyos-gaming-meta" = "latest"
+"pacman:cachyos-gaming-applications" = "latest"
+"pacman:gamescope-session-cachyos" = "latest"
+"pacman:xbindkeys" = "latest"
 
 [dotfile_groups.gaming]
 root = "gaming/home"

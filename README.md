@@ -40,7 +40,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A mo
 | Module | Holds |
 | --- | --- |
 | `git` | the shared Git config; each role that signs in to GitHub sets its credential helper |
-| `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `sync`, `upgrade`, `bump` and `land` tasks, the kubeconfig |
+| `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `sync`, `upgrade` and `bump` tasks, the kubeconfig |
 | `person-pod` | `person` on a machine in a pod (neko, code-server): pass-cli's key on the volume, doctor `pod-start`. The agent pods take neither |
 | `fish` | the shell of every person machine: one `config.fish`, mise's completions and `ef`; not the fish binary, which each role installs. A role's own lines are its `conf.d/<role>.fish` in the module's `home/`, linked only for that role |
 | `starship` | the prompt: one config for fish and bash |
@@ -66,7 +66,7 @@ conf.d/<module>/         a module: mise.<module>.toml, its files under home/ (a 
   bash/ paseo-overlay/ code-server/
 docs/roles/              one page per role
 fnox.toml                Proton Pass references for provisioning (no values); the agents' own, read from the cluster, are in conf.d/agents/
-scripts/                 the apply task's body, the Proton Pass preflight, land
+scripts/                 the apply task's body, the Proton Pass preflight
 tests/                   regressions, run in throwaway homes
 docs/                    how this repo uses mise
 ```
@@ -92,7 +92,6 @@ mise run sync           # take the latest master: fast-forward ~/.dotfiles, then
 mise run upgrade        # upgrade the system's packages, then sync
 mise run bump           # where you commit: move the locked tools to their newest versions
 mise doctor project     # wiring, config keys, locked-install preview, tasks, file modes
-mise run land <pr>      # apply a workflow patch the bot posted on a pull request, and push it as yourself
 ```
 
 Aliases (`g`, `repo`, `dfa`, ...) are `[shell_alias]` in the configs, set by `mise activate` in fish and bash alike.
