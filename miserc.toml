@@ -15,15 +15,15 @@ mac = [
 work = ["work"]
 desktop-pod = [
   "desktop-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
-  "pod", "fish", "kde", "kde-desktop-pod",
+  "pod", "fish", "starship", "kde", "kde-desktop-pod",
   "zen", "zen-desktop-pod", "vscode", "vscode-desktop-pod", "obsidian", "obsidian-desktop-pod", "anki", "anki-desktop-pod",
 ]
 pc = [
-  "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "person-pc", "fish",
+  "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "person-pc", "fish", "starship",
   "kde", "xremap", "gaming", "sshd", "wake-on-lan", "zen", "ghostty",
 ]
-agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
+agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash", "starship"]
 editor-pod = [
-  "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "pod", "fish",
+  "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "pod", "fish", "starship",
   "code-server", "pc-access",
 ]

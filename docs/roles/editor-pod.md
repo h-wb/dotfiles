@@ -9,7 +9,7 @@ created: 2026-11-24T21:05
 
 # The code-server pod
 
-The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`, `mise run land <pr>`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person`, `pod`, `fish`, `code-server` (the editor's terminal profile) and `pc-access`.
+The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`, `mise run land <pr>`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person`, `pod`, `fish`, `starship`, `code-server` (the editor's terminal profile) and `pc-access`.
 
 ## Provisioning
 

@@ -1,0 +1,8 @@
+[tools]
+starship = "latest"
+
+[dotfile_groups.starship]
+root = "starship/home"
+
+[dotfile_groups.starship.entries]
+"~/.config/starship.toml" = { mode = "symlink" }

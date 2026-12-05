@@ -9,7 +9,7 @@ created: 2026-11-24T20:55
 
 # The CachyOS desktop
 
-A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
+A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `starship`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
 
 ## What it holds
 

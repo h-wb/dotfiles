@@ -1,6 +1,3 @@
-[tools]
-starship = "latest"
-
 [shell_alias]
 ef = "exec fish"
 
@@ -9,6 +6,5 @@ root = "fish/home"
 
 [dotfile_groups.fish.entries]
 "~/.config/fish/config.fish" = { mode = "symlink" }
-"~/.config/starship.toml" = { mode = "symlink" }
 "~/.config/fish/conf.d/pc.fish" = { mode = "symlink", variants = [{ profile = "pc" }]}
 "~/.config/fish/conf.d/editor-pod.fish" = { mode = "symlink", variants = [{ profile = "editor-pod" }]}
