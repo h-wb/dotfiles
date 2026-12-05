@@ -11,17 +11,17 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules, `person` with `person-pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
+`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell) plus the modules its set lists: the shared modules, `person` with `person-pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
 
 ## What survives
 
 Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll; never mount a volume over them (an empty `/usr` leaves no binaries).
 
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
-- The terminal is Konsole, from that apt list (`kde-desktop-pod`): the image installs `kde-full` without recommends, and Konsole is only a recommend. Open it from the menu; Ctrl+Alt+T is a global shortcut, and `kglobalaccel` does not run in this container. Ghostty can't run here: neko's X server has no DRI3, so its OpenGL context fails, even with software GL.
+- The terminal is Konsole, from that apt list (`kde-desktop-pod`): the image installs `kde-full` without recommends, and Konsole is only a recommend. Its font, MesloLGS Nerd Font Mono for the starship prompt, is a locked `http:` tool of the same module, linked into `~/.local/share/fonts`. Open it from the menu; Ctrl+Alt+T is a global shortcut, and `kglobalaccel` does not run in this container. Ghostty can't run here: neko's X server has no DRI3, so its OpenGL context fails, even with software GL.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
 - To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-desktop-pod.toml` with the `[tools]` entry, its apt libraries, and the `.desktop` template under `home/.local/share/applications/` as the module's dotfile group, then both names in the `desktop-pod` set. Electron apps still launch with `--no-sandbox` (the pod's seccomp blocks user namespaces, whatever the desktop), and their libraries ship in the intel-kde image.
-- The login shell and the time zone are image state, so the role's `desktop-pod:shell` and `desktop-pod:tz` re-apply them at every run. The modules' setup (`kde-desktop-pod:settings`, Anki's `supervisorctl update`) runs from their own `final` hooks after it; the KDE settings and shortcuts are merge edits applied in the dotfiles phase, so a roll picks them up.
+- The login shell and the time zone are image state, so the role's `desktop-pod:shell` and `desktop-pod:tz` re-apply them at every run. The shell is not `[bootstrap.user] login_shell`: mise runs `chsh` without sudo, and Debian asks for a password the pod user does not have. The modules' setup (`kde-desktop-pod:settings`, Anki's `supervisorctl update`) runs from their own `final` hooks after it; the KDE settings and shortcuts are merge edits applied in the dotfiles phase, so a roll picks them up.
 
 ## Provisioning
 

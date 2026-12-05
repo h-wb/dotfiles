@@ -1,2 +1,9 @@
 [bootstrap.packages]
 "brew-cask:visual-studio-code" = { version = "latest", os = "macos" }
+
+[env]
+EDITOR = "code --wait"
+
+[shell_alias]
+dotfiles = "code {{ env.HOME }}/Repositories/dotfiles"
+ops = "code {{ env.HOME }}/Repositories/home-ops"

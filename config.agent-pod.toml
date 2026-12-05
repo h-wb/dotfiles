@@ -21,7 +21,8 @@ PROTON_PASS_KEY_PROVIDER = "fs"                                                 
 [tools]
 "npm:chrome-devtools-mcp" = "latest"
 
-# With a ref: put back on its base branch at every start, when clean.
+# With a ref: put back on its base branch at every start, when clean. An entry
+# replaces the base's whole, so each repeats its url.
 [bootstrap.repos]
 "~/Repositories/home-ops" = { url = "https://github.com/h-wb/home-ops.git", ref = "main" }
 "~/Repositories/dotfiles" = { url = "https://github.com/h-wb/dotfiles.git", ref = "master" }

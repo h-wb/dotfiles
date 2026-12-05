@@ -117,13 +117,13 @@ On a pod, step 2 cleans the volume; what the module wrote under `/etc` is image 
 
 ## Lockfiles
 
-mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.person.lock`, `mise.starship.lock`, `mise.proton-pass.lock`, `mise.agent-pod.lock`, `mise.editor-pod.lock`, `mise.vscode-desktop-pod.lock`, `mise.zen-desktop-pod.lock`, `mise.anki-desktop-pod.lock`, `mise.obsidian-desktop-pod.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. The `agents` module's `mise.agents.lock` and `mise.agents-agent-pod.lock` also hold its declared skills. Those two use version 6, which requires mise 2026.12.3; a new env's lockfile gets version 5. The other files use version 3.
+mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.toml`), then one per env, role or module, that declares tools: `mise.person.lock`, `mise.starship.lock`, `mise.proton-pass.lock`, `mise.agent-pod.lock`, `mise.editor-pod.lock`, `mise.kde-desktop-pod.lock`, `mise.vscode-desktop-pod.lock`, `mise.zen-desktop-pod.lock`, `mise.anki-desktop-pod.lock`, `mise.obsidian-desktop-pod.lock`, `mise.xremap.lock`, `mise.gaming.lock`, `mise.miroir-collector.lock`. The `agents` module's `mise.agents.lock` and `mise.agents-agent-pod.lock` also hold its declared skills. Those two use version 6, which requires mise 2026.12.3; a new env's lockfile gets version 5. The other files use version 3.
 
-- Each lockfile lists only the platforms its env runs on: `xremap`, `gaming` linux-x64; the apps' `-desktop-pod` combinations and `editor-pod` linux-x64 and arm64; `person` and `starship` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
+- Each lockfile lists only the platforms its env runs on: `xremap`, `gaming` linux-x64; the `-desktop-pod` combinations and `editor-pod` linux-x64 and arm64; `person` and `starship` macos-arm64 and both Linux; `mise.lock` keeps them all. A plain `mise lock --global` keeps each file's set. `--platform` applies to every loaded lockfile, so it adds entries where they do not belong (locking an AppImage-only tool for arm64 once picked a different artifact): check `git diff mise*.lock` after any lock.
 - A new env's lockfile gets mise's common platform set. When tools move to a new env, move their entries into its lockfile by hand first, so `mise lock --global` keeps their platforms, then check it changes nothing.
 - Dependency sidecars live in `locks/`. Commit the paths `mise lock --global --sidecars` prints, with the lockfiles.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
-- `http:` tools are pinned by hand: bump the version and every URL, then lock.
+- `http:` tools are pinned by hand: their URLs read `{{ version }}`, so bump the version, then lock.
 - `latest` tools move on `mise run bump`, where you commit: commit the lockfiles it changes. No machine moves them itself.
 
 ## Behaviour worth knowing

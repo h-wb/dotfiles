@@ -4,20 +4,20 @@ version = "26.09.3"
 strip_components = 1
 bin_path = "."       # else mise shims the tarball's bundled python instead of `anki`
 [tools."http:anki".platforms]
-linux-x64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-x86_64.tar.zst" }
-linux-arm64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-aarch64.tar.zst" }
+linux-x64 = { url = "https://github.com/ankitects/anki/releases/download/{{ version }}/anki-{{ version }}-linux-x86_64.tar.zst" }
+linux-arm64 = { url = "https://github.com/ankitects/anki/releases/download/{{ version }}/anki-{{ version }}-linux-aarch64.tar.zst" }
 
 [tools."http:anki-connect"]
 os = "linux"
 version = "25.9.6.0"
 strip_components = 1
-url = "https://git.sr.ht/~foosoft/anki-connect/archive/25.9.6.0.tar.gz"
+url = "https://git.sr.ht/~foosoft/anki-connect/archive/{{ version }}.tar.gz"
 
 [tools."http:anki-mcp-server"]
 os = "linux"
 version = "0.40.0"
-format = "zip"                                                                                               # a .ankiaddon is a zip
-url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.0/anki_mcp_server.ankiaddon"
+format = "zip"                                                                                                      # a .ankiaddon is a zip
+url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v{{ version }}/anki_mcp_server.ankiaddon"
 
 [vars]
 ankiconnect_api_key = "{{ get_env(name='ANKICONNECT_API_KEY', default='') }}"

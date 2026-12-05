@@ -46,20 +46,12 @@ python = "3.14"
 "github:cli/cli" = "latest"
 "github:shoenot/diskard" = "latest"
 usage = "latest"
-go = "1.25.14"
-
-[env]
-EDITOR = "code --wait"
-# mise upgrades claude; its own updater would install a second copy that shadows it.
-DISABLE_AUTOUPDATER = "1"
 
 [shell_alias]
 repo = "cd {{ env.HOME }}/Repositories"
-dotfiles = "code {{ env.HOME }}/Repositories/dotfiles"
-ops = "code {{ env.HOME }}/Repositories/home-ops"
 g = "git"
 galias = "git config --get-regexp alias"
-df = "mise -C {{ env.HOME }}/.dotfiles"
+dfm = "mise -C {{ env.HOME }}/.dotfiles"
 
 [dotfiles]
 "~/.config/mise" = { source = "~/.dotfiles", mode = "symlink" }

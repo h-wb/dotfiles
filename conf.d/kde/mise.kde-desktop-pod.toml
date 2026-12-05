@@ -2,7 +2,13 @@
 [bootstrap.packages]
 "apt:konsole" = "latest"
 
+[tools."http:meslo-nerd-font"]
+os = "linux"
+version = "3.5.1"
+url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ version }}/Meslo.tar.xz"
+
 [dotfiles]
+"~/.local/share/fonts/meslo" = { source = "~/.local/share/mise/installs/http-meslo-nerd-font/latest", mode = "symlink" }
 "~/.local/share/konsole/Neko.profile" = { source = "home/.local/share/konsole/Neko.profile", mode = "copy" }
 "~/.local/share/konsole/DarkPlus.colorscheme" = { source = "home/.local/share/konsole/DarkPlus.colorscheme", mode = "symlink" }
 "~/.config/fontconfig/fonts.conf" = { source = "home/.config/fontconfig/fonts.conf", mode = "symlink" }
