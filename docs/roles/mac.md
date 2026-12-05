@@ -19,10 +19,10 @@ A work Mac declares `env = ["mac", "work"]` (`DOTFILES_ENV=mac,work install.sh`)
 
 | Module | Holds |
 | --- | --- |
-| `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, and the `defaults write` preferences |
+| `macos` | what only a Mac has: its utilities (Raycast, OrbStack, BetterDisplay, Switch…), their login items, Rosetta on Apple silicon, the Proton Pass ssh agent under launchd, and the `defaults write` preferences |
 | `zen`, `vscode`, `obsidian`, `anki`, `ghostty` | the apps other roles run too, here as casks |
 | `zsh` | the shell |
-| `ssh-agent` | the Proton Pass ssh agent under launchd; `ssh`'s config points IdentityAgent at it |
+
 | `wireguard` | the home tunnel's config and the WireGuard app, through `mas` |
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |
 | `miroir-collector` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |

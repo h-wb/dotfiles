@@ -669,8 +669,8 @@ esac
             "api_key_header": "x-api-key", "api_key_format": "{token}"})
         self.assertFalse((self.home / ".claude.json").exists())
 
-    def test_tn1_ssh_uses_proton_pass_agent_with_the_ssh_agent_module(self):
-        # IdentityAgent follows the ssh-agent module (the MacBook), not the OS.
+    def test_tn1_ssh_uses_proton_pass_agent_with_the_macos_module(self):
+        # IdentityAgent follows the macos module (every Mac), not the OS.
         for role, agent in (("mac", True), ("desktop-pod", False)):
             with self.subTest(role=role):
                 self.select(role)
@@ -701,7 +701,7 @@ exit "$TEST_SSH_ADD_EXIT"
 ''')
         for status, expected in ((0, "pass"), (1, "fail"), (2, "fail")):
             with self.subTest(status=status):
-                result = self.mise("-E", "ssh-agent", "doctor", "project", "--json", ok=False, env={
+                result = self.mise("-E", "mac", "doctor", "project", "--json", ok=False, env={
                     **self.env, "SSH_AUTH_SOCK": str(self.home / "other-agent.sock"),
                     "TEST_SSH_ADD_EXIT": str(status),
                 })
