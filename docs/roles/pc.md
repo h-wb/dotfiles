@@ -20,7 +20,7 @@ A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. R
 
 ## Updates
 
-The PC is managed like a pod ([docs/mise.md](../mise.md#the-pc-managed-like-a-pod)): its `~/.dotfiles` runs `master` and applies locked. `person-pc` gives it two tasks:
+Like every machine ([docs/mise.md](../mise.md#every-machine-follows-master)), the PC's `~/.dotfiles` runs `master` and applies locked. The tasks are the `person` module's; `person-pc` only changes what `upgrade` runs first:
 
 - `mise run sync` (`pc-apply` from the Mac or code-server): `mise bootstrap --from …?ref=master --update` fast-forwards `~/.dotfiles` and stops on a local change, then `mise run apply` runs with `MISE_LOCKED=1`. Edit the dotfiles in a clone, never in `~/.dotfiles`.
 - `mise run upgrade` (`pc-upgrade`): `cachy-update`, then `sync`. `cachy-update` is CachyOS's updater (a fork of arch-update): pacman, the AUR through `paru`, and Flatpak. Then it offers to remove orphans and stale cache, and flags a pending reboot or services to restart. It asks before each step, so it runs in a terminal (`ssh -t`).

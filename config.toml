@@ -55,7 +55,7 @@ DISABLE_AUTOUPDATER = "1"
 
 [shell_alias]
 repo = "cd {{ env.HOME }}/Repositories"
-dotfiles = "code {{ env.HOME }}/.dotfiles"
+dotfiles = "code {{ env.HOME }}/Repositories/dotfiles"
 ops = "code {{ env.HOME }}/Repositories/home-ops"
 g = "git"
 galias = "git config --get-regexp alias"

@@ -2,10 +2,6 @@
 # pass-cli keeps its key in the kernel keyring by default; `fs` keeps it on the PVC.
 PROTON_PASS_KEY_PROVIDER = "fs"
 
-[shell_alias]
-# Not ~/.dotfiles: the next pod start moves it back to DOTFILES_REF.
-dotfiles = "code {{ env.HOME }}/Repositories/dotfiles"
-
 [doctor.checks.pod-start]
 description = "the last pod start applied DOTFILES_REF with secrets"
 hint = "see ~/.local/state/dotfiles.log; restarting the pod retries"

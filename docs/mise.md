@@ -33,7 +33,7 @@ flowchart LR
 
 The Paseo pods hold no secrets, so their step 1 applies everything and there is no step 2. neko's step 2 runs in its desktop session, because apt and the Plasma session need it.
 
-After the first run the link exists, and `mise run apply`, `diff` and `upgrade` work through it. The `[dotfiles]` entry keeps it like any dotfile (`mise dot status` shows drift; a real directory in the way needs `--force-dotfiles`). Never set `MISE_CONFIG_DIR=~/.dotfiles` on a pod ([paseo](roles/agent-pod.md)).
+After the first run the link exists, and `mise run apply`, `diff`, `sync` and `upgrade` work through it. The `[dotfiles]` entry keeps it like any dotfile (`mise dot status` shows drift; a real directory in the way needs `--force-dotfiles`). Never set `MISE_CONFIG_DIR=~/.dotfiles` on a pod ([paseo](roles/agent-pod.md)).
 
 ## How a machine picks its files
 
@@ -83,11 +83,13 @@ A declaration is the machine's set from `miserc.toml`'s `[env_sets]`, which expa
 - Renaming a module moves its symlink sources: the old links dangle until the next apply re-points them. On the Mac apply right after pulling (`~/.config/fish/config.fish` is one of them); a pod's start does it, except in `protect` mode. Never rename the `apply` task or its `--unattended` flag, or a role: home-ops runs them and declares the role.
 - `[bootstrap.repos]` holds public repos only. A failed clone aborts the whole bootstrap, and on a fresh machine the repos step runs before any credential exists: the git config comes in the later dotfiles step. A wiped neko once stopped there on a private repo. Clone private repos by hand once signed in.
 
-## The PC, managed like a pod
+## Every machine follows master
 
-The PC's `~/.dotfiles` runs `master` and applies locked, like a pod. `mise run sync` on the PC (`pc-apply` from the Mac or code-server) is the two steps every machine runs: `mise bootstrap --from …?ref=master --update`, which fast-forwards the checkout and stops on a local change, then `mise run apply` with `MISE_LOCKED=1`, so it never rewrites lockfiles. `mise run upgrade` on the PC (`pc-upgrade`) is `cachy-update`, a full Arch system update, then `sync`.
+On every machine `~/.dotfiles` runs `master` and applies locked; it is a deploy checkout, and the repo is edited in `~/Repositories/dotfiles`. A pod takes `master` at its start (home-ops). A person machine takes it with `mise run sync` (module `person`), which is the same two steps: `mise bootstrap --from …?ref=master --update`, which fast-forwards the checkout and stops on a local change, then `mise run apply` with `MISE_LOCKED=1`, so it never rewrites lockfiles. On a pod it saves a restart; from the Mac or code-server, `pc-apply` runs it on the PC.
 
-Tool versions change on `master`, not on the PC: `mise run bump`, where you commit, runs one `mise lock --global --bump` with every set loaded. Each lockfile keeps its own platforms, and releases younger than `minimum_release_age` stay held back. Commit the lockfiles and `locks/` sidecars; each machine installs those versions at its next locked apply.
+`mise run upgrade` upgrades the system's packages first, then syncs: `mise bootstrap packages upgrade` everywhere but the PC, where `person-pc` makes it `cachy-update`, a full Arch system update.
+
+Tool versions change on `master`, not on a machine: `mise run bump`, where you commit, runs one `mise lock --global --bump` with every set loaded. Each lockfile keeps its own platforms, and releases younger than `minimum_release_age` stay held back. Commit the lockfiles and `locks/` sidecars; each machine installs those versions at its next locked apply.
 
 ## Remove a module
 
@@ -121,7 +123,7 @@ mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.
 - Dependency sidecars live in `locks/`. Commit the paths `mise lock --global --sidecars` prints, with the lockfiles.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
 - `http:` tools are pinned by hand: bump the version and every URL, then lock.
-- `latest` tools move on `mise run upgrade`: commit the lockfiles it changes.
+- `latest` tools move on `mise run bump`, where you commit: commit the lockfiles it changes. No machine moves them itself.
 
 ## Behaviour worth knowing
 
@@ -161,7 +163,7 @@ Each of these was checked against mise and has bitten this repo once.
 
 | Option | Why not |
 | --- | --- |
-| `bootstrap --update` on a branch, or any other pull | A person updates the Mac's clone with git; on the pods `--update` moves the checkout to home-ops' `DOTFILES_REF`, `master`. The PC is the one machine that follows `master` itself, and only when you run its `sync` task (`person-pc`): the same `--from … --update` a pod start runs, then a locked apply. |
+| A pull on a timer, or `mise bootstrap pull` | A machine moves only when asked: a pod at its start, a person machine when you run `sync`. Pull mode also runs as root, applies only commits signed with an allowed SSH key, and has no Proton Pass session. |
 | `--adopt` (clone into `~/.config/mise`) | Runs bootstrap without fnox and moves the checkout off `~/.dotfiles`. |
 | `mode = "track"`, `mise dot track ~/.config/mise` | A second history over files the git checkout already is, without a rendering step, so rendered secrets would enter it. |
 | An env that overrides another as a toggle | `MISE_ENV` order is last-wins, so the order of a list would silently pick the value. Modules never set each other's keys; a per-machine choice is a saved var (`mise vars`) or a combination env. |

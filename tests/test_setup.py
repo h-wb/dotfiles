@@ -235,17 +235,20 @@ esac
             neko -= casks
         self.assertFalse({name for name in neko if not name.startswith("apt:")}, neko)
 
-    def test_bump_locks_every_role_and_the_pc_syncs_locked(self):
+    def test_bump_locks_every_role_and_every_person_machine_syncs_locked(self):
         # `bump` loads every set at once, so a role missing from its list would
-        # never get its lockfiles bumped. The PC follows master like a pod: the
-        # bootstrap's own --from … --update, then a locked apply.
+        # never get its lockfiles bumped. Every person machine follows master
+        # like a pod: the bootstrap's own --from … --update, then a locked apply.
         person = tomllib.loads((ROOT / "conf.d/person/mise.person.toml").read_text())["tasks"]
         envs = person["bump"]["run"].split(" -E ", 1)[1].split()[0].split(",")
         self.assertEqual(envs, list(SETS))
         self.assertIn("lock --global --bump", person["bump"]["run"])
+        self.assertEqual(person["sync"]["env"], {"MISE_LOCKED": "1"})
+        self.assertIn("?ref=master --update", person["sync"]["run"][0])
+        self.assertEqual(person["sync"]["run"][1], "mise run apply")
+        self.assertEqual(person["upgrade"]["run"][-1], {"task": "sync"})
         pc = tomllib.loads((ROOT / "conf.d/person/mise.person-pc.toml").read_text())["tasks"]
-        self.assertEqual(pc["sync"]["env"], {"MISE_LOCKED": "1"})
-        self.assertIn("?ref=master --update", pc["sync"]["run"][0])
+        self.assertEqual(set(pc), {"upgrade"})
         self.assertEqual(pc["upgrade"]["run"], ["cachy-update", {"task": "sync"}])
 
     def test_no_two_envs_of_a_set_set_the_same_key(self):

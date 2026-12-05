@@ -40,7 +40,7 @@ The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A mo
 | Module | Holds |
 | --- | --- |
 | `git` | the shared Git config; each role that signs in to GitHub sets its credential helper |
-| `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `upgrade` and `land` tasks, the kubeconfig |
+| `person` | what assumes a person and a Proton Pass session: the cluster and credentialed CLIs (kubectl, k9s, aws, bws, metabase), the `apply`, `diff`, `sync`, `upgrade`, `bump` and `land` tasks, the kubeconfig |
 | `person-pod` | `person` on a machine in a pod (neko, code-server): pass-cli's key on the volume, doctor `pod-start`. The agent pods take neither |
 | `fish` | the shell of every person machine: one `config.fish`, mise's completions and `ef`; not the fish binary, which each role installs. A role's own lines are its `conf.d/<role>.fish` in the module's `home/`, linked only for that role |
 | `starship` | the prompt: one config for fish and bash |
@@ -79,7 +79,7 @@ A role and a module never share a name. A module's only env file is `mise.<modul
 sh -c "$(curl -fsLs https://raw.githubusercontent.com/h-wb/dotfiles/refs/heads/master/install.sh)"
 ```
 
-Run it with `DOTFILES_ENV=mac` (the MacBook) or `DOTFILES_ENV=pc` the first time; `mise bootstrap --save-env` keeps it in `miserc.local.toml`, so later runs need it only to change it. On a Mac, sign in to iCloud and the App Store first. The installer installs mise where it is missing, then runs the two steps every machine runs ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)): `mise bootstrap --from` clones to `~/.dotfiles` (an existing checkout is used as it is: update it with git) and saves the environment, then `mise run apply` provisions with secrets.
+Run it with `DOTFILES_ENV=mac` (the MacBook) or `DOTFILES_ENV=pc` the first time; `mise bootstrap --save-env` keeps it in `miserc.local.toml`, so later runs need it only to change it. On a Mac, sign in to iCloud and the App Store first. The installer installs mise where it is missing, then runs the two steps every machine runs ([docs/mise.md](docs/mise.md#one-bootstrap-two-steps)): `mise bootstrap --from` clones to `~/.dotfiles` (an existing checkout is used as it is: `mise run sync` updates it) and saves the environment, then `mise run apply` provisions with secrets.
 
 The pods run the same two steps from home-ops at every start, at the ref home-ops sets (`DOTFILES_REF`: `master`, so a merge here reaches each pod at its next start) and with the pod's declared environment; their pages say how. A pod's `~/.dotfiles` is checked out again at every start, so edit this repo in `~/Repositories/dotfiles` there.
 
@@ -88,7 +88,9 @@ The pods run the same two steps from home-ops at every start, at the ref home-op
 ```sh
 mise run diff           # preview what apply would change (dotfile templates are not rendered)
 mise run apply          # provision everything, with secrets
-mise run upgrade        # the same, with mise, packages and tools upgraded; then commit the lockfiles
+mise run sync           # take the latest master: fast-forward ~/.dotfiles, then apply it locked
+mise run upgrade        # upgrade the system's packages, then sync
+mise run bump           # where you commit: move the locked tools to their newest versions
 mise doctor project     # wiring, config keys, locked-install preview, tasks, file modes
 mise run land <pr>      # apply a workflow patch the bot posted on a pull request, and push it as yourself
 ```
