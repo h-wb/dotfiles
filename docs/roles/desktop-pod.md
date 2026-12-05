@@ -18,6 +18,7 @@ created: 2026-11-24T20:50
 Only `/home/neko` is on a volume. `/usr` and `/etc` are wiped at every pod roll; never mount a volume over them (an empty `/usr` leaves no binaries).
 
 - apt (`[bootstrap.packages]`) is reinstalled at every start, so the list stays short.
+- The terminal is Konsole, from that apt list (`kde-desktop-pod`): the image installs `kde-full` without recommends, and Konsole is only a recommend. Open it from the menu; Ctrl+Alt+T is a global shortcut, and `kglobalaccel` does not run in this container. Ghostty can't run here: neko's X server has no DRI3, so its OpenGL context fails, even with software GL.
 - GUI apps are `[tools]`, since `~/.local/share/mise` is on the volume. Not brew (it installs outside the volume, and Linux casks are fonts only), not apt (wiped), not flatpak (bubblewrap needs a user namespace, and a sandboxed VS Code cannot see the mise tools). Use `github:` or a pinned `http:` with a `[platforms]` table (an app whose GitHub "latest" is the wrong artifact).
 - To add one: in the app's module (`conf.d/vscode/` is the model), a combination `mise.<app>-desktop-pod.toml` with the `[tools]` entry, its apt libraries, a `.desktop` template and its `[dotfiles]` line, then both names in the `desktop-pod` set. Electron apps still launch with `--no-sandbox` — the pod's seccomp blocks user
   namespaces, whatever the desktop — and their libraries ship in the intel-kde

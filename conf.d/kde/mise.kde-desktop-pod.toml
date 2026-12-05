@@ -7,9 +7,17 @@
 # merge into) and one mime key a second merge on the same section cannot add
 # (entries on one target+section override, they do not stack).
 
+# Konsole as the terminal. The image installs kde-full without recommends,
+# and Konsole is only a recommend (of kde-baseapps): apt installs it at every
+# start, as /usr is wiped at every pod roll. Not Ghostty: neko's X server has
+# no DRI3, and Ghostty's OpenGL context fails there, even with software GL.
+# Launch it from the menu: Ctrl+Alt+T is a global shortcut, and kglobalaccel
+# does not run in this container.
+[bootstrap.packages]
+"apt:konsole" = "latest"
+
 [dotfiles]
-# Konsole as the terminal (the image ships it; apt stays out of it because
-# /usr is wiped at every pod roll) and the video-friendly font rendering: the
+# Konsole's profile and colours, and the video-friendly font rendering: the
 # pod's desktop is re-encoded as video, and subpixel fuzz is what an encoder
 # wastes bitrate on.
 "~/.local/share/konsole/Neko.profile"         = { source = "home/.local/share/konsole/Neko.profile", mode = "symlink" }
