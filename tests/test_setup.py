@@ -1332,7 +1332,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             "desktop-pod": None,  # git work happens in code-server (#95)
             "agent-pod": "!gh auth git-credential",
             "editor-pod": f"!{self.home}/.local/share/mise/shims/gh auth git-credential",
-            "pc": "store",
+            "pc": None,
             "mac": None,
         }
         for machine, helper in expect.items():
@@ -1343,13 +1343,24 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 if helper is None:
                     self.assertNotIn("helper =", config)
                     continue
-                key = ("credential.helper" if machine == "pc"
-                       else "credential.https://github.com.helper")
                 rendered = self.run_cmd("git", "config", "--file",
-                                        str(self.home / ".config/git/config"), "--get", key)
+                                        str(self.home / ".config/git/config"), "--get",
+                                        "credential.https://github.com.helper")
                 self.assertEqual(rendered.stdout.strip(), helper)
                 self.assertEqual(config.count("helper ="), 1, config)
                 self.assertEqual("[safe]" in config, machine == "agent-pod")
+
+    def test_only_pc_removes_legacy_git_credentials(self):
+        legacy = self.home / ".git-credentials"
+        for role in ROLES:
+            with self.subTest(role=role):
+                self.select(role)
+                legacy.write_text("placeholder\n")
+                self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
+                if role == "pc":
+                    self.assertFalse(legacy.exists())
+                else:
+                    self.assertEqual(legacy.read_text(), "placeholder\n")
 
     def test_pod_doctor_reports_the_last_pod_start(self):
         for machine in ("editor-pod", "desktop-pod"):

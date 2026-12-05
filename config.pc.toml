@@ -4,5 +4,5 @@
 [env]
 EDITOR = "micro" # no VS Code here
 
-[vars]
-git_credential_helper = "store"
+[dotfiles]
+"~/.git-credentials" = { mode = "absent" }

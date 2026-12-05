@@ -9,10 +9,11 @@ created: 2026-11-24T20:55
 
 # The CachyOS desktop
 
-A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` (its editor and git's `store` helper) plus the modules its set lists: `person`, `fish`, `starship`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
+A real Arch box: KDE Plasma, fish, NVIDIA, systemd, a monitor and a projector. Role `pc` is `config.pc.toml` plus the modules its set lists: `person`, `fish`, `starship`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`, and the apps `zen` and `ghostty` (pacman packages; Ghostty's config is the Mac's). None of neko's limits apply: apps are `pacman:` packages, services are systemd units, and the firewall is ufw through `[bootstrap.linux.firewall]`. sudo needs a password there, so run an apply over `ssh -t`.
 
 ## What it holds
 
+- Git work happens in code-server. Public repos still clone on the PC without a sign-in. Applying the PC role removes the old plaintext `~/.git-credentials` file, but does not revoke any tokens it held.
 - Only what was added after the installer, read from `/var/log/pacman.log` (install dates are useless: a full `-Syu` reset them). Theme, cursor, animation speed and the fish prompt are CachyOS's `/etc/skel` defaults; do not declare them. The `fish` module's `config.fish` loads `pc.fish` (linked only for this role, a profile variant), which sources CachyOS's own fish config and sets `dotfiles_native_prompt`, so CachyOS keeps its greeting and prompt instead of starship. Switching to starship is the owner's call. `pacman -Qm` lib32 entries are orphans.
 - The packages needed are in the CachyOS repo, so setup needs no AUR helper.
 - The machine boots into the Steam Big Picture session; leaving it lands on the Plasma login.
@@ -59,4 +60,3 @@ The `xremap` module's `config.yml`, the KDE build from mise, run by the `dev.mis
 - Key names are evdev (`LeftBrace`, `PageUp`, `SysRq` for Print Screen), not X11 keysyms.
 - App names are KWin's resourceClass. To list them, load a throwaway KWin script that `print`s `workspace.windowList()` and read the journal.
 - Device access is a udev `uaccess` rule for that keyboard only, not the `input` group, which would expose every input device. udev rules only apply on device add/change, so the rule `notify`s the `xremap-udev` oneshot system unit (`[bootstrap.services]`, `on_change = "restart"`): when mise writes the rule it reloads the rules and re-triggers the input subsystem. No script re-runs it.
-
