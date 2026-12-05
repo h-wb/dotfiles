@@ -11,7 +11,7 @@ created: 2026-11-24T20:50
 
 # The neko desktop
 
-`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules with `git-desktop-pod`, `person`, `pod`, `fish`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
+`ghcr.io/m1k1o/neko/intel-kde` in the cluster: Debian, user `neko`, passwordless sudo, supervisord as pid 1, so no systemd and no launchd. Role `desktop-pod` is `config.desktop-pod.toml` (apt basics, locale, time zone, login shell, fonts) plus the modules its set lists: the shared modules, `person`, `pod`, `fish`, `kde` with `kde-desktop-pod`, and the apps `zen`, `vscode`, `obsidian` and `anki`, each with its `-desktop-pod` combination. The pod itself is defined in home-ops. One desktop environment everywhere: the pod runs the same KDE Plasma as CachyOS, and the `kde` module holds what they share.
 
 ## What survives
 
@@ -46,16 +46,9 @@ flowchart TD
 - pass-cli keeps its key in the kernel keyring by default, which the pod's seccomp blocks. Layer `pod` sets `PROTON_PASS_KEY_PROVIDER=fs`, keeping it on the volume, and a session-start run logs in from `PASS_CLI_PAT`. Never set `seccompProfile: Unconfined`.
 - The volume is `reclaimPolicy: Delete` under a pruning Flux Kustomization in home-ops; its only backstop is the daily backup to the NAS defined there (not checked from here).
 
-## GitHub sign-in
+## GitHub
 
-The `git-desktop-pod` combination in `conf.d/git/` configures Git's HTTPS helper and the mise wrapper for `gh` to share a short-lived GitHub App user token from fnox. The app must be installed on the repositories you use, with the required permissions. In Konsole (Ctrl+Alt+T), authorize the lease the first time or when GitHub asks you to sign in again.
-
-```sh
-fnox -c "$HOME/.config/fnox/neko-github.toml" lease create github
-gh auth status --hostname github.com
-```
-
-KDE Wallet stores the refresh token on the home volume. Create or unlock the wallet if Plasma prompts. Verify Git access with `git fetch` from a private GitHub repository that the app can access.
+None on purpose: git work happens in code-server. Public repos clone without credentials, and private ones are not cloned here ([docs/mise.md](../mise.md): bootstrap clones public repos only). For a one-off, `gh auth login` in Konsole, then `gh auth setup-git`.
 
 ## Anki
 
