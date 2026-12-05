@@ -49,7 +49,7 @@ Sign in to the App Store before the first apply. The `wireguard` module adds `/o
 
 ## Defaults
 
-`conf.d/macos/mise.macos.toml` declares preferences by domain under `[bootstrap.settings.macos.defaults]`. The `[[bootstrap.settings.macos.defaults_entries]]` entries take typed TOML values, use `path` to address literal keys inside a shared dictionary, and use `host = "current"` for `-currentHost`. Raycast and Switch pick up changes on their next launch.
+`conf.d/macos/mise.macos.toml` uses mise's curated tables where one exists (`[bootstrap.settings.macos.keyboard]`, `.trackpad`, `.dock`, `.finder`), which compile into the same `defaults write`. `mise bootstrap macos defaults status` lists the result. The rest is by domain under `[bootstrap.settings.macos.defaults]`. The `[[bootstrap.settings.macos.defaults_entries]]` entries take typed TOML values, use `path` to address literal keys inside a shared dictionary, and use `host = "current"` for `-currentHost`. Raycast and Switch pick up changes on their next launch.
 
 ## Cluster DNS
 
