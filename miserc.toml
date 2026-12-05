@@ -20,7 +20,7 @@ auto_env = false
 mac = [
   "mac", "git", "ssh", "proton-pass", "agents", "agents-person", "person",
   "macos", "zsh", "ghostty", "wireguard", "k8s-dns", "miroir-collector",
-  "zen", "vscode", "obsidian", "anki",
+  "zen", "vscode", "obsidian", "anki", "pc-access",
 ]
 # A work Mac stacks this role on the mac set: env = ["mac", "work"].
 work = ["work"]
@@ -36,5 +36,5 @@ pc = [
 agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
 editor-pod = [
   "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "pod", "fish",
-  "code-server-editor",
+  "code-server-editor", "pc-access",
 ]

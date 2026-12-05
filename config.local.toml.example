@@ -31,9 +31,10 @@ git_email = "you@example.com"
 # source = "192.0.2.0/24"
 # action = "allow"
 
-# Inbound SSH keys on CachyOS (the `sshd` module), for ssh from the Mac:
-# the Mac's public key is committed at conf.d/ssh/home/.ssh/mac.pub, so on
-# this machine the key file is the clone's copy. Use the local login account.
+# Inbound SSH keys on the PC (the `sshd` module), for `ssh pc` from the machines
+# that take the pc-access module: each one's public key is committed under
+# conf.d/ssh/home/.ssh/, so the key files are the clone's copies. Keyed by the
+# local login account, which is why this stays here and not in the repo.
 # [bootstrap.ssh.authorized_keys.example-user]
 # mode = "ensure"
-# key_files = ["conf.d/ssh/home/.ssh/mac.pub"]
+# key_files = ["conf.d/ssh/home/.ssh/mac.pub", "conf.d/ssh/home/.ssh/editor-pod.pub"]
