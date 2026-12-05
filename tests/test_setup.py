@@ -25,6 +25,18 @@ COMBINATIONS = {f.name.split(".")[1]: f.parent.name for f in (ROOT / "conf.d").g
                 if f.name.split(".")[1] != f.parent.name and not f.name.endswith(".local.toml")}
 # Modules a machine declares after its set, never in one (home-ops' pods).
 EXTRA_MODULES = {"paseo-overlay"}
+# A role a machine stacks on another (README: a work Mac declares ["mac", "work"]).
+STACKED_ON = {"work": "mac"}
+
+
+def declared(role):
+    """What a machine of this role writes to miserc.local.toml."""
+    return [STACKED_ON[role], role] if role in STACKED_ON else [role]
+
+
+def role_envs(role):
+    """Every env the declaration expands to, in order."""
+    return [env for name in declared(role) for env in SETS[name]]
 # mise has no dependencies between modules, so the ones that exist are here: a
 # set that lists the key lists these too.
 REQUIRES = {
@@ -84,9 +96,23 @@ class SetupTests(unittest.TestCase):
         self.select("agent-pod")
 
     def select(self, machine):
-        # One class name; miserc.toml's [env_sets] expands it.
+        # One role, as a machine declares it (a stacked role on its base);
+        # miserc.toml's [env_sets] expands it.
         (self.repo / "miserc.local.toml").write_text(
-            "env = " + json.dumps([machine]) + "\n")
+            "env = " + json.dumps(declared(machine)) + "\n")
+        self.stub_installed_sources()
+
+    def stub_installed_sources(self):
+        # Dotfiles that link into a tool's install folder (Anki's add-ons) need
+        # it to exist; these offline tests install no tool, so stub each one.
+        prefix = "~/.local/share/mise/installs/"
+        for path in (self.repo / "conf.d").glob("*/mise.*.toml"):
+            for entry in tomllib.loads(path.read_text()).get("dotfiles", {}).values():
+                source = entry.get("source", "") if isinstance(entry, dict) else ""
+                if source.startswith(prefix):
+                    folder = self.home / ".local/share/mise/installs" / source[len(prefix):]
+                    folder.mkdir(parents=True, exist_ok=True)
+                    (folder / "__init__.py").touch()
 
     def run_cmd(self, *args, ok=True, env=None):
         result = subprocess.run(args, cwd=self.home, env=env or self.env,
@@ -127,13 +153,13 @@ esac
 ''')
 
     def test_each_role_loads_its_file_and_its_modules_only(self):
-        for role, envs in SETS.items():
+        for role in SETS:
             with self.subTest(role=role):
                 self.select(role)
                 configs = {line.split()[0].replace("~/.dotfiles/", "")
                            for line in self.mise("config").stdout.splitlines()}
-                expected = {"config.toml", f"config.{role}.toml"} | {
-                    module_file(env) for env in envs if env != role}
+                expected = {"config.toml"} | {f"config.{name}.toml" for name in declared(role)} | {
+                    module_file(env) for env in role_envs(role) if env not in ROLES}
                 self.assertEqual(configs, expected)
                 self.mise("tasks", "validate", "--errors-only")
                 for line in self.mise("tasks", "--hidden", "--no-header").stdout.splitlines():
@@ -205,7 +231,11 @@ esac
         casks = {name for roles in APPS.values() for name in roles.values() if name and name.startswith("brew-cask:")}
         self.assertEqual(listed("mac") & casks, casks if sys.platform == "darwin" else set())
         self.assertLessEqual({"pacman:zen-browser-bin", "pacman:ghostty"}, listed("pc"))
+        # neko gets apt packages only. `os = "macos"` selects by the runner, so on
+        # a Mac the casks match any role: only the `env` selectors are checked there.
         neko = listed("desktop-pod")
+        if sys.platform == "darwin":
+            neko -= casks
         self.assertFalse({name for name in neko if not name.startswith("apt:")}, neko)
 
     def test_bump_locks_every_role_and_the_pc_syncs_locked(self):
@@ -243,9 +273,11 @@ esac
 
     def test_no_private_address_is_committed(self):
         # The repo is public (AGENTS.md): a home range once sat in the firewall
-        # rule, now in config.local.toml. Tests use made-up values.
+        # rule. Tests use made-up values. The RFC 1918 networks themselves (the
+        # sshd module lets ssh in from them) say nothing about any network.
         import re
-        private = re.compile(r"\b(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)")
+        networks = r"(?!10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16)"
+        private = re.compile(r"\b" + networks + r"(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)")
         skip = {".git", "vendor", "locks", "tests", "__pycache__"}
         for path in ROOT.rglob("*"):
             rel = path.relative_to(ROOT)
@@ -1047,20 +1079,23 @@ run = 'test -n "$FIXTURE_SECRET" && touch "$HOME/consumed"'
         # module with setup runs it from its own final hook.
         for role in SETS:
             with self.subTest(role=role):
-                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps([role]) + "\n")
+                (self.repo / "miserc.local.toml").write_text("env = " + json.dumps(declared(role)) + "\n")
                 self.mise("tasks", "validate", "--errors-only")
         for module in sorted(MODULES | set(COMBINATIONS)):
             config = tomllib.loads((ROOT / module_file(module)).read_text())
             hook = config.get("bootstrap", {}).get("hooks", {}).get("final")
-            if hook is None:
-                continue
+            if hook is None or " run " not in hook["run"]:
+                continue  # a hook that runs its command itself (anki's supervisorctl)
             with self.subTest(module=module):
-                task = hook["run"].rsplit(" run ", 1)[1]
+                # A second mise must not install the role's tools first: that
+                # OOM-killed neko's fetch init container on a fresh volume.
+                self.assertIn(" run --skip-tools ", hook["run"])
+                task = hook["run"].split()[-1].strip("'\"")
                 self.assertIn(task, config.get("tasks", {}))
         self.select("desktop-pod")
         hooks = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
-        for task in ("anki:setup", "kde-desktop-pod:settings"):
-            self.assertIn(f"run {task}", hooks)
+        self.assertIn("run --skip-tools kde-desktop-pod:settings", hooks)
+        self.assertIn("supervisorctl -c /etc/neko/supervisord.conf update anki", hooks)
 
     def test_no_declared_environment_loads_the_base_only(self):
         # Nothing is detected: a machine that declares nothing gets config.toml
@@ -1281,9 +1316,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         for name in ROLES | MODULES:
             self.assertNotIn(f"'{name}'", template)
         expect = {
-            "desktop-pod": (f'!"{self.home}/.local/share/mise/shims/fnox" '
-                     f'-c "{self.home}/.config/fnox/neko-github.toml" '
-                     '--non-interactive git-credential --backend github'),
+            "desktop-pod": None,  # git work happens in code-server (#95)
             "agent-pod": "!gh auth git-credential",
             "editor-pod": f"!{self.home}/.local/share/mise/shims/gh auth git-credential",
             "pc": "store",
@@ -1305,26 +1338,6 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 self.assertEqual(config.count("helper ="), 1, config)
                 self.assertEqual("[safe]" in config, machine == "agent-pod")
 
-    def test_neko_shares_the_github_lease_and_removes_its_old_helper(self):
-        self.select("desktop-pod")
-        self.fake("git-credential-fnox", "exit 1")
-        (self.home / ".git-credentials").write_text("old fixture")
-        self.mise("bootstrap", "dotfiles", "apply", "--yes", "--force")
-        self.assertFalse((self.bin / "git-credential-fnox").exists())
-        self.assertFalse((self.home / ".git-credentials").exists())
-        target = self.home / ".config/fnox/neko-github.toml"
-        source = self.repo / "conf.d/git/neko-github.toml"
-        self.assertEqual(target.resolve(), source.resolve())
-        lease = tomllib.loads(target.read_text())["leases"]["github"]
-        self.assertEqual((lease["type"], lease["scope"], lease["env_var"]),
-                         ("github-oauth", "offline_access", "GH_TOKEN"))
-        module = tomllib.loads((source.parent / "mise.git-desktop-pod.toml").read_text())
-        self.assertEqual(module["wrappers"]["gh"], {
-            "command": "fnox",
-            "args": ["-c", "{{ env.HOME }}/.config/fnox/neko-github.toml",
-                     "--non-interactive", "exec", "--only", "GH_TOKEN", "--", "gh"],
-        })
-
     def test_pod_doctor_reports_the_last_pod_start(self):
         for machine in ("editor-pod", "desktop-pod"):
             with self.subTest(machine=machine):
@@ -1344,7 +1357,8 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                         self.assertEqual(self.doctor()["pod-start"], want)
 
     def test_every_machine_gets_the_shared_repos(self):
-        shared = {"home-ops", "dotfiles", "handbook", "miroir", "sento", "skills", "dawarich-regression"}
+        # Public repos only (#92): a fresh machine has no credentials yet.
+        shared = {"home-ops", "dotfiles", "handbook", "miroir", "sento", "skills"}
         for machine in SETS:
             with self.subTest(machine=machine):
                 self.select(machine)
@@ -1352,7 +1366,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 clones = {line.rsplit("/", 1)[1]: line for line in out.splitlines()
                           if line.startswith("git clone")}
                 self.assertEqual(shared, set(clones))
-                for name in shared - {"dawarich-regression"}:
+                for name in shared:
                     self.assertEqual("--branch" in clones[name], machine == "agent-pod", name)
 
     def test_code_server_terminal_and_shell(self):
