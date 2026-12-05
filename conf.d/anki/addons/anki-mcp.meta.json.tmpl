@@ -1,0 +1,1 @@
+{"update_enabled": false{% if vars.ankimcp_api_key %}, "config": {"http_host": "0.0.0.0", "http_api_key": {{ vars.ankimcp_api_key | json_encode }}, "http_allowed_hosts": ["neko-ankimcp.default.svc.cluster.local:*"]}{% endif %}}

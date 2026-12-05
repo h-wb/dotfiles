@@ -11,20 +11,27 @@ bin_path = "."                    # else mise shims the tarball's bundled python
 linux-x64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-x86_64.tar.zst" }
 linux-arm64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-aarch64.tar.zst" }
 
-# The add-on (AnkiWeb id 2055492159); anki:addon links it into Anki.
+# The add-on (AnkiWeb id 2055492159), linked into Anki below.
 [tools."http:anki-connect"]
 os = "linux"
 version = "25.9.6.0"
 strip_components = 1
 url = "https://git.sr.ht/~foosoft/anki-connect/archive/25.9.6.0.tar.gz"
 
-# The MCP server add-on (AnkiWeb id 124672614), Python deps vendored. Beta:
+# The MCP server add-on (AnkiWeb id 124672614), Python deps vendored, linked
+# into Anki below by its version folder: bump that path with the version. Beta:
 # read the release notes before a bump, tools get renamed.
 [tools."http:anki-mcp-server"]
 os = "linux"
 version = "0.40.0"
 format = "zip"                    # a .ankiaddon is a zip; mise keeps it packed otherwise
 url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.0/anki_mcp_server.ankiaddon"
+
+# The add-ons' keys, from fnox at apply time (fnox.toml). A pod start without a
+# session renders no dotfile, so an empty key never replaces a good meta.json.
+[vars]
+ankiconnect_api_key = "{{ get_env(name='ANKICONNECT_API_KEY', default='') }}"
+ankimcp_api_key = "{{ get_env(name='ANKIMCP_API_KEY', default='') }}"
 
 # A shim applies [env], so supervisord and the menu entry run the shim itself.
 # The Chromium sandbox needs a user namespace, which this pod blocks; LANG is
@@ -40,7 +47,7 @@ QTWEBENGINE_DISABLE_SANDBOX = "1"
 "apt:libxcb-keysyms1" = "latest"
 "apt:libxcb-render-util0" = "latest"
 
-# No systemd here: the image's supervisord keeps Anki up (anki:start loads this),
+# No systemd here: the image's supervisord keeps Anki up (the final hook loads this),
 # its output in /var/log/neko/anki.log. /etc is image state: after a roll this
 # file, and so Anki, only exist once the bootstrap has installed the packages
 # and tools above, so nothing waits for them.
@@ -62,35 +69,40 @@ stdout_logfile_backups=2
 redirect_stderr=true
 '''
 
+# The dotfiles step fails on a missing source and runs before tools install:
+# install the add-ons first, so a fresh volume has them to link. Then, once: the old anki:addon task wrote each meta.json,
+# keys included, into mise's install folder. Drop that line once every desktop
+# pod has applied this.
+[bootstrap.hooks.pre-dotfiles]
+description = "Install Anki's add-ons before they are linked"
+run = '''
+e={{ mise_env | join(sep=",") | quote }}
+mise -E "$e" install http:anki-connect http:anki-mcp-server
+rm -f "$(mise -E "$e" where http:anki-connect)/plugin/meta.json" "$(mise -E "$e" where http:anki-mcp-server)/meta.json"
+'''
+
+# Each add-on is a real folder in Anki's: links to the files of the installed
+# version (`latest`, so a bump moves them) and its own meta.json, never in mise's
+# install folder. update_enabled false: Anki's updater would delete the links.
+# 0.0.0.0 only with a key; AnkiMCP's Host check allows the name ToolHive dials
+# (home-ops: default/neko-ankimcp). The paths are mise's default data dir, as on
+# neko. AnkiMCP's is its version folder: a symlink-each source that is itself a
+# symlink (`latest`) is linked whole, so its meta.json would land in mise's
+# install folder again. AnkiConnect's `latest/plugin` is a real folder.
 [dotfiles]
 # Replaced by the shim. Drop once every desktop pod has applied this.
 "~/.local/bin/anki-session" = { mode = "absent" }
 "~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
+"~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
+"~/.local/share/Anki2/addons21/2055492159/meta.json" = { source = "addons/anki-connect.meta.json.tmpl", mode = "template", permissions = "0600" }
+"~/.local/share/Anki2/addons21/124672614" = { source = "~/.local/share/mise/installs/http-anki-mcp-server/0.40.0", mode = "symlink-each", exclude = ["meta.json"] }
+"~/.local/share/Anki2/addons21/124672614/meta.json" = { source = "addons/anki-mcp.meta.json.tmpl", mode = "template", permissions = "0600" }
 
-# The last step of `mise bootstrap`, after neko's `bootstrap` task. A hook, not
-# a step of that task: `mise bootstrap unapply anki` compares the config with and
-# without this env, and neko must not name a task only anki defines. `-E`: the
-# hook's own mise does not inherit the run's environment.
+# Starts Anki on a rolled pod, once the add-ons are linked; a no-op when
+# anki.conf is unchanged.
 [bootstrap.hooks.final]
-description = "Set up Anki (anki:setup)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run anki:setup'
-
-[tasks."anki:setup"]
-description = "Link AnkiConnect and AnkiMCP into Anki, write their config, start Anki under supervisord"
-run = [{ task = "anki:addon" }, { task = "anki:start" }]
-
-[tasks."anki:addon"]
-description = "Link the AnkiConnect and AnkiMCP add-ons and write their config"
-hide = true
-skip_if = '! mise where http:anki-connect >/dev/null 2>&1'
-run = "sh tasks/addon.sh"
-
-# Starts Anki on a rolled pod; a no-op when anki.conf is unchanged.
-[tasks."anki:start"]
 description = "Load anki.conf into supervisord"
-hide = true
-skip_if = "[ ! -f /etc/neko/supervisord/anki.conf ]"
-run = "sudo supervisorctl -c /etc/neko/supervisord.conf update anki"
+run = '[ -f /etc/neko/supervisord/anki.conf ] || exit 0; sudo supervisorctl -c /etc/neko/supervisord.conf update anki'
 
 [doctor.checks.anki-connect]
 description = "Anki is running and AnkiConnect answers"
