@@ -31,15 +31,9 @@ url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ version }}/
 
 # Runtime-only: xset has no config to merge into, and a second merge on one
 # section would override the module's.
-[tasks."kde-desktop-pod:settings"]
-description = "The pod's runtime-only desktop bits (xset, one mime key)"
-hide = true
-run = [
-  'command -v xset >/dev/null 2>&1 && xset s off || echo "[warn] could not disable X blanking"',
-  'command -v kwriteconfig6 >/dev/null 2>&1 && kwriteconfig6 --file mimeapps.list --group "Default Applications" --key text/plain code.desktop || true',
-]
-
-# Why `-E` and `--skip-tools`: docs/mise.md.
 [bootstrap.hooks.final]
-description = "Apply the pod's runtime desktop bits (kde-desktop-pod:settings)"
-run = 'mise -E {{ mise_env | join(sep=",") | quote }} run --skip-tools kde-desktop-pod:settings'
+description = "Apply the pod's runtime-only desktop bits (xset, one mime key)"
+run = '''
+command -v xset >/dev/null 2>&1 && xset s off || echo "[warn] could not disable X blanking"
+command -v kwriteconfig6 >/dev/null 2>&1 && kwriteconfig6 --file mimeapps.list --group "Default Applications" --key text/plain code.desktop || true
+'''
