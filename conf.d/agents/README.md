@@ -91,7 +91,7 @@ The skills live in [h-wb/skills](https://github.com/h-wb/skills). Mise 2026.12.3
 | Every machine and pod | `handbook`, `board`, `tool-gateway` | `mise.agents.toml`, `mise.agents.lock` |
 | Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.agents-agent-pod.toml`, `mise.agents-agent-pod.lock` |
 
-The tools phase of bootstrap fetches the locked skills. The AI module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The migration also removes links pointing into the old checkout's `vendor/skills` path. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
+The tools phase of bootstrap fetches the locked skills. The module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The hook first removes links into the old `vendor/skills` catalogue, whatever folder they went through: they are not mise's, so it would skip them and leave them dangling. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
 
 Update the pins with `mise -E agent-pod skills upgrade` and review the two lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E agent-pod lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
 

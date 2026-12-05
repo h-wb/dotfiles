@@ -31,4 +31,4 @@ CLAUDE_CONFIG_DIR = "{{ env.HOME }}/.claude"
 
 [bootstrap.hooks.post-tools]
 description = "Link the declared skills into the agent folders"
-run = 'sh {{ config_root | quote }}/tasks/sync-skills.sh {{ mise_bin | quote }} {{ vars.repo | quote }} {{ mise_env | join(sep=",") | quote }}'
+run = 'sh {{ config_root | quote }}/tasks/sync-skills.sh {{ mise_bin | quote }} {{ mise_env | join(sep=",") | quote }}'
