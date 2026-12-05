@@ -13,6 +13,7 @@ case "$result" in
 ok) ;;
 degraded) echo "the last pod start ran in mode $mode: no Proton Pass session"; exit 1 ;;
 stale) echo "the last pod start applied $commit, not the pinned commit (the fetch failed)"; exit 1 ;;
+running) echo "the last apply never finished (stopped, timed out or out of memory)"; exit 1 ;;
 *) echo "the last apply failed (mode $mode)"; exit 1 ;;
 esac
 case "$mode" in

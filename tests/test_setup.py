@@ -135,7 +135,7 @@ printf '%s\n' "$*${MISE_ENV:+ MISE_ENV=$MISE_ENV}" >> "$HOME/mise.calls"
 case "$1" in
 --version) echo "${TEST_VERSION:-2026.11.1}" ;;
 self-update) exit "${TEST_UPDATE_EXIT:-0}" ;;
-bootstrap) exit "${TEST_BOOTSTRAP_EXIT:-0}" ;;
+bootstrap) [ -z "${TEST_BOOTSTRAP_KILL:-}" ] || kill -KILL "$PPID"; exit "${TEST_BOOTSTRAP_EXIT:-0}" ;;
 config)
   case "${MISE_ENV:-$(cat "$HOME/.dotfiles/miserc.local.toml" 2>/dev/null)}" in
   *agent-pod*) echo "$HOME/.dotfiles/config.agent-pod.toml" ;;
@@ -1264,6 +1264,10 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
             _, status, _ = self.apply("--unattended", TEST_BOOTSTRAP_EXIT="3")
             self.assertEqual(status, ["error", "protect"])
 
+        with self.subTest("the apply is stopped (a timeout, OOM)"):
+            _, status, _ = self.apply("--unattended", TEST_BOOTSTRAP_KILL="1")
+            self.assertEqual(status, ["running", "protect"])
+
     def test_apply_for_a_person(self):
         self.fake_mise()
         self.fake("pass-cli", "exit 0")
@@ -1375,6 +1379,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                                    ("ok protect 2026-11-16 abc", "fail"),
                                    ("degraded protect 2026-11-16 abc", "fail"),
                                    ("stale secrets 2026-11-16 abc", "fail"),
+                                   ("running secrets 2026-11-16 abc", "fail"),
                                    ("error secrets 2026-11-16 abc", "fail")):
                     with self.subTest(status=line):
                         (state / "dotfiles.status").write_text(line + "\n")

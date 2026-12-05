@@ -34,6 +34,8 @@ else
 	MODE=protect
 fi
 echo "[info] mode: ${MODE}"
+# Overwritten on every exit below: if it stays, the apply was stopped.
+status running
 
 if [ -n "$dry" ]; then set -- --dry-run; else set -- --yes; fi
 [ -z "$unattended" ] || set -- "$@" --skip-dirty --locked
