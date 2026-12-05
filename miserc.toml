@@ -23,6 +23,7 @@ mac = [
   "miroir-collector",
   "zen",
   "vscode",
+  "vscode-macos",
   "obsidian",
   "anki",
   "pc-access",

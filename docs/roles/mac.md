@@ -22,6 +22,7 @@ Role `mac` is `config.mac.toml`, this Mac's own apps and login items, plus the m
 | `k8s-dns` | the cluster's zone through `/etc/resolver` |
 | `miroir-collector` | the [device collector](https://github.com/h-wb/handbook/blob/main/Systems/Device%20collector.md), hourly |
 | `pc-access` | `ssh pc` and `pc-apply` ([pc](pc.md#ssh-access)) |
+| `vscode-macos` | VS Code's terminal runs fish: a merge edit on its user `settings.json`, which keeps every other key and comment |
 
 ## Work
 
