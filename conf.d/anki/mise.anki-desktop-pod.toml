@@ -58,11 +58,16 @@ redirect_stderr=true
 # its version folder, not `latest`: a symlink source is linked whole. Bump it with
 # the version.
 [dotfiles]
-"~/.local/share/applications/anki.desktop" = { source = "anki.desktop.tmpl", mode = "template" }
 "~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
-"~/.local/share/Anki2/addons21/2055492159/meta.json" = { source = "addons/anki-connect.meta.json.tmpl", mode = "template", permissions = "0600" }
 "~/.local/share/Anki2/addons21/124672614" = { source = "~/.local/share/mise/installs/http-anki-mcp-server/0.40.0", mode = "symlink-each", exclude = ["meta.json"] }
-"~/.local/share/Anki2/addons21/124672614/meta.json" = { source = "addons/anki-mcp.meta.json.tmpl", mode = "template", permissions = "0600" }
+
+[dotfile_groups.anki]
+root = "anki/home"
+
+[dotfile_groups.anki.entries]
+"~/.local/share/applications/anki.desktop" = { mode = "template" }
+"~/.local/share/Anki2/addons21/2055492159/meta.json" = { mode = "template", permissions = "0600" }
+"~/.local/share/Anki2/addons21/124672614/meta.json" = { mode = "template", permissions = "0600" }
 
 [bootstrap.hooks.final]
 description = "Load anki.conf into supervisord"
