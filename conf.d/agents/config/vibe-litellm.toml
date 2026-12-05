@@ -1,6 +1,8 @@
 {#- providers and models are arrays, which the merge replaces whole: the model
-    gateway is Vibe's only provider on a pod. -#}
+    gateway is Vibe's only provider on a pod. Vibe still offers its built-in
+    Mistral models, which need MISTRAL_API_KEY, unless enable_builtin_models is off. -#}
 active_model = "mistral-large-4"
+enable_builtin_models = false
 
 [[providers]]
 name = "litellm"

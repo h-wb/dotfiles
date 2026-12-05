@@ -599,6 +599,7 @@ echo 'collector ran'
             "api_key_env_var": "LITELLM_API_KEY", "backend": "generic"}])
         self.assertEqual({m["provider"] for m in vibe["models"]}, {"litellm"})
         self.assertIn(vibe["active_model"], {m["alias"] for m in vibe["models"]})
+        self.assertIs(vibe["enable_builtin_models"], False)
         self.apply_ai(LITELLM_BASE_URL="http://gw.test")
         self.assertEqual(self.vibe()["providers"][0]["api_base"], "http://gw.test/v1")
 
@@ -702,6 +703,7 @@ esac
         # its server array is ours, whole.
         self.assertEqual(self.vibe()["active_model"], "devstral")
         self.assertNotIn("providers", self.vibe())  # the gateway provider is the pods' only
+        self.assertNotIn("enable_builtin_models", self.vibe())
         servers = self.vibe_servers()
         self.assertEqual(set(servers), {"toolhive", "memini"})
         self.assertEqual(servers["memini"]["url"], "https://memini-private.example.test/mcp")
