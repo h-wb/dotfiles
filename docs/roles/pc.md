@@ -42,11 +42,9 @@ Nothing about SSH goes in `config.local.toml`.
 
 ## Wake-on-LAN
 
-Home Assistant wakes the PC: its Wake on LAN integration (added in its UI, with the wired card's MAC address) is a button that sends the magic packet on the home network. The phone, the Mac away from home and agents on the gateway all press the same button. The packet is a broadcast, so it does not cross WireGuard or leave the cluster: code-server and a Mac on the VPN can't send it themselves.
+Home Assistant's Wake on LAN integration wakes the PC: a button, added in its UI with the wired card's MAC address (`nmcli -g GENERAL.HWADDR device show <card>`), which never goes in a repo. The packet is a broadcast on the home network, so the Mac on WireGuard and code-server press that button rather than send it.
 
-- **PC**: the `wake-on-lan` module writes `/etc/NetworkManager/conf.d/50-wake-on-lan.conf`, `ethernet.wake-on-lan=magic`, the default for every wired profile left at `default`. NetworkManager arms the card when it brings the link up, so the first apply takes effect at the next boot. `mise doctor` checks that each connected wired card reports `Wake-on: g`.
-- **BIOS**, once by hand: allow waking from PCI-E (or PME), and turn ErP or deep sleep off, which cuts the card's power when the PC is off.
-- **MAC address**: only in Home Assistant, never committed. `nmcli -g GENERAL.DEVICE,GENERAL.HWADDR device show` prints it (drop the backslashes).
+The PC has two settings to make it listen: in the BIOS, waking from PCI-E on and ErP off (once, by hand); in Linux, the `wake-on-lan` module's NetworkManager drop-in, so the card is still armed when the PC shuts down. It takes effect from the next boot, and `mise doctor` checks it.
 
 ## KDE
 
