@@ -1,3 +1,5 @@
+# Module `gaming`: the gaming setup — Steam Big Picture on the projector.
+
 [tools]
 "github:rommapp/ludo" = { version = "1.0.0-beta.9", bin = "ludo", os = "linux" }
 
