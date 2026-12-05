@@ -31,7 +31,7 @@ desktop-pod = [
 ]
 pc = [
   "pc", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "fish",
-  "kde", "xremap", "gaming", "projector", "sshd", "zen", "ghostty",
+  "kde", "xremap", "gaming", "sshd", "zen", "ghostty",
 ]
 agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
 editor-pod = [
