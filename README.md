@@ -33,7 +33,7 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 | `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, plus `person`, `pod`, `fish`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `person` with `person-pc`, `fish`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
 | `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `agents-agent-pod`, `bash`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
-| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person`, `pod`, `fish`, `code-server-editor`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
+| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person`, `pod`, `fish`, `code-server`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
 
 The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A module several roles take holds what they share, not a copy in each:
 
@@ -62,7 +62,7 @@ conf.d/<module>/         a module: mise.<module>.toml, its files under home/ (a 
   zen/ vscode/ obsidian/ anki/ ghostty/   apps, one module each on every role that runs them
   macos/ zsh/ wireguard/ k8s-dns/ miroir-collector/
   kde/ xremap/ gaming/ sshd/ wake-on-lan/
-  bash/ paseo-overlay/ code-server-editor/
+  bash/ paseo-overlay/ code-server/
 docs/roles/              one page per role
 fnox.toml                Proton Pass references for provisioning (no values); the agents' own are in conf.d/agents/
 scripts/                 the apply task's body, the Proton Pass preflight, land

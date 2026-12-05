@@ -25,5 +25,5 @@ pc = [
 agent-pod = ["agent-pod", "git", "ssh", "proton-pass", "agents", "agents-agent-pod", "bash"]
 editor-pod = [
   "editor-pod", "git", "ssh", "proton-pass", "agents", "agents-person", "person", "pod", "fish",
-  "code-server-editor", "pc-access",
+  "code-server", "pc-access",
 ]
