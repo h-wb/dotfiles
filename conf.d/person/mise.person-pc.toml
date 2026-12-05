@@ -13,7 +13,4 @@ run = [
 # upgrade. cachy-update asks before each step, so run it in a terminal.
 [tasks.upgrade]
 description = "Update the whole system (cachy-update), then sync the dotfiles"
-run = [
-  "cachy-update",
-  { task = "sync" },
-]
+run = ["cachy-update", { task = "sync" }]

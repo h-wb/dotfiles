@@ -28,7 +28,12 @@ artifact = "NX2Apple.app"
 os = "macos/arm64"
 
 [bootstrap.settings.macos.login_items]
-apps = ["/Applications/Nextcloud.app", "/Applications/ProtonVPN.app", "/Applications/ScreenMemory.app", "/Applications/LM Studio.app"]
+apps = [
+  "/Applications/Nextcloud.app",
+  "/Applications/ProtonVPN.app",
+  "/Applications/ScreenMemory.app",
+  "/Applications/LM Studio.app",
+]
 
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/fish"

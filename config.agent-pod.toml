@@ -16,7 +16,7 @@ git_safe_directory = "{{ env.HOME }}/.dotfiles"
 LANG = "C.UTF-8"
 PROTON_PASS_SESSION_DIR = "{{ env.HOME }}/.local/state/pass-cli/{{ vars.pass_session }}"
 PROTON_PASS_AGENT_REASON = "{{ vars.pass_session }} fnox"
-PROTON_PASS_KEY_PROVIDER = "fs"  # seccomp blocks the kernel keyring
+PROTON_PASS_KEY_PROVIDER = "fs"                                                          # seccomp blocks the kernel keyring
 
 [tools]
 "npm:chrome-devtools-mcp" = "latest"
@@ -31,9 +31,7 @@ PROTON_PASS_KEY_PROVIDER = "fs"  # seccomp blocks the kernel keyring
 "~/Repositories/skills" = { url = "https://github.com/h-wb/skills.git", ref = "main" }
 
 [tasks.bootstrap]
-run = [
-  { task = "agent-pod:pass-login" },
-]
+run = [{ task = "agent-pod:pass-login" }]
 
 [tasks."agent-pod:pass-login"]
 extends = "proton-login"

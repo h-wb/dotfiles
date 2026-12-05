@@ -2,7 +2,7 @@
 os = "linux"
 version = "26.09.3"
 strip_components = 1
-bin_path = "."  # else mise shims the tarball's bundled python instead of `anki`
+bin_path = "."       # else mise shims the tarball's bundled python instead of `anki`
 [tools."http:anki".platforms]
 linux-x64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-x86_64.tar.zst" }
 linux-arm64 = { url = "https://github.com/ankitects/anki/releases/download/26.09.3/anki-26.09.3-linux-aarch64.tar.zst" }
@@ -16,7 +16,7 @@ url = "https://git.sr.ht/~foosoft/anki-connect/archive/25.9.6.0.tar.gz"
 [tools."http:anki-mcp-server"]
 os = "linux"
 version = "0.40.0"
-format = "zip"  # a .ankiaddon is a zip
+format = "zip"                                                                                               # a .ankiaddon is a zip
 url = "https://github.com/ankimcp/anki-mcp-server-addon/releases/download/v0.40.0/anki_mcp_server.ankiaddon"
 
 [vars]
@@ -58,8 +58,12 @@ redirect_stderr=true
 # its version folder, not `latest`: a symlink source is linked whole. Bump it with
 # the version.
 [dotfiles]
-"~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = ["meta.json"] }
-"~/.local/share/Anki2/addons21/124672614" = { source = "~/.local/share/mise/installs/http-anki-mcp-server/0.40.0", mode = "symlink-each", exclude = ["meta.json"] }
+"~/.local/share/Anki2/addons21/2055492159" = { source = "~/.local/share/mise/installs/http-anki-connect/latest/plugin", mode = "symlink-each", exclude = [
+  "meta.json",
+] }
+"~/.local/share/Anki2/addons21/124672614" = { source = "~/.local/share/mise/installs/http-anki-mcp-server/0.40.0", mode = "symlink-each", exclude = [
+  "meta.json",
+] }
 
 [dotfile_groups.anki]
 root = "anki/home"
