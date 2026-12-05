@@ -4,5 +4,8 @@
 [bootstrap.packages]
 "apt:libdbus-glib-1-2" = "latest"  # Gecko
 
-[dotfiles]
-"~/.local/share/applications/zen.desktop" = { source = "zen.desktop.tmpl", mode = "template" }
+[dotfile_groups.zen]
+root = "zen/home"
+
+[dotfile_groups.zen.entries]
+"~/.local/share/applications/zen.desktop" = { mode = "template" }

@@ -13,5 +13,8 @@ linux-arm64 = { url = "https://update.code.visualstudio.com/1.136.1/linux-arm64/
 [bootstrap.packages]
 "apt:libsecret-1-0" = "latest"  # the keyring
 
-[dotfiles]
-"~/.local/share/applications/code.desktop" = { source = "code.desktop.tmpl", mode = "template" }
+[dotfile_groups.vscode]
+root = "vscode/home"
+
+[dotfile_groups.vscode.entries]
+"~/.local/share/applications/code.desktop" = { mode = "template" }

@@ -6,5 +6,8 @@ strip_components = 1
 linux-x64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7.tar.gz" }
 linux-arm64 = { url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian-1.13.7-arm64.tar.gz" }
 
-[dotfiles]
-"~/.local/share/applications/obsidian.desktop" = { source = "obsidian.desktop.tmpl", mode = "template" }
+[dotfile_groups.obsidian]
+root = "obsidian/home"
+
+[dotfile_groups.obsidian.entries]
+"~/.local/share/applications/obsidian.desktop" = { mode = "template" }
