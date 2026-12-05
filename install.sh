@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Mac and CachyOS: DOTFILES_ENV=mac|cachyos (a work Mac: mac,work), needed the first time.
+# The Mac and CachyOS: DOTFILES_ENV=mac|pc (a work Mac: mac,work), needed the first time.
 set -eu
 
 DOTFILES_DIR="${HOME}/.dotfiles" # fixed: config.toml links ~/.config/mise here
