@@ -436,7 +436,7 @@ esac
             "secrets": {
                 f"MIROIR_TOKEN_{name.upper()}": {
                     "provider": "protonpass", "value": f"pass://Machines/miroir-collector/{name}",
-                } for name in ("screen_macbook", "messages", "browser_macbook")
+                } for name in ("screen_macbook", "browser_macbook")
             },
         })
         agent = config["bootstrap"]["macos"]["launchd"]["agents"]["miroir-collector"]
@@ -454,7 +454,6 @@ test "$#" = 11 && test "$1 $2 $3 $4 $5" = '--if-missing error --non-interactive 
   test "$7" = -- && test "$8" = miroir-collector || exit 90
 [ "$MISSING" != yes ] || exit 44
 export MIROIR_TOKEN_SCREEN_MACBOOK=synthetic-secret-screen
-export MIROIR_TOKEN_MESSAGES=synthetic-secret-messages
 export MIROIR_TOKEN_BROWSER_MACBOOK=synthetic-secret-browser
 shift 7
 exec "$@"
@@ -463,7 +462,6 @@ exec "$@"
 test "$#" = 3 && test "$1 $2" = 'run --config' &&
   test "$3" = "$HOME/.config/miroir-collector/config.json" || exit 91
 test "$MIROIR_TOKEN_SCREEN_MACBOOK" = synthetic-secret-screen || exit 92
-test "$MIROIR_TOKEN_MESSAGES" = synthetic-secret-messages || exit 93
 test "$MIROIR_TOKEN_BROWSER_MACBOOK" = synthetic-secret-browser || exit 94
 echo 'collector ran'
 ''')
