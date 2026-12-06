@@ -64,7 +64,7 @@ sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # after the addr
 
 ## The collector
 
-mise installs `miroir-collector` from a Miroir release tag (`collector-vX.Y.Z`) and renders its JSON config at bootstrap, with the server's address built from `SECRET_DOMAIN` as a bootstrap secret. The LaunchAgent runs `mise run --quiet miroir:collect` every hour; that task runs the collector under the folder's own `fnox.toml`, which injects each source's delivery token at run time. A token missing from Proton Pass fails the whole run, so add it before the source. The Mac's default Proton Pass session must be live: the agent never prompts. The program itself: [collector/README.md](https://github.com/h-wb/miroir/blob/main/collector/README.md).
+mise installs `miroir-collector` from a Miroir release tag (`collector-vX.Y.Z`) and renders its JSON config at bootstrap, with the server's address built from `SECRET_DOMAIN` as a bootstrap secret. The LaunchAgent runs `mise run --quiet miroir:collect` every hour; that task runs the collector under the folder's own `fnox.toml`, which injects each source's delivery token at run time. A token missing from Proton Pass fails the whole run, so add it before the source. The Mac's default Proton Pass session must be live: the agent never prompts. Messages is not among its sources: the edge Mac, always on and signed in for BlueBubbles, collects it (home-ops `hosts/edge-mac`). The program itself: [collector/README.md](https://github.com/h-wb/miroir/blob/main/collector/README.md).
 
 ## Permissions to grant by hand
 

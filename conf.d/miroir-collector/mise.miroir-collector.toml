@@ -26,15 +26,6 @@ content = '''
       }
     },
     {
-      "id": "messages",
-      "source": "apple_messages",
-      "receive_url": {{ ('https://miroir.' ~ secret(name="miroir_collector_zone") ~ '/api/connections/messages/receive') | json_encode }},
-      "token_env": "MIROIR_TOKEN_MESSAGES",
-      "options": {
-        "media": true
-      }
-    },
-    {
       "id": "browser_macbook",
       "source": "zen_history",
       "receive_url": {{ ('https://miroir.' ~ secret(name="miroir_collector_zone") ~ '/api/connections/browser_macbook/receive') | json_encode }},
