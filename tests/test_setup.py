@@ -1370,7 +1370,7 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
         for path in paths:
             target = self.home / path
             self.assertTrue(target.is_symlink())
-            self.assertEqual(target.resolve(), self.repo / "conf.d/gaming/home" / path)
+            self.assertEqual(target.resolve(), (self.repo / "conf.d/gaming/home" / path).resolve())
         self.assertIn("Environment=gamescope_composite_force=true", (self.home / paths[0]).read_text())
         script = (self.home / paths[1]).read_text()
         self.assertIn('gamescope.hook("OnPostPaint"', script)
