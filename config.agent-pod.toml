@@ -40,11 +40,11 @@ description = "Authenticate this pod's scoped Proton Pass session"
 hide = true
 env.PROTON_PASS_LOGIN_SESSION = "{{ vars.pass_session }}"
 
+[tasks."agent-pod:prune"]
+description = "Remove the tool versions and uv cache entries nothing uses"
+hide = true
+run = ["mise prune --yes", "uv cache prune"]
+
 [bootstrap.hooks.final]
-description = "Remove tool versions no tracked config uses and uv's dangling cache"
-run = '''
-set -eu
-mise={{ mise_bin | quote }}
-"$mise" prune --yes
-"$mise" x uv -- uv cache prune
-'''
+description = "Prune unused tools and caches"
+run = "{{ mise_bin | quote }} -E {{ mise_env | join(sep=',') | quote }} run --skip-tools agent-pod:prune"
