@@ -125,7 +125,7 @@ mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
 - `http:` tools are pinned by hand: their URLs read `{{ version }}`, so bump the version, then lock.
 - `latest` tools move on `mise run bump`, where you commit: commit the lockfiles it changes. No machine moves them itself.
-- Every bootstrap that installs tools ends that phase with the hidden `prune` task (`config.toml`'s `post-tools` hook): `mise prune --yes`, then `uv cache prune`. Each move installs a new version beside the old ones, and unpruned they once filled a Paseo pod's 50Gi home, so its bootstrap could not extract the new ones. Versions a tracked config pins stay. A `final` hook would not do: `install.sh` and the editor and desktop pods run `--only final-hook` before any tool is installed.
+- Every bootstrap that installs tools ends that phase with the hidden `prune` task (`config.toml`'s `post-tools` hook): `mise prune --yes`, then `uv cache prune`. Each move installs a new version beside the old ones, and unpruned they once filled a Paseo pod's 50Gi home, so its bootstrap could not extract the new ones. Versions a tracked config pins stay. A full disk fails the tools phase before that hook, so a `pre-tools` hook runs `mise prune --yes` first; it needs only mise, while uv may not be installed yet. A `final` hook would not do: `install.sh` and the editor and desktop pods run `--only final-hook` before any tool is installed.
 
 ## Behaviour worth knowing
 
