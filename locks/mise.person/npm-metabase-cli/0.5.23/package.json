@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "@metabase/cli": "0.5.16"
+    "@metabase/cli": "0.5.23"
   }
 }
