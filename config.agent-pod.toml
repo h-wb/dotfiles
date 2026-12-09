@@ -39,7 +39,3 @@ extends = "proton-login"
 description = "Authenticate this pod's scoped Proton Pass session"
 hide = true
 env.PROTON_PASS_LOGIN_SESSION = "{{ vars.pass_session }}"
-
-[bootstrap.hooks.final]
-description = "Remove tool versions no tracked config uses"
-run = "{{ mise_bin | quote }} prune --yes"

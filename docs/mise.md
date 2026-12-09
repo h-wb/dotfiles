@@ -98,7 +98,7 @@ Every module is its own environment, so mise removes it alone. `mise bootstrap u
 
 1. Take the module out of its set in `miserc.toml`, and merge that.
 2. On the machine, with the folder still there: `fnox --if-missing error exec -- mise bootstrap unapply <module> --dry-run`, then without `--dry-run`. Name its combinations too (`unapply anki anki-desktop-pod`). unapply renders the whole config, so it needs the same secrets as an apply: without them it stops on the first secret-gated file (the resolver, for one).
-3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one module. Tools stay installed until `mise prune`.
+3. Clean up what unapply leaves, which its output lists (next paragraph). Packages: `mise bootstrap packages prune`, after a `--dry-run`, since it is not limited to one module. Tools stay installed until the next bootstrap's prune.
 4. Delete the folder and its lockfile in a later commit, once every machine that had the module has run step 2.
 
 unapply removes the module's `[dotfiles]` entries and edits, `[bootstrap.files]`, `[bootstrap.directories]`, user services and systemd user units. It keeps what the role or another module still declares, hand-edited targets (reported; `--force` removes them) and non-empty directories. It never touches packages, `[bootstrap.repos]` checkouts, Compose projects, macOS defaults, LaunchAgents, accounts, system services or the firewall. A module's LaunchAgent (`pass-cli-ssh-agent`, `miroir-collector`) stays loaded: unload it with `launchctl bootout` and delete its plist from `~/Library/LaunchAgents`, after checking with `--dry-run` on the Mac that unapply really left it.
@@ -125,6 +125,7 @@ mise writes one lockfile per config file, all in the repo: `mise.lock` (`config.
 - Doctor `lockfiles` is `mise install --locked --dry-run` for the active platform. A locked PyPI graph needs its Python installed even for that, so CI installs Python and uv first.
 - `http:` tools are pinned by hand: their URLs read `{{ version }}`, so bump the version, then lock.
 - `latest` tools move on `mise run bump`, where you commit: commit the lockfiles it changes. No machine moves them itself.
+- Every bootstrap that installs tools ends that phase with the hidden `prune` task (`config.toml`'s `post-tools` hook): `mise prune --yes`, then `uv cache prune`. Each move installs a new version beside the old ones, and unpruned they once filled a Paseo pod's 50Gi home, so its bootstrap could not extract the new ones. Versions a tracked config pins stay. A `final` hook would not do: `install.sh` and the editor and desktop pods run `--only final-hook` before any tool is installed.
 
 ## Behaviour worth knowing
 
