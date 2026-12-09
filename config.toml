@@ -50,6 +50,10 @@ description = "Remove the tool versions and uv cache entries nothing uses"
 hide = true
 run = ["mise prune --yes", "uv cache prune"]
 
+[bootstrap.hooks.pre-tools]
+description = "Make room for new versions: remove those no tracked config uses"
+run = "{{ mise_bin | quote }} prune --yes"
+
 [bootstrap.hooks.post-tools]
 description = "Prune unused tools and caches"
 run = "{{ mise_bin | quote }} -E {{ mise_env | join(sep=',') | quote }} run --skip-tools prune"

@@ -1453,6 +1453,8 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 self.select(machine)
                 tools = self.mise("bootstrap", "--dry-run", "--only", "tools").stdout
                 self.assertEqual(tools.count("run --skip-tools prune"), 1)
+                # A full disk fails the install, so room is made before it too.
+                self.assertLess(tools.index("prune --yes"), tools.index("run --skip-tools prune"))
                 final = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
                 self.assertNotIn("prune", final)
         self.assertEqual(self.mise("tasks", "info", "prune", "--json").stdout.count("uv cache prune"), 1)
