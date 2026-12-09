@@ -3,7 +3,7 @@
 lockfile_version = 3
 
 [[tools."github:xremap/xremap"]]
-version = "0.15.14"
+version = "0.15.20"
 backend = "github:xremap/xremap"
 specifiers = ["latest"]
 
@@ -11,6 +11,7 @@ specifiers = ["latest"]
 asset_pattern = "xremap-linux-x86_64-kde.zip"
 
 [tools."github:xremap/xremap"."platforms.linux-x64"]
-checksum = "sha256:dd430df3b188a3e110f12094706768d6bb3d2f4ae94d89ce700a173fa8476f08"
-url = "https://github.com/xremap/xremap/releases/download/v0.15.14/xremap-linux-x86_64-kde.zip"
-url_api = "https://api.github.com/repos/xremap/xremap/releases/assets/592603677"
+checksum = "sha256:ce799a13783d4a7a3c745da26e7e0a93fd726f6b9d553c60bcaf2cbe18b2be22"
+checksum_source = "mise-versions"
+url = "https://github.com/xremap/xremap/releases/download/v0.15.20/xremap-linux-x86_64-kde.zip"
+url_api = "https://api.github.com/repos/xremap/xremap/releases/assets/836447201"

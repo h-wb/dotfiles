@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@metabase/cli':
-        specifier: 0.5.16
-        version: 0.5.16
+        specifier: 0.5.23
+        version: 0.5.23
 
 packages:
 
@@ -24,8 +24,8 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@metabase/cli@0.5.16':
-    resolution: {integrity: sha512-R4Hi8v8wEnjSzN3c8hUlpPhqIVlOFSaWP+ofTGr+tToa7k1iNB0gPRK/tYUPuhRvM8EaFzawmkZdmm+wXtKhoA==}
+  '@metabase/cli@0.5.23':
+    resolution: {integrity: sha512-tD3oXofxTRj2KYDpip+SyApa63PjGPP6eEErz+SfQGDBMBlrC5j6S6ROf1sfLpIQBsxlQg0hhoO6WRNM98YOlA==}
     engines: {node: '>=20.6'}
     hasBin: true
 
@@ -195,7 +195,7 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@metabase/cli@0.5.16':
+  '@metabase/cli@0.5.23':
     dependencies:
       '@clack/prompts': 0.8.2
       '@napi-rs/keyring': 1.3.0
