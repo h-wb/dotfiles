@@ -650,8 +650,9 @@ esac
 
         # The post-tools hook as mise renders it, run with the fake for mise_bin.
         self.select("agent-pod")
-        hook = self.mise("bootstrap", "--dry-run", "--only", "tools").stdout.strip()
-        self.assertTrue(hook.startswith("sh "), hook)
+        out = self.mise("bootstrap", "--dry-run", "--only", "tools").stdout
+        hook = next(h for h in out.split("\nsh ") if "skills sync" in h).strip()
+        hook = hook if hook.startswith("sh ") else "sh " + hook
         self.assertEqual(hook.count(f"'{MISE}'"), 1)
         command = ("sh", "-c", hook.replace(f"'{MISE}'", f"'{self.bin / 'skill-mise'}'"))
         failed = self.run_cmd(*command, ok=False, env={**self.env, "SKILL_MISSING": "1"})
@@ -1443,6 +1444,18 @@ printf '%s\\n' 'cp "$HOME/fake-mise" "$HOME/.local/bin/mise"' > "$2"
                 self.assertEqual(shared, set(clones))
                 for name in shared:
                     self.assertEqual("--branch" in clones[name], machine == "agent-pod", name)
+
+    def test_every_machine_prunes_once_its_tools_are_in(self):
+        # Each bootstrap installs new versions beside the old; unpruned, they filled a pod's home.
+        # Not a final hook: --only final-hook runs before any tool is installed.
+        for machine in SETS:
+            with self.subTest(machine=machine):
+                self.select(machine)
+                tools = self.mise("bootstrap", "--dry-run", "--only", "tools").stdout
+                self.assertEqual(tools.count("run --skip-tools prune"), 1)
+                final = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
+                self.assertNotIn("prune", final)
+        self.assertEqual(self.mise("tasks", "info", "prune", "--json").stdout.count("uv cache prune"), 1)
 
     def test_code_server_terminal_and_shell(self):
         self.select("editor-pod")

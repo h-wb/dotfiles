@@ -45,6 +45,15 @@ python = "3.14"
 "github:shoenot/diskard" = "latest"
 usage = "latest"
 
+[tasks.prune]
+description = "Remove the tool versions and uv cache entries nothing uses"
+hide = true
+run = ["mise prune --yes", "uv cache prune"]
+
+[bootstrap.hooks.post-tools]
+description = "Prune unused tools and caches"
+run = "{{ mise_bin | quote }} -E {{ mise_env | join(sep=',') | quote }} run --skip-tools prune"
+
 [shell_alias]
 repo = "cd {{ env.HOME }}/Repositories"
 g = "git"
