@@ -6,14 +6,14 @@ lockfile_version = 6
 source = "github:h-wb/skills"
 path = "skills/orchestrate"
 ref = "main"
-commit = "6cb85cee6275654372884564a19eb3d578cb9f75"
+commit = "f7ef7a65f3e47666bd61d011373e3b9392107fd4"
 checksum = "blake3:ce7fa0577c3458d770413a1404d7b9628e6943ba14d8b1cb07bed94c0cb22d7a"
 
 [[skills.paseo-workspace-hygiene]]
 source = "github:h-wb/skills"
 path = "skills/paseo-workspace-hygiene"
 ref = "main"
-commit = "6cb85cee6275654372884564a19eb3d578cb9f75"
+commit = "f7ef7a65f3e47666bd61d011373e3b9392107fd4"
 checksum = "blake3:da8a88976b7403d7bb52ac7e9b824119ad7b9904f01bcfc2654266c0cf62ff84"
 
 [tools]

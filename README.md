@@ -90,7 +90,7 @@ mise run diff           # preview what apply would change (dotfile templates are
 mise run apply          # provision everything, with secrets
 mise run sync           # take the latest master: fast-forward ~/.dotfiles, then apply it locked
 mise run upgrade        # upgrade the system's packages, then sync
-mise run bump           # where you commit: move the locked tools to their newest versions
+mise run bump           # move the locked tools to their newest versions by hand (the bump workflow does it weekly)
 mise doctor project     # wiring, config keys, locked-install preview, tasks, file modes
 ```
 

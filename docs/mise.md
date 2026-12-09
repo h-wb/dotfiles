@@ -90,7 +90,7 @@ On every machine `~/.dotfiles` runs `master` and applies locked; it is a deploy 
 
 `mise run upgrade` upgrades the system's packages first, then syncs: `mise bootstrap packages upgrade` everywhere but the PC, where `person-pc` makes it `cachy-update`, a full Arch system update.
 
-Tool versions change on `master`, not on a machine: `mise run bump`, where you commit, runs one `mise lock --global --bump` with every set loaded. Each lockfile keeps its own platforms, and releases younger than `minimum_release_age` stay held back. Commit the lockfiles and `locks/` sidecars; each machine installs those versions at its next locked apply.
+Tool versions change on `master`, not on a machine. The `bump` workflow (`.github/workflows/bump.yml`) runs one `mise lock --global --bump` with every set loaded, every Monday, on demand, and when h-wb/skills changes `main`, and keeps one pull request, `bot/bump-locks`, up to date; merge it and each machine installs those versions at its next locked apply. Each lockfile keeps its own platforms, and releases younger than `minimum_release_age` stay held back, except our own skills (`minimum_release_age_excludes`). `mise run bump` runs the same command by hand; it writes into mise's config directory, which is `~/.dotfiles` on a person machine, so commit from there and put the checkout back on `master` afterwards.
 
 ## Remove a module
 
