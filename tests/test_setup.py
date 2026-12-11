@@ -316,6 +316,17 @@ esac
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("dependency sidecar", result.stderr)
 
+    @unittest.skipUnless(sys.platform == "darwin", "Switch is a macOS cask")
+    def test_switch_ruby_is_configured_and_locked(self):
+        # Switch's tap publishes only Ruby source. The packages phase must
+        # be able to resolve Ruby before any of the configured tools exist.
+        for role in ("mac", "work"):
+            with self.subTest(role=role):
+                self.select(role)
+                versions = json.loads(self.mise("ls", "--current", "--json", "ruby").stdout)
+                self.assertTrue(versions)
+                self.mise("install", "--locked", "--dry-run", "ruby")
+
     def doctor(self):
         result = self.mise("doctor", "project", "--json", ok=False)
         report = json.loads(result.stdout)
