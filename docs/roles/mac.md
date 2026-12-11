@@ -32,7 +32,7 @@ A work Mac is its own role (`DOTFILES_ENV=work install.sh`), not the `mac` set w
 
 mise installs `brew:` formulae and `brew-cask:` casks without requiring Homebrew. On Apple silicon it uses `/opt/homebrew`, where an existing Homebrew sees and manages the packages. The `macos` module holds the casks any Mac takes and installs Rosetta before packages if it is missing, on Apple silicon only (its hook checks the CPU); the MacBook's own casks are in `config.mac.toml`, so a work Mac takes `macos` without them.
 
-Switch comes from its upstream cask. On the first apply, mise adopts an identical existing `Switch.app` in place to preserve its macOS permissions. A different build needs to be moved out of `/Applications` before mise can install the cask.
+Switch comes from its upstream cask. The tap has no published API metadata, so mise uses Ruby to read the cask definition. The `macos` module declares Ruby and locks its download so this works on a fresh Mac during `mise run sync`. On the first apply, mise adopts an identical existing `Switch.app` in place to preserve its macOS permissions. A different build needs to be moved out of `/Applications` before mise can install the cask.
 
 Sign in to the App Store before the first apply. The `wireguard` module adds `/opt/homebrew/bin` to the apply task's `PATH` so bootstrap can find `mas` for Mac App Store packages. A direct `mise bootstrap` needs that directory on its inherited `PATH`.
 

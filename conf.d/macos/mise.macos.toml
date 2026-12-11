@@ -1,3 +1,6 @@
+[tools]
+ruby = { version = "latest", os = ["macos"] }
+
 # mise also writes Homebrew's metadata, so `brew upgrade` manages the casks afterwards.
 [bootstrap.brew]
 homebrew_metadata = true
