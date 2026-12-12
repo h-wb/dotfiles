@@ -29,6 +29,7 @@ os = "macos/arm64"
 
 [bootstrap.settings.macos.login_items]
 apps = [
+  "/Applications/Foqos for Mac.app",
   "/Applications/Nextcloud.app",
   "/Applications/ProtonVPN.app",
   "/Applications/ScreenMemory.app",
