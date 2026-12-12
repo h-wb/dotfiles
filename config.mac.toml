@@ -2,6 +2,7 @@
 "brew-cask:beeper" = "latest"
 "brew-cask:crossover" = "latest"
 "brew-cask:deepl" = "latest"
+"brew-cask:foqos" = "latest"
 "brew-cask:iloader" = "latest"
 "brew-cask:lm-studio" = "latest"
 "brew-cask:nextcloud" = "latest"
@@ -28,6 +29,7 @@ os = "macos/arm64"
 
 [bootstrap.settings.macos.login_items]
 apps = [
+  "/Applications/Foqos for Mac.app",
   "/Applications/Nextcloud.app",
   "/Applications/ProtonVPN.app",
   "/Applications/ScreenMemory.app",
