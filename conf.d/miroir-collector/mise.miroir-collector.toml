@@ -1,5 +1,6 @@
 [tools]
-"pipx:git+https://github.com/h-wb/miroir#subdirectory=collector" = "collector-v0.5.0"
+# Its own Python: otherwise it gets the installing project's, which prune can remove.
+"pipx:git+https://github.com/h-wb/miroir#subdirectory=collector" = { version = "collector-v0.5.0", python = "3.14" }
 
 [bootstrap.secrets]
 miroir_collector_zone = "SECRET_DOMAIN"

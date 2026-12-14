@@ -439,7 +439,10 @@ esac
         self.assertEqual(config["bootstrap"]["secrets"], {"miroir_collector_zone": "SECRET_DOMAIN"})
         tool = "pipx:git+https://github.com/h-wb/miroir#subdirectory=collector"
         lock = tomllib.loads((self.repo / "mise.miroir-collector.lock").read_text())
-        self.assertEqual(lock["tools"][tool][0]["version"], config["tools"][tool])
+        self.assertEqual(lock["tools"][tool][0]["version"], config["tools"][tool]["version"])
+        # Its venv once took a project's Python, which prune then removed: it pins the base one.
+        base = tomllib.loads((self.repo / "config.toml").read_text())["tools"]["python"]
+        self.assertEqual(config["tools"][tool]["python"], base)
         schema = self.mise("config", "explain", "--file", str(fragment)).stdout
         self.assertNotIn("not a key mise reads", schema)
         self.assertEqual(tomllib.loads((folder / "fnox.toml").read_text()), {
