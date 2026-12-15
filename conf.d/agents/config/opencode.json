@@ -37,7 +37,7 @@
 {%- if mcp %},
   "plugins": [
     {
-      "package": "@eleboucher/opencode-memini-v2@0.7.39",
+      "package": "@eleboucher/opencode-memini-v2@{{ vars.memini_plugin_ref | trim_start_matches(pat='v') }}",
       "options": { "base_url": "{{ memini }}", "auto_update": false }
     }
   ]

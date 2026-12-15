@@ -1,6 +1,5 @@
 {%- set scope = vars.claude_scope -%}
 {%- set mcp = vars["mcp_" ~ scope ~ "_url"] -%}
-{%- set memini = vars.memini_url -%}
 {
   "mcpServers": {
 {%- if mcp %}
@@ -10,11 +9,6 @@
 {%- if vars.mcp_auth == "api-key" %},
       "headers": { "x-api-key": "${MCP_API_KEY}" }
 {%- endif %}
-    },
-    "memini": {
-      "type": "http",
-      "url": "{{ memini }}/mcp",
-      "headers": { "Authorization": "Bearer ${MEMINI_API_KEY}" }
     }
 {%- if vars.memini_general_ro_url %},
     "general_memory": {

@@ -1,0 +1,18 @@
+{
+  "env": {
+{%- if vars.memini_url %}
+    "MEMINI_BASE_URL": "{{ vars.memini_url }}",
+{%- endif %}
+    "CLAUDE_CODE_SYNC_PLUGIN_INSTALL": "1"
+  },
+  "extraKnownMarketplaces": {
+    "memini": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/eleboucher/memini.git",
+        "ref": "{{ vars.memini_plugin_ref }}"
+      }
+    }
+  },
+  "enabledPlugins": { "memini@memini": true }
+}

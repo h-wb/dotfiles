@@ -39,13 +39,14 @@ Each agent's scope decides both its servers and its keys: a `*_scope` var in `mi
 flowchart LR
   V["vars.&lt;agent&gt;_scope"] --> T["config/&lt;agent&gt; template"]
   V --> W["wrapper: fnox -P &lt;scope&gt;"]
-  U["mcp_&lt;scope&gt;_url, memini_&lt;scope&gt;_url"] --> T
+  U["mcp_&lt;scope&gt;_url, memini_url"] --> T
   T -->|merge| F["agent's own config file"]
   W -->|MCP_API_KEY, MEMINI_API_KEY| A[agent process]
   F --> A
 ```
 
-- Server names carry no scope (`toolhive`, `memini`): the URL says which. The templates render the same keys for every agent.
+- Server names carry no scope (`toolhive`, `memini`): the URL, or for memini the key, says which. The templates render the same keys for every agent.
+- Claude Code reaches memini through the memini plugin, not a plain server: it adds the session hooks, the `/memini:*` skills and a namespace per project. `config/claude-settings.json` declares it: the marketplace pinned to `memini_plugin_ref`, the server's release, the plugin enabled, and `MEMINI_BASE_URL`. Claude Code installs it, or follows a new pin, by itself at session start; `CLAUDE_CODE_SYNC_PLUGIN_INSTALL` makes a headless session wait for that instead of starting without it. OpenCode's memini plugin follows the same pin. A private pod's read-only `general_memory` stays a plain server, as one plugin carries one key.
 - memini is connected directly, not through the gateway: the gateway hides its tools behind `find_tool` and `call_tool`, and memory tools should be in view.
 - Where the pod env has `MEMINI_GENERAL_URL` and a read-only `MEMINI_GENERAL_API_KEY` (home-ops gives both to the private pod), every agent gets a third server, `general_memory`: private agents read general memory and never write it.
 - On the pods every agent takes the pod's scope (`PASEO_DATA_SCOPE`), and also gets `chrome-devtools` on the Chromium sidecar.
