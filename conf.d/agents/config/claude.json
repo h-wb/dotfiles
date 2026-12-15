@@ -1,6 +1,6 @@
 {%- set scope = vars.claude_scope -%}
 {%- set mcp = vars["mcp_" ~ scope ~ "_url"] -%}
-{%- set memini = vars["memini_" ~ scope ~ "_url"] -%}
+{%- set memini = vars.memini_url -%}
 {
   "mcpServers": {
 {%- if mcp %}
