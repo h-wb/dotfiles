@@ -1,6 +1,6 @@
 {%- set scope = vars.vibe_scope -%}
 {%- set mcp = vars["mcp_" ~ scope ~ "_url"] -%}
-{%- set memini = vars["memini_" ~ scope ~ "_url"] -%}
+{%- set memini = vars.memini_url -%}
 {#- mcp_servers is an array, which the merge replaces whole: this is all of Vibe's
     servers (one added with `vibe mcp add` goes on the next apply). -#}
 {%- if mcp %}

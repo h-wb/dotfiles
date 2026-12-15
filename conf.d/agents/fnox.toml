@@ -12,7 +12,7 @@ namespace = "llm-private"
 
 [profiles.general.secrets]
 MCP_API_KEY = { provider = "k8s-shared", value = "mcp-api-keys/workstation" }
-MEMINI_API_KEY = { provider = "k8s", value = "memini-code-secret/workstation" }
+MEMINI_API_KEY = { provider = "k8s", value = "memini-secret/shared-workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.private.secrets]

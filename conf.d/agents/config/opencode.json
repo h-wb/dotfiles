@@ -1,6 +1,6 @@
 {%- set scope = vars.opencode_scope -%}
 {%- set mcp = vars["mcp_" ~ scope ~ "_url"] -%}
-{%- set memini = vars["memini_" ~ scope ~ "_url"] -%}
+{%- set memini = vars.memini_url -%}
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {

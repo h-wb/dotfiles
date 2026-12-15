@@ -509,7 +509,7 @@ echo 'collector ran'
         # In-cluster and keyless: the gateway's NetworkPolicy admits this pod.
         self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp"})
         self.assertEqual(servers["memini"]["url"],
-                         "http://memini-general.llm.svc.cluster.local:8080/mcp")
+                         "http://memini.llm.svc.cluster.local:8080/mcp")
         self.assertEqual(servers["memini"]["headers"],
                          {"Authorization": "Bearer ${MEMINI_API_KEY}"})
         self.assertEqual(servers["chrome-devtools"]["args"],
@@ -523,7 +523,7 @@ echo 'collector ran'
         self.assertEqual(oc["toolhive"], {"type": "remote", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp"})
         self.assertEqual(set(oc), {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(opencode["plugins"][0]["options"]["base_url"],
-                         "http://memini-general.llm.svc.cluster.local:8080")
+                         "http://memini.llm.svc.cluster.local:8080")
 
     def test_ai_paseo_private_uses_the_private_gateway_and_memini(self):
         self.apply_ai(PASEO_DATA_SCOPE="private")
@@ -531,28 +531,28 @@ echo 'collector ran'
         self.assertEqual(set(servers), {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
         self.assertEqual(servers["memini"]["url"],
-                         "http://memini-private.llm.svc.cluster.local:8080/mcp")
+                         "http://memini.llm.svc.cluster.local:8080/mcp")
         opencode = json.loads((self.home / ".config/opencode/opencode.json").read_text())
         self.assertEqual(set(opencode["mcp"]["servers"]),
                          {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(opencode["plugins"][0]["options"]["base_url"],
-                         "http://memini-private.llm.svc.cluster.local:8080")
+                         "http://memini.llm.svc.cluster.local:8080")
 
     def test_ai_paseo_private_reads_general_memory_when_the_pod_has_a_key(self):
         # home-ops gives the private pod a read-only key and the store's address.
         self.apply_ai(PASEO_DATA_SCOPE="private", MEMINI_GENERAL_API_KEY="secret-value",
-                      MEMINI_GENERAL_URL="http://memini-general.llm.svc.cluster.local:8080")
+                      MEMINI_GENERAL_URL="http://memini.llm.svc.cluster.local:8080")
         target = self.home / ".config/opencode/opencode.json"
         self.assertNotIn("secret-value", target.read_text())
         opencode = json.loads(target.read_text())["mcp"]["servers"]
         self.assertEqual(set(opencode), {"toolhive", "memini", "general_memory", "chrome-devtools"})
         self.assertEqual(opencode["general_memory"], {
-            "type": "remote", "url": "http://memini-general.llm.svc.cluster.local:8080/mcp",
+            "type": "remote", "url": "http://memini.llm.svc.cluster.local:8080/mcp",
             "headers": {"Authorization": "Bearer {env:MEMINI_GENERAL_API_KEY}"}})
-        self.assertEqual(opencode["memini"]["url"], "http://memini-private.llm.svc.cluster.local:8080/mcp")
+        self.assertEqual(opencode["memini"]["url"], "http://memini.llm.svc.cluster.local:8080/mcp")
         self.assertEqual(self.vibe_servers()["general_memory"], {
             "name": "general_memory", "transport": "streamable-http",
-            "url": "http://memini-general.llm.svc.cluster.local:8080/mcp",
+            "url": "http://memini.llm.svc.cluster.local:8080/mcp",
             "auth": {"type": "static", "api_key_env": "MEMINI_GENERAL_API_KEY"}})
         codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
         self.assertEqual(codex["general_memory"]["bearer_token_env_var"], "MEMINI_GENERAL_API_KEY")
@@ -596,7 +596,7 @@ echo 'collector ran'
             "name": "toolhive", "transport": "streamable-http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp",
             "startup_timeout_sec": 300})
         self.assertEqual(general["memini"]["url"],
-                         "http://memini-general.llm.svc.cluster.local:8080/mcp")
+                         "http://memini.llm.svc.cluster.local:8080/mcp")
 
     def test_ai_paseo_vibe_runs_on_the_vibe_plan(self):
         # Vibe's own mistral provider bills the plan; the model gateway would bill the API.
@@ -700,25 +700,25 @@ esac
             self.assertNotIn("secret-value", path.read_text())
         after = json.loads(target.read_text())
         self.assertEqual(after["oauthAccount"], before["oauthAccount"])
-        # Claude and Codex are general: mcp-general, plus memini-general directly.
+        # Claude and Codex are general: mcp-general, plus memini with the general key.
         self.assertEqual(set(after["mcpServers"]), {"custom", "toolhive", "memini"})
         self.assertEqual(after["mcpServers"]["toolhive"], {
             "type": "http", "url": "https://mcp-general.example.test/mcp",
             "headers": {"x-api-key": "${MCP_API_KEY}"}})
         self.assertEqual(after["mcpServers"]["memini"], {
-            "type": "http", "url": "https://memini-general.example.test/mcp",
+            "type": "http", "url": "https://memini.example.test/mcp",
             "headers": {"Authorization": "Bearer ${MEMINI_API_KEY}"}})
         codex = tomllib.loads(codex.read_text())
         self.assertEqual(codex["model"], "gpt-6")
         self.assertEqual(set(codex["mcp_servers"]), {"mine", "toolhive", "memini"})
         self.assertEqual(codex["mcp_servers"]["memini"]["bearer_token_env_var"], "MEMINI_API_KEY")
-        # Vibe is private: mcp-private and memini-private. Its own keys survive;
+        # Vibe is private: mcp-private, and memini with the private key. Its own keys survive;
         # its server array is ours, whole.
         self.assertEqual(self.vibe()["active_model"], "devstral")
         self.assertNotIn("providers", self.vibe())  # the pods' reset stays on the pods
         servers = self.vibe_servers()
         self.assertEqual(set(servers), {"toolhive", "memini"})
-        self.assertEqual(servers["memini"]["url"], "https://memini-private.example.test/mcp")
+        self.assertEqual(servers["memini"]["url"], "https://memini.example.test/mcp")
         self.assertEqual(servers["memini"]["auth"], {"type": "static", "api_key_env": "MEMINI_API_KEY"})
         self.assertEqual(servers["toolhive"]["url"], "https://mcp-private.example.test/mcp")
         self.assertEqual(servers["toolhive"]["startup_timeout_sec"], 300)

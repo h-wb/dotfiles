@@ -2,8 +2,8 @@
 secret_domain = "{{ get_env(name='SECRET_DOMAIN', default='') }}"
 mcp_general_url = "{% if vars.secret_domain %}https://mcp-general.{{ vars.secret_domain }}/mcp{% endif %}"
 mcp_private_url = "{% if vars.secret_domain %}https://mcp-private.{{ vars.secret_domain }}/mcp{% endif %}"
-memini_general_url = "{% if vars.secret_domain %}https://memini-general.{{ vars.secret_domain }}{% endif %}"
-memini_private_url = "{% if vars.secret_domain %}https://memini-private.{{ vars.secret_domain }}{% endif %}"
+# One store for both scopes: the scope's key decides which root it reaches.
+memini_url = "{% if vars.secret_domain %}https://memini.{{ vars.secret_domain }}{% endif %}"
 mcp_auth = "api-key"
 
 [dotfiles]
