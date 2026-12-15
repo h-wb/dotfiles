@@ -1,7 +1,10 @@
 {
+  "env": {
 {%- if vars.memini_url %}
-  "env": { "MEMINI_BASE_URL": "{{ vars.memini_url }}" },
+    "MEMINI_BASE_URL": "{{ vars.memini_url }}",
 {%- endif %}
+    "CLAUDE_CODE_SYNC_PLUGIN_INSTALL": "1"
+  },
   "extraKnownMarketplaces": {
     "memini": {
       "source": {

@@ -20,7 +20,7 @@ vibe_scope = "private"
 chrome_cdp_url = ""
 # General memory as a second, read-only server, where a private machine has a key for it.
 memini_general_ro_url = ""
-# Claude's memini plugin, at the server's release (home-ops); bump them together.
+# Claude's and OpenCode's memini plugins, at the server's release (home-ops); bump them together.
 memini_plugin_ref = "v0.7.46"
 
 [env]
@@ -48,26 +48,4 @@ esac
 for dir in .agents/skills .claude/skills; do
   MISE_SKILLS_DIR="$dir" "$mise" -E "$envs" skills sync --global --prune
 done
-'''
-
-# After the dotfiles step: the CLI installs only from the marketplace source settings.json declares.
-[bootstrap.hooks.final]
-description = "Install Claude's memini plugin at its pinned release"
-run = '''
-set -eu
-mise={{ mise_bin | quote }}
-envs={{ mise_env | join(sep=",") | quote }}
-ref={{ vars.memini_plugin_ref | quote }}
-export CLAUDE_CONFIG_DIR="$HOME/.claude"
-# Without GitHub the plugin stays as it was: never fail a pod's start for it.
-skip() { printf 'memini plugin: %s, left as it was\n' "$1" >&2; exit 0; }
-claude=$("$mise" -C "$HOME" -E "$envs" which claude 2>/dev/null) || skip "no claude"
-# The plain MCP entry the plugin replaces; drop this line once every machine has applied it.
-"$claude" mcp remove memini -s user >/dev/null 2>&1 || true
-if "$claude" plugin list --json 2>/dev/null | grep -A1 '"id": "memini@memini"' | grep -q "\"version\": \"${ref#v}\""; then
-  exit 0
-fi
-"$claude" plugin marketplace add "https://github.com/eleboucher/memini.git#$ref" >/dev/null 2>&1 || skip "cannot fetch $ref"
-"$claude" plugin install memini@memini -y >/dev/null 2>&1 || skip "install failed"
-"$claude" plugin update memini@memini >/dev/null 2>&1 || skip "update failed"
 '''
