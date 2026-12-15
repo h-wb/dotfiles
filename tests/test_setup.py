@@ -507,7 +507,7 @@ echo 'collector ran'
         self.assertNotIn("secret-value", target.read_text())
         servers = json.loads(target.read_text())["mcpServers"]
         # In-cluster and keyless: the gateway's NetworkPolicy admits this pod.
-        self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp-general.llm.svc.cluster.local:4483/mcp"})
+        self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp"})
         self.assertEqual(servers["memini"]["url"],
                          "http://memini-general.llm.svc.cluster.local:8080/mcp")
         self.assertEqual(servers["memini"]["headers"],
@@ -520,7 +520,7 @@ echo 'collector ran'
         opencode = json.loads(target.read_text())
         self.assertEqual(set(opencode), {"$schema", "mcp", "plugins"})
         oc = opencode["mcp"]["servers"]
-        self.assertEqual(oc["toolhive"], {"type": "remote", "url": "http://vmcp-mcp-general.llm.svc.cluster.local:4483/mcp"})
+        self.assertEqual(oc["toolhive"], {"type": "remote", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp"})
         self.assertEqual(set(oc), {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(opencode["plugins"][0]["options"]["base_url"],
                          "http://memini-general.llm.svc.cluster.local:8080")
@@ -529,7 +529,7 @@ echo 'collector ran'
         self.apply_ai(PASEO_DATA_SCOPE="private")
         servers = json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]
         self.assertEqual(set(servers), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp-private.llm.svc.cluster.local:4483/mcp"})
+        self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
         self.assertEqual(servers["memini"]["url"],
                          "http://memini-private.llm.svc.cluster.local:8080/mcp")
         opencode = json.loads((self.home / ".config/opencode/opencode.json").read_text())
@@ -586,14 +586,14 @@ echo 'collector ran'
         self.apply_ai(PASEO_DATA_SCOPE="private")
         codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
         self.assertEqual(set(codex), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(codex["toolhive"], {"url": "http://vmcp-mcp-private.llm.svc.cluster.local:4483/mcp"})
+        self.assertEqual(codex["toolhive"], {"url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
         self.assertEqual(set(self.vibe_servers()), {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(self.vibe_servers()["toolhive"]["startup_timeout_sec"], 300)
         self.apply_ai()
         general = self.vibe_servers()
         self.assertEqual(set(general), {"toolhive", "memini", "chrome-devtools"})
         self.assertEqual(general["toolhive"], {
-            "name": "toolhive", "transport": "streamable-http", "url": "http://vmcp-mcp-general.llm.svc.cluster.local:4483/mcp",
+            "name": "toolhive", "transport": "streamable-http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp",
             "startup_timeout_sec": 300})
         self.assertEqual(general["memini"]["url"],
                          "http://memini-general.llm.svc.cluster.local:8080/mcp")
@@ -834,15 +834,20 @@ exit "$TEST_SSH_ADD_EXIT"
     def test_ai_fnox_config_holds_only_the_agents_secrets(self):
         agents = tomllib.loads((self.repo / "conf.d/agents/fnox.toml").read_text())
         self.assertNotIn("secrets", agents)  # only named profiles
-        self.assertEqual(set(agents["providers"]), {"k8s"})
         # The scopes' keys are read from the cluster, with the KUBECONFIG person sets
         # (a wrapper gets the global [env]), as in every repo: no kubeconfig here.
-        self.assertEqual(agents["providers"]["k8s"], {"type": "kubernetes", "namespace": "llm"})
+        # Gateway keys sit in each scope's namespace, memini's and LiteLLM's in llm.
+        self.assertEqual(agents["providers"], {
+            "k8s": {"type": "kubernetes", "namespace": "llm"},
+            "k8s-shared": {"type": "kubernetes", "namespace": "llm-shared"},
+            "k8s-private": {"type": "kubernetes", "namespace": "llm-private"},
+        })
         person = tomllib.loads((self.repo / "conf.d/person/mise.person.toml").read_text())
         self.assertIn("KUBECONFIG", person["env"])
-        for scope in ("general", "private"):
-            for key in ("MCP_API_KEY", "MEMINI_API_KEY"):
-                self.assertEqual(agents["profiles"][scope]["secrets"][key]["provider"], "k8s")
+        for scope, ns in (("general", "k8s-shared"), ("private", "k8s-private")):
+            secrets = agents["profiles"][scope]["secrets"]
+            self.assertEqual(secrets["MCP_API_KEY"], {"provider": ns, "value": "mcp-api-keys/workstation"})
+            self.assertEqual(secrets["MEMINI_API_KEY"]["provider"], "k8s")
         profiles = {name: {k for k, v in p["secrets"].items() if v.get("env", True)}
                     for name, p in agents["profiles"].items()}
         self.assertEqual(profiles, {"general": {"MCP_API_KEY", "MEMINI_API_KEY"},
