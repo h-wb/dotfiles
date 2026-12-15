@@ -2,13 +2,21 @@
 type = "kubernetes"
 namespace = "llm"
 
+[providers.k8s-shared]
+type = "kubernetes"
+namespace = "llm-shared"
+
+[providers.k8s-private]
+type = "kubernetes"
+namespace = "llm-private"
+
 [profiles.general.secrets]
-MCP_API_KEY = { provider = "k8s", value = "mcp-general-api-keys/workstation" }
+MCP_API_KEY = { provider = "k8s-shared", value = "mcp-api-keys/workstation" }
 MEMINI_API_KEY = { provider = "k8s", value = "memini-code-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
 [profiles.private.secrets]
-MCP_API_KEY = { provider = "k8s", value = "mcp-private-api-keys/workstation" }
+MCP_API_KEY = { provider = "k8s-private", value = "mcp-api-keys/workstation" }
 MEMINI_API_KEY = { provider = "k8s", value = "memini-secret/workstation" }
 LITELLM_API_KEY = { env = false }
 
