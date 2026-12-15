@@ -1,0 +1,15 @@
+{
+{%- if vars.memini_url %}
+  "env": { "MEMINI_BASE_URL": "{{ vars.memini_url }}" },
+{%- endif %}
+  "extraKnownMarketplaces": {
+    "memini": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/eleboucher/memini.git",
+        "ref": "{{ vars.memini_plugin_ref }}"
+      }
+    }
+  },
+  "enabledPlugins": { "memini@memini": true }
+}

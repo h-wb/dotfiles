@@ -508,10 +508,15 @@ echo 'collector ran'
         servers = json.loads(target.read_text())["mcpServers"]
         # In-cluster and keyless: the gateway's NetworkPolicy admits this pod.
         self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp"})
-        self.assertEqual(servers["memini"]["url"],
-                         "http://memini.llm.svc.cluster.local:8080/mcp")
-        self.assertEqual(servers["memini"]["headers"],
-                         {"Authorization": "Bearer ${MEMINI_API_KEY}"})
+        # Claude's memini is the plugin, which reads its address from settings.json.
+        self.assertNotIn("memini", servers)
+        self.assertNotIn("secret-value", (self.home / ".claude/settings.json").read_text())
+        settings = self.claude_settings()
+        self.assertEqual(settings["env"], {"MEMINI_BASE_URL": "http://memini.llm.svc.cluster.local:8080"})
+        self.assertEqual(settings["enabledPlugins"], {"memini@memini": True})
+        self.assertEqual(settings["extraKnownMarketplaces"]["memini"]["source"], {
+            "source": "git", "url": "https://github.com/eleboucher/memini.git",
+            "ref": self.memini_plugin_ref()})
         self.assertEqual(servers["chrome-devtools"]["args"],
                          ["--browserUrl", "http://127.0.0.1:9222"])
         self.assertFalse((self.home / ".claude.json").exists())
@@ -528,10 +533,10 @@ echo 'collector ran'
     def test_ai_paseo_private_uses_the_private_gateway_and_memini(self):
         self.apply_ai(PASEO_DATA_SCOPE="private")
         servers = json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]
-        self.assertEqual(set(servers), {"toolhive", "memini", "chrome-devtools"})
+        self.assertEqual(set(servers), {"toolhive", "chrome-devtools"})
         self.assertEqual(servers["toolhive"], {"type": "http", "url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
-        self.assertEqual(servers["memini"]["url"],
-                         "http://memini.llm.svc.cluster.local:8080/mcp")
+        self.assertEqual(self.claude_settings()["env"]["MEMINI_BASE_URL"],
+                         "http://memini.llm.svc.cluster.local:8080")
         opencode = json.loads((self.home / ".config/opencode/opencode.json").read_text())
         self.assertEqual(set(opencode["mcp"]["servers"]),
                          {"toolhive", "memini", "chrome-devtools"})
@@ -566,6 +571,12 @@ echo 'collector ran'
     def vibe_servers(self):
         return {v["name"]: v for v in self.vibe()["mcp_servers"]}
 
+    def claude_settings(self):
+        return json.loads((self.home / ".claude/settings.json").read_text())
+
+    def memini_plugin_ref(self):
+        return tomllib.loads((self.repo / "conf.d/agents/mise.agents.toml").read_text())["vars"]["memini_plugin_ref"]
+
     def test_ai_claude_config_dir_is_the_same_everywhere(self):
         for machine in ("mac", "agent-pod"):
             with self.subTest(machine=machine):
@@ -579,7 +590,7 @@ echo 'collector ran'
                       MEMINI_BASE_URL="http://mem.test", CHROME_CDP_URL="http://127.0.0.1:1")
         servers = json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]
         self.assertEqual("http://gw.test/mcp", servers["toolhive"]["url"])
-        self.assertEqual("http://mem.test/mcp", servers["memini"]["url"])
+        self.assertEqual("http://mem.test", self.claude_settings()["env"]["MEMINI_BASE_URL"])
         self.assertEqual(["--browserUrl", "http://127.0.0.1:1"], servers["chrome-devtools"]["args"])
 
     def test_ai_paseo_codex_and_vibe_follow_the_scope(self):
@@ -679,6 +690,43 @@ esac
         self.assertTrue(all((self.home / folder / "local-skill").is_dir() for folder in self.SKILL_DIRS))
         self.assertEqual((self.home / "synced").read_text().splitlines(), list(self.SKILL_DIRS) * 2)
 
+    def test_memini_plugin_hook_installs_the_pinned_release(self):
+        ref = self.memini_plugin_ref()
+        claude = self.bin / "fake-claude"
+        self.fake("fake-claude", '''
+printf '%s\\n' "$*" >> "$HOME/calls"
+case "$*" in
+  "plugin list --json") [ -z "${INSTALLED:-}" ] || printf '[{\\n"id": "memini@memini",\\n"version": "%s"}]\\n' "$INSTALLED" ;;
+  "plugin marketplace add"*) [ "${GITHUB_DOWN:-}" != 1 ] ;;
+esac
+''')
+        self.fake("plugin-mise", f'''
+case "$*" in *" which claude") echo '{claude}' ;; *) exit 1 ;; esac
+''')
+        self.select("agent-pod")
+        out = self.mise("bootstrap", "--dry-run", "--only", "final-hook").stdout
+        hook = next(h for h in out.split("\nsh ") if "memini plugin" in h).strip()
+        hook = hook if hook.startswith("sh ") else "sh " + hook
+        self.assertEqual(hook.count(f"'{MISE}'"), 1)
+        command = ("sh", "-c", hook.replace(f"'{MISE}'", f"'{self.bin / 'plugin-mise'}'"))
+        calls = self.home / "calls"
+        drop = "mcp remove memini -s user"
+
+        def run(**env):
+            calls.unlink(missing_ok=True)
+            self.run_cmd(*command, env={**self.env, **env})
+            return calls.read_text().splitlines()
+
+        self.assertEqual(run(), [drop, "plugin list --json",
+                                 f"plugin marketplace add https://github.com/eleboucher/memini.git#{ref}",
+                                 "plugin install memini@memini -y", "plugin update memini@memini"])
+        # Installed at the pin: no network.
+        self.assertEqual(run(INSTALLED=ref.removeprefix("v")), [drop, "plugin list --json"])
+        self.assertEqual(run(INSTALLED="0.0.1")[-1], "plugin update memini@memini")
+        # GitHub down: the bootstrap goes on with the plugin as it was.
+        self.assertEqual(run(GITHUB_DOWN="1")[-1],
+                         f"plugin marketplace add https://github.com/eleboucher/memini.git#{ref}")
+
     def test_ai_person_configs_reference_the_key_by_name(self):
         # `person` without a class.
         (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
@@ -687,6 +735,8 @@ esac
         before = {"oauthAccount": {"email": "x@y.z"},
                   "mcpServers": {"custom": {"type": "http", "url": "https://custom/mcp"}}}
         target.write_text(json.dumps(before))
+        settings = self.home / ".claude/settings.json"
+        settings.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}, "env": {"OTHER": "1"}}))
         codex = self.home / ".codex/config.toml"
         codex.parent.mkdir()
         codex.write_text('model = "gpt-6"\n\n[mcp_servers.mine]\nurl = "https://mine/mcp"\n')
@@ -696,18 +746,20 @@ esac
                         'transport = "streamable-http"\nurl = "https://old/mcp"\n')
         self.apply_ai(MCP_API_KEY="secret-value", MEMINI_API_KEY="secret-value",
                       SECRET_DOMAIN="example.test")  # fnox supplies it during `apply`
-        for path in (target, codex, vibe):
+        for path in (target, settings, codex, vibe):
             self.assertNotIn("secret-value", path.read_text())
         after = json.loads(target.read_text())
         self.assertEqual(after["oauthAccount"], before["oauthAccount"])
-        # Claude and Codex are general: mcp-general, plus memini with the general key.
-        self.assertEqual(set(after["mcpServers"]), {"custom", "toolhive", "memini"})
+        # Claude and Codex are general: mcp-general, plus memini with the general key,
+        # Claude's through its plugin. Claude's own settings survive.
+        self.assertEqual(set(after["mcpServers"]), {"custom", "toolhive"})
+        claude = self.claude_settings()
+        self.assertEqual(claude["permissions"], {"allow": ["Bash(ls)"]})
+        self.assertEqual(claude["env"], {"OTHER": "1", "MEMINI_BASE_URL": "https://memini.example.test"})
+        self.assertEqual(claude["enabledPlugins"], {"memini@memini": True})
         self.assertEqual(after["mcpServers"]["toolhive"], {
             "type": "http", "url": "https://mcp-general.example.test/mcp",
             "headers": {"x-api-key": "${MCP_API_KEY}"}})
-        self.assertEqual(after["mcpServers"]["memini"], {
-            "type": "http", "url": "https://memini.example.test/mcp",
-            "headers": {"Authorization": "Bearer ${MEMINI_API_KEY}"}})
         codex = tomllib.loads(codex.read_text())
         self.assertEqual(codex["model"], "gpt-6")
         self.assertEqual(set(codex["mcp_servers"]), {"mine", "toolhive", "memini"})
@@ -801,11 +853,13 @@ exit "$TEST_SSH_ADD_EXIT"
         for path in (".codex/config.toml", ".vibe/config.toml"):
             target = self.home / path
             self.assertNotIn("mcp_servers", tomllib.loads(target.read_text()) if target.exists() else {})
+        self.assertNotIn("env", self.claude_settings())
         self.apply_ai(SECRET_DOMAIN="example.test")
-        servers = {"toolhive", "memini"}
+        servers = {"toolhive"}
         self.assertEqual(servers, set(json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]))
         self.apply_ai()
         self.assertEqual(servers, set(json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]))
+        self.assertEqual(self.claude_settings()["env"], {"MEMINI_BASE_URL": "https://memini.example.test"})
         self.assertEqual({"toolhive", "memini"}, set(self.vibe_servers()))
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
