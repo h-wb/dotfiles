@@ -33,7 +33,7 @@ Two kinds of file, the pattern of mise's [environments](https://mise.jdx.dev/con
 | `desktop-pod` | a KDE Plasma desktop in a pod ([neko](https://github.com/m1k1o/neko)) | home-ops (`components/dotfiles`) | the shared ones, plus `person` with `person-pod`, `fish`, `starship`, `kde` with `kde-desktop-pod`; apps `zen`, `vscode`, `obsidian`, `anki`, each with its `-desktop-pod` combination | [neko](docs/roles/desktop-pod.md) |
 | `pc` | a CachyOS KDE gaming desktop | `DOTFILES_ENV=pc install.sh`, once | the shared ones, `person` with `person-pc`, `fish`, `starship`, `kde`, `xremap`, `gaming`, `sshd`, `wake-on-lan`; apps `zen`, `ghostty` | [cachyos](docs/roles/pc.md) |
 | `agent-pod` | the headless coding-agent pods | home-ops, `mise -E agent-pod,paseo-overlay bootstrap` | the shared ones, `agents-agent-pod`, `bash`, `starship`; `paseo-overlay` declared after the set | [paseo](docs/roles/agent-pod.md) |
-| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person` with `person-pod`, `fish`, `starship`, `code-server`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
+| `editor-pod` | the owner's browser editor in a pod | home-ops (`components/dotfiles`) | the shared ones, `person` with `person-pod`, `bash`, `fish`, `starship`, `code-server`, `pc-access` | [code-server](docs/roles/editor-pod.md) |
 
 The shared modules, in every set: `git`, `ssh`, `proton-pass` and `agents`. A module several roles take holds what they share, not a copy in each:
 

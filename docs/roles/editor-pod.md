@@ -9,7 +9,7 @@ created: 2026-11-24T21:05
 
 # The code-server pod
 
-The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person` with `person-pod`, `fish`, `starship`, `code-server` (the editor's terminal profile) and `pc-access`.
+The owner's own environment in the cluster: `ghcr.io/coder/code-server`, Debian, user `coder`, in a browser behind the cluster's login. The owner works there as themselves (`gh auth login`). Role `editor-pod` is `config.editor-pod.toml`, only what is about this image (the fish binary and git's `gh` helper), plus the modules its set lists: the shared ones, `person` with `person-pod`, `bash`, `fish`, `starship`, `code-server` (the editor's terminal profile) and `pc-access`.
 
 ## Provisioning
 
@@ -34,5 +34,6 @@ To take a newer `master` without a restart: `mise run sync`. Pods do not restart
 
 - Proton Pass: one token, from the pod's Bitwarden secret `editor-pod`, as `PROTON_PASS_TOKEN`; `apply --unattended` logs the default session in with it, and every repo reads that session. Never the Paseo pod's token. The `person-pod` combination keeps pass-cli's key on the volume (`PROTON_PASS_KEY_PROVIDER=fs`).
 - Shell: fish from the `fish` module, with `editor-pod.fish` linked only for this role. The image has none, so the binary is fish's own static build (`github:fish-shell/fish-shell`, pinned) in the home volume. The image's login shell is bash and `/etc` does not survive a roll, so the editor's terminal starts fish by its install path, set in the Machine `settings.json`; the User one stays the settings UI's. Not the shim: a shim exits 1 in a folder whose mise config errors, leaving no terminal to fix it from.
+- SSH (home-ops' code-server sidecar) lands in bash as a login shell, and Debian's `/etc/profile` resets `PATH`. The `bash` module's `.bash_profile`, linked only for this role, puts `/opt/mise` back and sources `.bashrc`, which activates mise; `exec fish` from there gives the editor's shell.
 - GitHub: git uses `gh auth git-credential`, with `gh` by its shim path because the editor's own git has no mise on `PATH`. The helper is the role's `git_github_helper` var in `config.editor-pod.toml`.
 - Credentials live on the volume and in its backups: rotate them rather than rely on deletion.

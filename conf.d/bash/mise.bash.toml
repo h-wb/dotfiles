@@ -3,3 +3,6 @@ root = "bash/home"
 
 [dotfile_groups.bash.entries]
 "~/.bashrc" = { mode = "symlink" }
+"~/.bash_profile" = { mode = "symlink", variants = [
+  { profile = "editor-pod" },
+] }
