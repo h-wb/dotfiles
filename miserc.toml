@@ -104,6 +104,7 @@ editor-pod = [
   "agents-person",
   "person",
   "person-pod",
+  "bash",
   "fish",
   "starship",
   "code-server",
