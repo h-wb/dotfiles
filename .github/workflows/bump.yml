@@ -35,6 +35,12 @@ jobs:
           echo "HOME=$home" >> "$GITHUB_ENV"
           echo "MISE_CONFIG_DIR=$home/.dotfiles" >> "$GITHUB_ENV"
 
+      # Locked PyPI graphs (pipx tools) need uv and Python to lock
+      - name: Install the locked Python and uv
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mise -E mac,work,desktop-pod,pc,agent-pod,editor-pod install --locked python uv
+
       # Same command as `mise run bump` (conf.d/person)
       - name: Bump every role's lockfiles
         env:
