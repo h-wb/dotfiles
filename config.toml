@@ -9,6 +9,8 @@ self_update.check_duration = "7d"
 # resolve through the link itself.
 dotfiles.root = "~/.dotfiles/conf.d"
 minimum_release_age = "3d"
+# Our own skills land at once; third-party releases wait
+minimum_release_age_excludes = ["github:h-wb/skills"]
 # Off: a rendered secret would land in mise's own dotfile history.
 history.enabled = false
 
