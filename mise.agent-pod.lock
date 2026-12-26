@@ -3,7 +3,7 @@
 lockfile_version = 3
 
 [[tools."npm:chrome-devtools-mcp"]]
-version = "1.15.0"
-aube = { path = "locks/mise.agent-pod/npm-chrome-devtools-mcp/1.15.0", digest = "sha256:211d5b681d1817a825acf4b06bf61c66581f04ea8b2b0164fa9ccd42a8770643" }
+version = "1.17.0"
+aube = { path = "locks/mise.agent-pod/npm-chrome-devtools-mcp/1.17.0", digest = "sha256:5d610e0aea15483a3ec27cba96b31c9736e335674e8515b55cc81d93c59add57" }
 backend = "npm:chrome-devtools-mcp"
 specifiers = ["latest"]
