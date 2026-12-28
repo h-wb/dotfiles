@@ -57,104 +57,104 @@ checksum = "sha256:f0714eb89b2dc8390b75f1a739f7ac6bd1a873b046db6673672dd9d8d939f
 url = "https://opencode.ai/files/bin/2.6.7/opencode-windows-x64.zip"
 
 [[tools.claude]]
-version = "2.1.356"
+version = "2.1.358"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:3a29746e5b704567ccfc1b3aa7e6093eb66a733f1b582a7e3f9d1cb51c4e6c35"
+checksum = "sha256:8c9d329420ad10ea5086dabec1edccaa18233c9fdcc76b61c575c499fcc23f97"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923151870"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931989309"
 
 [tools.claude."platforms.linux-arm64-musl"]
-checksum = "sha256:77bd3a1bad68aeade3beb05481ff67e88f39bd2eba9da192fa3b580157ef0c0a"
+checksum = "sha256:bd97fe39c8b96ef7e6e70c35ec78630a1bfce5aa72e1654785626e34566d0991"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923151286"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-arm64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931988836"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:6d1e4ad05fb3225449e2e162413c800b1a2d2371fe01a6e24c0c468b8c80f95a"
+checksum = "sha256:cbf003942505c24e9974011e5b06e8228db7fda790ec46d0853a9ddddd59a476"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923158768"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931990168"
 
 [tools.claude."platforms.linux-x64-musl"]
-checksum = "sha256:b9934ccc2e1551067ff68f5873edbbbd4867d6ad2d600cac7c78446ed271f5c5"
+checksum = "sha256:9112020fd832f8fc4de8402aafb41d12ba0b81266abcab73d0349f4c50fbe6e3"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923155679"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931989729"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:5039c3fcdf4a604a3eba82d20c2eb927a8d64b60b4b28aecd5657d8b3320b2f3"
+checksum = "sha256:8e18217dee1a4890d9fac566072994e890bf50ce102fc1b87ed73d03b9b849e3"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923148320"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931987919"
 
 [tools.claude."platforms.macos-x64"]
-checksum = "sha256:c7a15aaeaa5a6aaba0146e4d2239038e37c33850218ae15396eba3be938d4a67"
+checksum = "sha256:86c53ffcdc714d548160d9ea80f9e3ab59bb5cb7b8d2d16102b7922098b8b02e"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923150768"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931988254"
 
 [tools.claude."platforms.windows-x64"]
-checksum = "sha256:2b4a7dc1410086615cafd62da59e036e65c6ddbb7528ec03f5f82a15b8bda79e"
+checksum = "sha256:34de6a383837fa579f7a1042c21f5bfab9ec5659d4c918c8f0a3800fa27c4ea7"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.356/claude-win32-x64.zip"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/923163541"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-win32-x64.zip"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931991558"
 
 [[tools.codex]]
-version = "0.179.0"
+version = "0.180.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-arm64"]
-checksum = "sha256:2e03124a73bd05e332fca1d82beccdcdc05890ec3629fba919aa4044bec7d179"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898225404"
+checksum = "sha256:bb96fb69894e0047233cb116a231cb14048c48245dd3a78cc4133925e5c580d8"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925090098"
 provenance = "cosign"
 
 [tools.codex."platforms.linux-arm64-musl"]
-checksum = "sha256:2e03124a73bd05e332fca1d82beccdcdc05890ec3629fba919aa4044bec7d179"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898225404"
+checksum = "sha256:bb96fb69894e0047233cb116a231cb14048c48245dd3a78cc4133925e5c580d8"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925090098"
 provenance = "cosign"
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb3cf"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898230484"
+checksum = "sha256:2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925097847"
 provenance = "cosign"
 
 [tools.codex."platforms.linux-x64-musl"]
-checksum = "sha256:415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb3cf"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898230484"
+checksum = "sha256:2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925097847"
 provenance = "cosign"
 
 [tools.codex."platforms.macos-arm64"]
-checksum = "sha256:f5ddaf7d46079c0129c96a7f338aaa45720dc01ff0c27354c211e7beeecc9333"
+checksum = "sha256:5f97f7d00c22de7823bfd2da5561a0f76c444749b7b0917fd6ffaa33831934b1"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898221960"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925086463"
 
 [tools.codex."platforms.macos-x64"]
-checksum = "sha256:5010d99ff76640592280ef1a9af4b784ea7dd035baddca03894bc32892c03f61"
+checksum = "sha256:e3f772f590c2faf3bfee44c96b3c24f6491cc5b142356a32a567110afede27de"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898227930"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925093206"
 
 [tools.codex."platforms.windows-x64"]
-checksum = "sha256:8de841b1c6a3615a95f573ea20825d8b1f7f3c545a8dc6ebc5c1e0fcb0c1cf16"
+checksum = "sha256:d2a45511115ca306fe7827d55e202af3ac25a200962a6ac4cdbb35a621dcfa8b"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-pc-windows-msvc.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898229336"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-pc-windows-msvc.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925095517"
 
 [[tools."pipx:mistral-vibe"]]
-version = "3.2.8"
+version = "3.2.9"
 backend = "pipx:mistral-vibe"
 specifiers = ["latest"]
-uv = { path = "locks/mise.agents/pipx-mistral-vibe/3.2.8~1e8dc067", digest = "sha256:72c170e5535b1887ee0d8071b04cf934cc93801ba9e37150ed0310ab4dca7c34" }
+uv = { path = "locks/mise.agents/pipx-mistral-vibe/3.2.9~1e8dc067", digest = "sha256:bc37edfa8a1b04c9bf7edc7f0b8060583645dcc0ad4623c0f3b93cb9a6391309" }
 
 [tools."pipx:mistral-vibe".options]
 python = "3.14"

@@ -20,21 +20,21 @@ checksum = "sha256:6a684d35df8804a63611144380b918cbcc0874a316f0c41917fbb1c167b2b
 url = "https://dl.k8s.io/v1.38.0/bin/darwin/arm64/kubectl"
 
 [[tools.aws-cli]]
-version = "2.44.7"
+version = "2.44.8"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.aws-cli."platforms.linux-arm64"]
-checksum = "sha256:82cba68b676b33949cc3e5ba864e3f0f0aaf46609e18a267cbb0ee4dc641b6be"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.7.zip"
+checksum = "sha256:6310548fa94e90bfa2a789495d841076a5997ae484ede67dca89c7e649a8e348"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.8.zip"
 
 [tools.aws-cli."platforms.linux-x64"]
-checksum = "sha256:814ff4b326b77832924082ce5b23a562795d56972db977a6fe0a64ff683c7129"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.7.zip"
+checksum = "sha256:26bcf80dd4a42ea441b4d0e6a993bc517814e4aa2af56d9b943996148cbeae32"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.8.zip"
 
 [tools.aws-cli."platforms.macos-arm64"]
-checksum = "sha256:ae11cc569ab44602838b9161251a5893343c19e8963883b25ea1f72e568f710e"
-url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.7.pkg"
+checksum = "sha256:acd55a7f008deb7d7e76a8e2bb6ea59e699f6765fa4af69a042d8db30b9d27b0"
+url = "https://awscli.amazonaws.com/AWSCLIV2-2.44.8.pkg"
 
 [[tools.bitwarden-secrets-manager]]
 version = "2.1.0"
@@ -83,7 +83,7 @@ url = "https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Darwin_arm6
 url_api = "https://api.github.com/repos/derailed/k9s/releases/assets/841831091"
 
 [[tools."npm:@metabase/cli"]]
-version = "0.10.1"
-aube = { path = "locks/mise.person/npm-metabase-cli/0.10.1", digest = "sha256:305fc62e610d298b3621014181a2ab601e2a22b5af07b7a3d826ed20b074bb9f" }
+version = "0.10.3"
+aube = { path = "locks/mise.person/npm-metabase-cli/0.10.3", digest = "sha256:1e6e50f9459e1605ad1094bd8b3086967fadfdf22e0340c4cd967073ec9c4665" }
 backend = "npm:@metabase/cli"
 specifiers = ["latest"]
