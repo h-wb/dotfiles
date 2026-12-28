@@ -3,18 +3,18 @@
 lockfile_version = 3
 
 [[tools."github:zen-browser/desktop"]]
-version = "1.27.1b"
+version = "1.28b"
 backend = "github:zen-browser/desktop"
 specifiers = ["latest"]
 
 [tools."github:zen-browser/desktop"."platforms.linux-arm64"]
-checksum = "sha256:59dff27c93866288beced9a6eaa8d54acc6ec7729db13f4dfbdd1777f98686b7"
+checksum = "sha256:0282a73d9cc1d98a2caedfa7761d0925d90fa86607f414a04480a06fa124fb5c"
 checksum_source = "mise-versions"
-url = "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-aarch64.tar.xz"
-url_api = "https://api.github.com/repos/zen-browser/desktop/releases/assets/905887709"
+url = "https://github.com/zen-browser/desktop/releases/download/1.28b/zen.linux-aarch64.tar.xz"
+url_api = "https://api.github.com/repos/zen-browser/desktop/releases/assets/930903146"
 
 [tools."github:zen-browser/desktop"."platforms.linux-x64"]
-checksum = "sha256:5191e6107b8bd476addcc1e0997a35f4eb9092a106761578c32f75b9f58a25a9"
+checksum = "sha256:40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4"
 checksum_source = "mise-versions"
-url = "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.linux-x86_64.tar.xz"
-url_api = "https://api.github.com/repos/zen-browser/desktop/releases/assets/905887721"
+url = "https://github.com/zen-browser/desktop/releases/download/1.28b/zen.linux-x86_64.tar.xz"
+url_api = "https://api.github.com/repos/zen-browser/desktop/releases/assets/930903137"
