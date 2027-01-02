@@ -558,21 +558,9 @@ echo 'collector ran'
             "type": "remote", "url": "http://memini.llm.svc.cluster.local:8080/mcp",
             "headers": {"Authorization": "Bearer {env:MEMINI_GENERAL_API_KEY}"}})
         self.assertEqual(opencode["memini"]["url"], "http://memini.llm.svc.cluster.local:8080/mcp")
-        self.assertEqual(self.vibe_servers()["general_memory"], {
-            "name": "general_memory", "transport": "streamable-http",
-            "url": "http://memini.llm.svc.cluster.local:8080/mcp",
-            "auth": {"type": "static", "api_key_env": "MEMINI_GENERAL_API_KEY"}})
-        codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
-        self.assertEqual(codex["general_memory"]["bearer_token_env_var"], "MEMINI_GENERAL_API_KEY")
         claude = json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]
         self.assertEqual(claude["general_memory"]["headers"],
                          {"Authorization": "Bearer ${MEMINI_GENERAL_API_KEY}"})
-
-    def vibe(self):
-        return tomllib.loads((self.home / ".vibe/config.toml").read_text())
-
-    def vibe_servers(self):
-        return {v["name"]: v for v in self.vibe()["mcp_servers"]}
 
     def claude_settings(self):
         return json.loads((self.home / ".claude/settings.json").read_text())
@@ -595,35 +583,6 @@ echo 'collector ran'
         self.assertEqual("http://gw.test/mcp", servers["toolhive"]["url"])
         self.assertEqual("http://mem.test", self.claude_settings()["env"]["MEMINI_BASE_URL"])
         self.assertEqual(["--browserUrl", "http://127.0.0.1:1"], servers["chrome-devtools"]["args"])
-
-    def test_ai_paseo_codex_and_vibe_follow_the_scope(self):
-        self.apply_ai(PASEO_DATA_SCOPE="private")
-        codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
-        self.assertEqual(set(codex), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(codex["toolhive"], {"url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
-        self.assertEqual(set(self.vibe_servers()), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(self.vibe_servers()["toolhive"]["startup_timeout_sec"], 300)
-        self.apply_ai()
-        general = self.vibe_servers()
-        self.assertEqual(set(general), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(general["toolhive"], {
-            "name": "toolhive", "transport": "streamable-http", "url": "http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp",
-            "startup_timeout_sec": 300})
-        self.assertEqual(general["memini"]["url"],
-                         "http://memini.llm.svc.cluster.local:8080/mcp")
-
-    def test_ai_paseo_vibe_runs_on_the_vibe_plan(self):
-        # Vibe's own mistral provider bills the plan; the model gateway would bill the API.
-        # The pods' homes persist, and the merge keeps what an older overlay wrote.
-        vibe_config = self.home / ".vibe/config.toml"
-        vibe_config.parent.mkdir(parents=True, exist_ok=True)
-        vibe_config.write_text('active_model = "mistral-large-4"\nmine = 1\n\n'
-                               '[[providers]]\nname = "litellm"\n\n'
-                               '[[models]]\nname = "mistral/mistral-large-4"\nprovider = "litellm"\n')
-        self.apply_ai()
-        vibe = self.vibe()
-        self.assertEqual((vibe["active_model"], vibe["providers"], vibe["models"]), ("", [], []))
-        self.assertEqual(vibe["mine"], 1)
 
     SKILL_DIRS = (".agents/skills", ".claude/skills")
     CORE_SKILLS = {"board", "handbook", "tool-gateway"}
@@ -703,21 +662,14 @@ esac
         target.write_text(json.dumps(before))
         settings = self.home / ".claude/settings.json"
         settings.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}, "env": {"OTHER": "1"}}))
-        codex = self.home / ".codex/config.toml"
-        codex.parent.mkdir()
-        codex.write_text('model = "gpt-6"\n\n[mcp_servers.mine]\nurl = "https://mine/mcp"\n')
-        vibe = self.home / ".vibe/config.toml"
-        vibe.parent.mkdir()
-        vibe.write_text('active_model = "devstral"\n\n[[mcp_servers]]\nname = "hand-added"\n'
-                        'transport = "streamable-http"\nurl = "https://old/mcp"\n')
         self.apply_ai(MCP_API_KEY="secret-value", MEMINI_API_KEY="secret-value",
                       SECRET_DOMAIN="example.test")  # fnox supplies it during `apply`
-        for path in (target, settings, codex, vibe):
+        for path in (target, settings):
             self.assertNotIn("secret-value", path.read_text())
         after = json.loads(target.read_text())
         self.assertEqual(after["oauthAccount"], before["oauthAccount"])
-        # Claude and Codex are general: mcp-general, plus memini with the general key,
-        # Claude's through its plugin. Claude's own settings survive.
+        # Claude is general: mcp-general, plus memini with the general key through its plugin.
+        # Its own settings survive.
         self.assertEqual(set(after["mcpServers"]), {"custom", "toolhive"})
         claude = self.claude_settings()
         self.assertEqual(claude["permissions"], {"allow": ["Bash(ls)"]})
@@ -727,23 +679,6 @@ esac
         self.assertEqual(after["mcpServers"]["toolhive"], {
             "type": "http", "url": "https://mcp-general.example.test/mcp",
             "headers": {"x-api-key": "${MCP_API_KEY}"}})
-        codex = tomllib.loads(codex.read_text())
-        self.assertEqual(codex["model"], "gpt-6")
-        self.assertEqual(set(codex["mcp_servers"]), {"mine", "toolhive", "memini"})
-        self.assertEqual(codex["mcp_servers"]["memini"]["bearer_token_env_var"], "MEMINI_API_KEY")
-        # Vibe is private: mcp-private, and memini with the private key. Its own keys survive;
-        # its server array is ours, whole.
-        self.assertEqual(self.vibe()["active_model"], "devstral")
-        self.assertNotIn("providers", self.vibe())  # the pods' reset stays on the pods
-        servers = self.vibe_servers()
-        self.assertEqual(set(servers), {"toolhive", "memini"})
-        self.assertEqual(servers["memini"]["url"], "https://memini.example.test/mcp")
-        self.assertEqual(servers["memini"]["auth"], {"type": "static", "api_key_env": "MEMINI_API_KEY"})
-        self.assertEqual(servers["toolhive"]["url"], "https://mcp-private.example.test/mcp")
-        self.assertEqual(servers["toolhive"]["startup_timeout_sec"], 300)
-        self.assertEqual(servers["toolhive"]["auth"], {
-            "type": "static", "api_key_env": "MCP_API_KEY",
-            "api_key_header": "x-api-key", "api_key_format": "{token}"})
         self.assertFalse((self.home / ".claude.json").exists())
 
     def test_tn1_ssh_uses_proton_pass_agent_with_the_macos_module(self):
@@ -793,7 +728,9 @@ exit "$TEST_SSH_ADD_EXIT"
         (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         profile = self.home / ".config/opencode/opencode.json"
         profile.parent.mkdir(parents=True)
-        existing = {"providers": {"anthropic": {"settings": {"timeout": 60000}}}}
+        # An older render pointed OpenAI at the gateway; the merge keeps it, so it is switched off.
+        existing = {"providers": {"anthropic": {"settings": {"timeout": 60000}},
+                                  "openai": {"settings": {"baseURL": "https://litellm.example.test/v1"}}}}
         profile.write_text(json.dumps(existing))
         self.apply_ai()
         self.assertEqual(json.loads(profile.read_text()), existing)
@@ -801,13 +738,14 @@ exit "$TEST_SSH_ADD_EXIT"
         self.apply_ai(SECRET_DOMAIN="example.test", LITELLM_API_KEY="test-only")
         self.apply_ai()  # Preserve the last endpoint when rendering without fnox.
         self.assertNotIn("test-only", profile.read_text())
-        self.assertEqual(json.loads(profile.read_text())["providers"], {
-            **existing["providers"],
-            "openai": {"settings": {
-                "baseURL": "https://litellm.example.test/v1",
-                "apiKey": "{env:LITELLM_API_KEY}",
-            }},
-        })
+        config = json.loads(profile.read_text())
+        litellm = config["providers"].pop("litellm")
+        self.assertEqual(config["providers"], existing["providers"])
+        self.assertEqual(config["disabled_providers"], ["openai"])
+        self.assertEqual(litellm["settings"], {"baseURL": "https://litellm.example.test/v1",
+                                               "apiKey": "{env:LITELLM_API_KEY}"})
+        for name in ("model", "small_model"):
+            self.assertIn(config[name].removeprefix("litellm/"), litellm["models"])
 
     def test_ai_person_without_a_domain_leaves_servers_out(self):
         # The domain is never committed: fnox supplies SECRET_DOMAIN from Proton
@@ -817,9 +755,6 @@ exit "$TEST_SSH_ADD_EXIT"
         (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         self.apply_ai()
         self.assertEqual({}, json.loads((self.home / ".claude/.claude.json").read_text()).get("mcpServers", {}))
-        for path in (".codex/config.toml", ".vibe/config.toml"):
-            target = self.home / path
-            self.assertNotIn("mcp_servers", tomllib.loads(target.read_text()) if target.exists() else {})
         self.assertNotIn("MEMINI_BASE_URL", self.claude_settings()["env"])
         self.apply_ai(SECRET_DOMAIN="example.test")
         servers = {"toolhive"}
@@ -827,11 +762,10 @@ exit "$TEST_SSH_ADD_EXIT"
         self.apply_ai()
         self.assertEqual(servers, set(json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]))
         self.assertEqual(self.claude_settings()["env"]["MEMINI_BASE_URL"], "https://memini.example.test")
-        self.assertEqual({"toolhive", "memini"}, set(self.vibe_servers()))
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
         # Each wrapper's fnox profile is its agent's scope var.
-        expected = {"conf.d/agents/mise.agents-person.toml": {"claude": "claude", "codex": "codex", "vibe": "vibe"}}
+        expected = {"conf.d/agents/mise.agents-person.toml": {"claude": "claude"}}
         opencode = None
         for path, agents in expected.items():
             wrappers = tomllib.loads((self.repo / path).read_text())["wrappers"]
@@ -861,18 +795,15 @@ exit "$TEST_SSH_ADD_EXIT"
         self.assertEqual(agents["providers"], {
             "k8s": {"type": "kubernetes", "namespace": "llm"},
             "k8s-shared": {"type": "kubernetes", "namespace": "llm-shared"},
-            "k8s-private": {"type": "kubernetes", "namespace": "llm-private"},
         })
         person = tomllib.loads((self.repo / "conf.d/person/mise.person.toml").read_text())
         self.assertIn("KUBECONFIG", person["env"])
-        for scope, ns in (("general", "k8s-shared"), ("private", "k8s-private")):
-            secrets = agents["profiles"][scope]["secrets"]
-            self.assertEqual(secrets["MCP_API_KEY"], {"provider": ns, "value": "mcp-api-keys/workstation"})
-            self.assertEqual(secrets["MEMINI_API_KEY"]["provider"], "k8s")
+        secrets = agents["profiles"]["general"]["secrets"]
+        self.assertEqual(secrets["MCP_API_KEY"], {"provider": "k8s-shared", "value": "mcp-api-keys/workstation"})
+        self.assertEqual(secrets["MEMINI_API_KEY"]["provider"], "k8s")
         profiles = {name: {k for k, v in p["secrets"].items() if v.get("env", True)}
                     for name, p in agents["profiles"].items()}
         self.assertEqual(profiles, {"general": {"MCP_API_KEY", "MEMINI_API_KEY"},
-                                    "private": {"MCP_API_KEY", "MEMINI_API_KEY"},
                                     "opencode": {"LITELLM_API_KEY"}})
         self.assertEqual(agents["profiles"]["opencode"]["secrets"]["LITELLM_API_KEY"], {
             "provider": "k8s", "value": "litellm-workstation/api-key",

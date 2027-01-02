@@ -1,8 +1,6 @@
 [vars]
 secret_domain = "{{ get_env(name='SECRET_DOMAIN', default='') }}"
 mcp_general_url = "{% if vars.secret_domain %}https://mcp-general.{{ vars.secret_domain }}/mcp{% endif %}"
-mcp_private_url = "{% if vars.secret_domain %}https://mcp-private.{{ vars.secret_domain }}/mcp{% endif %}"
-# One store for both scopes: the scope's key decides which root it reaches.
 memini_url = "{% if vars.secret_domain %}https://memini.{{ vars.secret_domain }}{% endif %}"
 mcp_auth = "api-key"
 
@@ -24,21 +22,6 @@ args = [
   "claude",
 ]
 
-[wrappers.codex]
-command = "fnox"
-args = [
-  "-c",
-  "{{ mise_config_dir }}/conf.d/agents/fnox.toml",
-  "-P",
-  "{{ vars.codex_scope }}",
-  "--if-missing",
-  "warn",
-  "--non-interactive",
-  "exec",
-  "--",
-  "codex",
-]
-
 [wrappers.opencode]
 command = "fnox"
 args = [
@@ -53,19 +36,4 @@ args = [
   "exec",
   "--",
   "opencode",
-]
-
-[wrappers.vibe]
-command = "fnox"
-args = [
-  "-c",
-  "{{ mise_config_dir }}/conf.d/agents/fnox.toml",
-  "-P",
-  "{{ vars.vibe_scope }}",
-  "--if-missing",
-  "warn",
-  "--non-interactive",
-  "exec",
-  "--",
-  "vibe",
 ]
