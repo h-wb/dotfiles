@@ -22,21 +22,6 @@ args = [
   "claude",
 ]
 
-[wrappers.codex]
-command = "fnox"
-args = [
-  "-c",
-  "{{ mise_config_dir }}/conf.d/agents/fnox.toml",
-  "-P",
-  "{{ vars.codex_scope }}",
-  "--if-missing",
-  "warn",
-  "--non-interactive",
-  "exec",
-  "--",
-  "codex",
-]
-
 [wrappers.opencode]
 command = "fnox"
 args = [

@@ -558,8 +558,6 @@ echo 'collector ran'
             "type": "remote", "url": "http://memini.llm.svc.cluster.local:8080/mcp",
             "headers": {"Authorization": "Bearer {env:MEMINI_GENERAL_API_KEY}"}})
         self.assertEqual(opencode["memini"]["url"], "http://memini.llm.svc.cluster.local:8080/mcp")
-        codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
-        self.assertEqual(codex["general_memory"]["bearer_token_env_var"], "MEMINI_GENERAL_API_KEY")
         claude = json.loads((self.home / ".claude/.claude.json").read_text())["mcpServers"]
         self.assertEqual(claude["general_memory"]["headers"],
                          {"Authorization": "Bearer ${MEMINI_GENERAL_API_KEY}"})
@@ -585,12 +583,6 @@ echo 'collector ran'
         self.assertEqual("http://gw.test/mcp", servers["toolhive"]["url"])
         self.assertEqual("http://mem.test", self.claude_settings()["env"]["MEMINI_BASE_URL"])
         self.assertEqual(["--browserUrl", "http://127.0.0.1:1"], servers["chrome-devtools"]["args"])
-
-    def test_ai_paseo_codex_follows_the_scope(self):
-        self.apply_ai(PASEO_DATA_SCOPE="private")
-        codex = tomllib.loads((self.home / ".codex/config.toml").read_text())["mcp_servers"]
-        self.assertEqual(set(codex), {"toolhive", "memini", "chrome-devtools"})
-        self.assertEqual(codex["toolhive"], {"url": "http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp"})
 
     SKILL_DIRS = (".agents/skills", ".claude/skills")
     CORE_SKILLS = {"board", "handbook", "tool-gateway"}
@@ -670,17 +662,14 @@ esac
         target.write_text(json.dumps(before))
         settings = self.home / ".claude/settings.json"
         settings.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}, "env": {"OTHER": "1"}}))
-        codex = self.home / ".codex/config.toml"
-        codex.parent.mkdir()
-        codex.write_text('model = "gpt-6"\n\n[mcp_servers.mine]\nurl = "https://mine/mcp"\n')
         self.apply_ai(MCP_API_KEY="secret-value", MEMINI_API_KEY="secret-value",
                       SECRET_DOMAIN="example.test")  # fnox supplies it during `apply`
-        for path in (target, settings, codex):
+        for path in (target, settings):
             self.assertNotIn("secret-value", path.read_text())
         after = json.loads(target.read_text())
         self.assertEqual(after["oauthAccount"], before["oauthAccount"])
-        # Claude and Codex are general: mcp-general, plus memini with the general key,
-        # Claude's through its plugin. Claude's own settings survive.
+        # Claude is general: mcp-general, plus memini with the general key through its plugin.
+        # Its own settings survive.
         self.assertEqual(set(after["mcpServers"]), {"custom", "toolhive"})
         claude = self.claude_settings()
         self.assertEqual(claude["permissions"], {"allow": ["Bash(ls)"]})
@@ -690,10 +679,6 @@ esac
         self.assertEqual(after["mcpServers"]["toolhive"], {
             "type": "http", "url": "https://mcp-general.example.test/mcp",
             "headers": {"x-api-key": "${MCP_API_KEY}"}})
-        codex = tomllib.loads(codex.read_text())
-        self.assertEqual(codex["model"], "gpt-6")
-        self.assertEqual(set(codex["mcp_servers"]), {"mine", "toolhive", "memini"})
-        self.assertEqual(codex["mcp_servers"]["memini"]["bearer_token_env_var"], "MEMINI_API_KEY")
         self.assertFalse((self.home / ".claude.json").exists())
 
     def test_tn1_ssh_uses_proton_pass_agent_with_the_macos_module(self):
@@ -770,8 +755,6 @@ exit "$TEST_SSH_ADD_EXIT"
         (self.repo / "miserc.local.toml").write_text('env = ["agents", "agents-person"]\n')
         self.apply_ai()
         self.assertEqual({}, json.loads((self.home / ".claude/.claude.json").read_text()).get("mcpServers", {}))
-        target = self.home / ".codex/config.toml"
-        self.assertNotIn("mcp_servers", tomllib.loads(target.read_text()) if target.exists() else {})
         self.assertNotIn("MEMINI_BASE_URL", self.claude_settings()["env"])
         self.apply_ai(SECRET_DOMAIN="example.test")
         servers = {"toolhive"}
@@ -782,7 +765,7 @@ exit "$TEST_SSH_ADD_EXIT"
 
     def test_ai_wrappers_run_agents_under_the_ai_fnox_config(self):
         # Each wrapper's fnox profile is its agent's scope var.
-        expected = {"conf.d/agents/mise.agents-person.toml": {"claude": "claude", "codex": "codex"}}
+        expected = {"conf.d/agents/mise.agents-person.toml": {"claude": "claude"}}
         opencode = None
         for path, agents in expected.items():
             wrappers = tomllib.loads((self.repo / path).read_text())["wrappers"]

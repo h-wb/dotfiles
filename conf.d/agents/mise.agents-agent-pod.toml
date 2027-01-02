@@ -5,7 +5,6 @@ paseo-workspace-hygiene = { source = "github:h-wb/skills", ref = "main" }
 [vars]
 pod_scope = "{{ get_env(name='PASEO_DATA_SCOPE', default='general') }}"
 claude_scope = "{{ vars.pod_scope }}"
-codex_scope = "{{ vars.pod_scope }}"
 opencode_scope = "{{ vars.pod_scope }}"
 mcp_general_url = "{{ get_env(name='TOOLHIVE_URL', default='http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp') }}"
 mcp_private_url = "{{ get_env(name='TOOLHIVE_URL', default='http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp') }}"
