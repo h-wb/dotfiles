@@ -1,11 +1,52 @@
+{#- The models of the workstation key (home-ops, litellm/app/virtualkeys/workstation.yaml).
+    openai is off because an older render pointed it at the gateway and the merge keeps it. -#}
 {% if vars.secret_domain %}
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "litellm/opencode-go/kimi-k3.1-pro",
+  "small_model": "litellm/opencode-go/deepseek-v4.1-flash",
+  "disabled_providers": ["openai"],
   "providers": {
-    "openai": {
+    "litellm": {
+      "name": "LiteLLM",
+      "package": "aisdk:@ai-sdk/openai-compatible",
       "settings": {
         "baseURL": {{ ("https://litellm." ~ vars.secret_domain ~ "/v1") | json_encode }},
         "apiKey": "{env:LITELLM_API_KEY}"
+      },
+      "models": {
+        "opencode-go/kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro (Go)",
+          "limit": { "context": 1048576, "output": 131072 },
+          "capabilities": {
+            "input": ["text", "image"],
+            "reasoning": { "supported": true, "effort": ["low", "high", "max"] }
+          }
+        },
+        "opencode-go/glm-5.3": {
+          "name": "GLM 5.3 (Go)",
+          "limit": { "context": 1000000, "output": 131072 },
+          "capabilities": {
+            "input": ["text"],
+            "reasoning": { "supported": true, "effort": ["low", "high", "max"] }
+          }
+        },
+        "opencode-go/deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash (Go)",
+          "limit": { "context": 1000000, "output": 131072 },
+          "capabilities": {
+            "input": ["text", "image"],
+            "reasoning": { "supported": true, "effort": ["low", "high", "max"] }
+          }
+        },
+        "opencode-go/kimi-k3.2-flash": {
+          "name": "Kimi K3.2 Flash (Go)",
+          "limit": { "context": 1048576, "output": 131072 },
+          "capabilities": {
+            "input": ["text", "image"],
+            "reasoning": { "supported": true, "effort": ["low", "high", "max"] }
+          }
+        }
       }
     }
   }

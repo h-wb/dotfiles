@@ -6,7 +6,6 @@ paseo-workspace-hygiene = { source = "github:h-wb/skills", ref = "main" }
 pod_scope = "{{ get_env(name='PASEO_DATA_SCOPE', default='general') }}"
 claude_scope = "{{ vars.pod_scope }}"
 codex_scope = "{{ vars.pod_scope }}"
-vibe_scope = "{{ vars.pod_scope }}"
 opencode_scope = "{{ vars.pod_scope }}"
 mcp_general_url = "{{ get_env(name='TOOLHIVE_URL', default='http://vmcp-mcp.llm-shared.svc.cluster.local:4483/mcp') }}"
 mcp_private_url = "{{ get_env(name='TOOLHIVE_URL', default='http://vmcp-mcp.llm-private.svc.cluster.local:4483/mcp') }}"
@@ -17,4 +16,3 @@ chrome_cdp_url = "{{ get_env(name='CHROME_CDP_URL', default='http://127.0.0.1:92
 
 [dotfiles]
 "~/.config/opencode/opencode.json" = { source = "config/opencode.json", mode = "template" }
-"~/.vibe/config.toml/plan" = { source = "config/vibe-plan.toml", merge = true, template = "tera" }

@@ -19,10 +19,10 @@ The tool and memory servers every agent connects to and its keys, defined once f
 `mise.agents.toml` is the module, in every set; a combination env, listed right after it, changes an agent's config where its path or key source differs.
 
 ```text
-mise.agents.toml            all machines: the scopes, Claude Code, Codex and Vibe (merged), the skills every machine takes
+mise.agents.toml            all machines: the scopes, Claude Code and Codex (merged), the skills every machine takes
 mise.agents-person.toml     workstations: public URLs, the agent wrappers, OpenCode's model gateway profile
-mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, Vibe's models, the pods' own skills
-fnox.toml                   the agents' only secrets, one profile per scope plus OpenCode's
+mise.agents-agent-pod.toml  Paseo pods: in-cluster URLs, OpenCode's config, the pods' own skills
+fnox.toml                   the workstation agents' only secrets: one profile per scope they use, plus OpenCode's
 config/                     the agents' config templates
 ```
 
@@ -33,7 +33,7 @@ Each agent's scope decides both its servers and its keys: a `*_scope` var in `mi
 | Scope | Agents | Rendered servers |
 | --- | --- | --- |
 | `general` | Claude Code, Codex | `toolhive` on the general gateway, `memini` with its `shared-workstation` key |
-| `private` | Vibe | `toolhive` on the private gateway, `memini` with its `workstation` key |
+| `private` | none on a workstation; every agent in a private pod | `toolhive` on the private gateway, `memini` with the pod's key |
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
 - OpenCode on a workstation gets no tool servers: its profile carries only the model gateway key.
 - claude.ai (web, phone) is out of reach: its connectors call from Anthropic's cloud and want OAuth, and the gateways are internal with a static key.
 
-Every agent file is a merge, so what the agent wrote itself stays. Renaming a rendered server therefore leaves the old one behind: remove it with the agent's own command (`claude mcp remove -s user <old>`, `codex mcp remove <old>`), not by editing the file. Vibe's servers are an array, which a merge replaces whole, so `config/vibe.toml` holds all of them: add one there, not with `vibe mcp add`.
+Every agent file is a merge, so what the agent wrote itself stays. Renaming a rendered server therefore leaves the old one behind: remove it with the agent's own command (`claude mcp remove -s user <old>`, `codex mcp remove <old>`), not by editing the file.
 
 ## Domain
 
@@ -63,25 +63,25 @@ Never committed. Workstations build the public URLs from `SECRET_DOMAIN`, which 
 
 No rendered file holds a key. Off the cluster, every agent reads its gateway key from `MCP_API_KEY` and memini's from `MEMINI_API_KEY`, whatever its scope.
 
-- Workstations: mise `[wrappers]` for `claude`, `codex`, `vibe` and `opencode` run them under `fnox -c conf.d/agents/fnox.toml -P <profile> exec`, so changing a scope moves servers and keys together. The wrappers intercept at PATH level, so a launch from a shell, a script, an IDE or launchd is covered alike ([docs/mise.md](../../docs/mise.md#behaviour-worth-knowing)).
+- Workstations: mise `[wrappers]` for `claude`, `codex` and `opencode` run them under `fnox -c conf.d/agents/fnox.toml -P <profile> exec`, so changing a scope moves servers and keys together. The wrappers intercept at PATH level, so a launch from a shell, a script, an IDE or launchd is covered alike ([docs/mise.md](../../docs/mise.md#behaviour-worth-knowing)).
 - The explicit `-c` turns off fnox's directory search, so neither the repo's `fnox.toml` nor a project's reaches an agent. A global `~/.config/fnox/config.toml` would still load, so none is kept.
 - Every profile defines every variable, so one the parent shell exports is always replaced; a variable a profile must not pass is `env = false`.
-- The scopes' keys are the cluster's Kubernetes Secrets, read through fnox's `kubernetes` provider (`k8s`), so no vault keeps a copy: the `workstation` key of `mcp-api-keys` in each scope's namespace (`llm-shared` for general, `llm-private`) and the `shared-workstation` and `workstation` keys of `memini-secret` in `llm`, which home-ops fills from Bitwarden, and OpenCode's `api-key` of `litellm-workstation`, which its litellm operator writes. fnox uses the `KUBECONFIG` the `person` module sets, which a wrapper gets from the global `[env]` even when launchd starts it.
+- The scopes' keys are the cluster's Kubernetes Secrets, read through fnox's `kubernetes` provider (`k8s`), so no vault keeps a copy: the `workstation` key of `mcp-api-keys` in `llm-shared` and the `shared-workstation` key of `memini-secret` in `llm`, which home-ops fills from Bitwarden, and OpenCode's `api-key` of `litellm-workstation`, which its litellm operator writes. fnox uses the `KUBECONFIG` the `person` module sets, which a wrapper gets from the global `[env]` even when launchd starts it.
 - For the scoped agents an unreachable API server or a missing key fails only that server (`--if-missing warn`). OpenCode's profile uses `--if-missing error`, as without its key it has no model.
-- Pods: no gateway key. They call the gateways' in-cluster services (`mcp_auth = "network"`), and home-ops admits only that scope's pod. `MEMINI_API_KEY` comes from the pod env. Vibe, which Paseo runs over ACP (`vibe-acp`, registered in home-ops' `paseo.json`), skips the model gateway: it uses its own `mistral` provider and built-in models with the pod's `MISTRAL_API_KEY`, a Vibe CLI key, so it bills to the Vibe plan, not to the API (`config/vibe-plan.toml`). The addresses default to today's services and the pod env can set them (`TOOLHIVE_URL`, `MEMINI_BASE_URL`, `CHROME_CDP_URL`), so renaming a service needs no change here.
+- Pods: no gateway key. They call the gateways' in-cluster services (`mcp_auth = "network"`), and home-ops admits only that scope's pod. `MEMINI_API_KEY` comes from the pod env. The addresses default to today's services and the pod env can set them (`TOOLHIVE_URL`, `MEMINI_BASE_URL`, `CHROME_CDP_URL`), so renaming a service needs no change here.
 - Not covered: a client that runs its own bundled copy of an agent instead of the one on PATH.
 
 Ruled out for passing keys: `[shell_alias]` (interactive shells only, not IDEs or launchd), Claude's `headersHelper` (Claude only), `fnox proxy` (starts the program itself; intercepts all agent traffic; refuses the gateway's private address without `allow_private`), `fnox activate` (the keys in every shell's env).
 
 ## OpenCode on a workstation
 
-Plain `opencode` uses the model gateway's HTTPS route for its built-in OpenAI catalogue, with its own virtual key, the `api-key` of the `litellm-workstation` Secret in `llm`, which home-ops' litellm operator writes. Remove any OpenAI account saved in OpenCode first, or it takes precedence. After `mise run apply`, set OpenCode to a private server on each workstation:
+Plain `opencode` uses the model gateway's HTTPS route for the OpenCode Go models (Kimi, GLM, DeepSeek), with its own virtual key, the `api-key` of the `litellm-workstation` Secret in `llm`, which home-ops' litellm operator writes. `config/opencode-litellm.json` lists the models that key allows, so a change to one needs the other. The built-in OpenAI provider is off. After `mise run apply`, set OpenCode to a private server on each workstation:
 
 ```sh
 "$(mise which opencode)" service set disabled true
 ```
 
-This stops the shared server; the wrapper resolves the key at each launch and the private server inherits it. Pairing needs the shared server and is unavailable in this mode. A key saved earlier in the shared service is cleared with `"$(mise which opencode)" service unset env LITELLM_API_KEY`. The model picker is not filtered by the gateway, so it lists models the key cannot use. Paseo keeps its own config and key.
+This stops the shared server; the wrapper resolves the key at each launch and the private server inherits it. Pairing needs the shared server and is unavailable in this mode. A key saved earlier in the shared service is cleared with `"$(mise which opencode)" service unset env LITELLM_API_KEY`. Paseo keeps its own config and key.
 
 ## Skills
 
@@ -92,7 +92,7 @@ The skills live in [h-wb/skills](https://github.com/h-wb/skills). Mise 2026.12.3
 | Every machine and pod | `handbook`, `board`, `tool-gateway` | `mise.agents.toml`, `mise.agents.lock` |
 | Paseo pods also | `orchestrate`, `paseo-workspace-hygiene` | `mise.agents-agent-pod.toml`, `mise.agents-agent-pod.lock` |
 
-The tools phase of bootstrap fetches the locked skills. The module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode, Vibe) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The hook stops without syncing when a declared skill was not fetched. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
+The tools phase of bootstrap fetches the locked skills. The module's `post-tools` hook then syncs them into `~/.agents/skills` (Codex, OpenCode) and `~/.claude/skills` (Claude Code). `--prune` removes mise-owned links for skills that no longer apply. The hook stops without syncing when a declared skill was not fetched. Other links and directories, including Claude's `synced` and Paseo's own skills, stay in place.
 
 Update the pins with `mise -E agent-pod skills upgrade` and review the two lockfiles. To change which machines get a skill, update its `[skills]` declaration here and refresh the affected lockfile with `mise -E agent-pod lock --global`. The assistant still gets its skills through home-ops. A procedure for one repo belongs in that repo's `.agents/skills/`.
 
