@@ -28,7 +28,7 @@ config/                     the agents' config templates
 
 ## Scopes
 
-Each agent's scope decides both its servers and its keys: a `*_scope` var in `mise.agents.toml`, one fnox profile per scope.
+Each agent's scope, a `*_scope` var, decides both its servers and its keys. `mise.agents.toml` sets the workstations' default, with one fnox profile per scope used there. On a pod every agent takes `PASEO_DATA_SCOPE`, with no fnox profile.
 
 | Scope | Agents | Rendered servers |
 | --- | --- | --- |
